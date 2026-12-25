@@ -8,7 +8,7 @@ Legenda: ✅ Implementato | 🔲 Non implementato | ⚠️ Parziale
 
 ## Utenti
 
-- ✅ L'app supporta da 2 a 6 utenti (configurabili)
+- ✅ L'app supporta da 1 a 6 utenti (configurabili)
 - ✅ Ogni utente seleziona il proprio profilo all'avvio dalla schermata Benvenuto
 - ✅ I dati sono salvati in locale su ogni dispositivo (localStorage)
 - ✅ Ogni utente ha un colore avatar e un colore app personalizzato
@@ -53,11 +53,22 @@ Legenda: ✅ Implementato | 🔲 Non implementato | ⚠️ Parziale
 - ✅ Storico saldi con date
 - ✅ Sezione "Quote pagate" per utente (collassabile)
 - ✅ Export CSV
-- 🔲 Import CSV
+- ✅ Import CSV, anche da estratto conto, senza doppioni
+- ✅ Foto dello scontrino
+- ✅ Budget mensile per categoria
+
+---
+
+## Lista della spesa
+
+- ✅ Aggiungere, spuntare e togliere voci, con Annulla
+- 🔲 Condivisa tra i telefoni (con la sincronizzazione)
 
 ---
 
 ## Modulo Attività
+
+- ✅ Attività a turno
 
 ### Creazione attività
 

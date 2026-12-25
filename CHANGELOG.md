@@ -18,6 +18,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/).
 
 ### Corretto
 
+- 25/12 — Con due schede aperte l'ultima che salvava cancellava le modifiche dell'altra.
 - 25/12 — "Esporta" scarica davvero il backup. "Importa" controlla tutto il file prima di toccare i
   dati; se qualcosa va storto restano quelli di prima.
 - 25/12 — Ricaricare la pagina non dà più errore 404, e i link diretti aprono la pagina giusta.

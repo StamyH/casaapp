@@ -14,5 +14,14 @@ export function useLocalStorage(key, initializer) {
     localStorage.setItem(key, JSON.stringify(state));
   }, [state, key]);
 
+  // Se un'altra scheda salva, si riparte dai suoi dati invece di cancellarli
+  useEffect(() => {
+    const daAltraScheda = (e) => {
+      if (e.key === key && e.newValue) setState(JSON.parse(e.newValue));
+    };
+    window.addEventListener('storage', daAltraScheda);
+    return () => window.removeEventListener('storage', daAltraScheda);
+  }, [key]);
+
   return [state, setState];
 }

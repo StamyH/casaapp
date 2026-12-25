@@ -372,7 +372,10 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica }) {
 
           {foto ? (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-              <ButtonBase onClick={() => setFotoAperta(true)} sx={{ borderRadius: 2, overflow: 'hidden' }}>
+              <ButtonBase
+                onClick={() => setFotoAperta(true)}
+                sx={{ borderRadius: '12px', overflow: 'hidden' }}
+              >
                 <Box
                   component="img"
                   src={foto}

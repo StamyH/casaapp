@@ -34,99 +34,30 @@ npm install
 npm start
 ```
 
-L'app si apre automaticamente su `http://localhost:3000`.
-
-Il server di sviluppo include:
-- **Hot Module Replacement** — le modifiche al codice si riflettono istantaneamente senza ricaricare la pagina
-- **Proxy automatico** per le route SPA (tutte le route restituiscono `index.html`)
-- **ESLint** integrato con output nel terminale e nel browser
+L'indirizzo compare nel terminale.
 
 ---
 
-## Script npm
+## Comandi
 
-### `npm start`
-Avvia il server di sviluppo in modalità watch. Apre automaticamente il browser.
-
-### `npm test`
-Esegue la suite di test con Jest in modalità watch interattiva. Comandi utili durante la sessione test:
-
-| Tasto | Azione |
+| Comando | Cosa fa |
 |---|---|
-| `a` | Esegui tutti i test |
-| `f` | Esegui solo i test falliti |
-| `p` | Filtra per nome file |
-| `t` | Filtra per nome test |
-| `q` | Esci |
+| `npm start` | sviluppo, con aggiornamento immediato |
+| `npm run lint` | formattazione e codice (`npm run format` per sistemare) |
+| `npm run check` | tipi |
+| `npm test` | logica e componenti; con `-- --watch` riparte a ogni modifica |
+| `npm run test:coverage` | come sopra, con la copertura minima richiesta |
+| `npm run test:e2e` | compila e prova l'app in Chrome e in WebKit, il motore di Safari |
 
-Per eseguire i test una sola volta (come in CI):
-```bash
-npm test -- --watchAll=false
-```
+La prima volta: `npx playwright install chromium webkit`. Solo Chrome: `npm run test:e2e -- --project Chrome`.
 
-Per vedere la copertura del codice:
-```bash
-npm test -- --watchAll=false --coverage
-```
+## Test
 
-### `npm run build`
-Crea la build di produzione nella cartella `./build`. La build:
-- Minimizza JavaScript e CSS
-- Aggiunge hash ai nomi dei file per il busting della cache
-- Genera il Service Worker Workbox
-- È ottimizzata con tree-shaking e code splitting
-
-### `npm run test:e2e`
-Compila l'app e la prova in Chromium con Playwright, su un server che imita GitHub Pages. I test sono in `tests/`. La prima volta serve `npx playwright install chromium`.
-
----
-
-## Struttura dei file di test
-
-I test seguono la convenzione di CRA: file con estensione `.test.jsx` o `.test.js`, co-locati con il file testato o nella cartella `tests/`.
-
-```
-src/
-├── utils/
-│   └── helpers.test.js          # test funzioni pure
-├── context/
-│   ├── SpeseContext.test.jsx
-│   ├── AttivitaContext.test.jsx
-│   └── ImpostazioniContext.test.jsx
-└── components/
-    ├── Attivita/
-    │   ├── AggiuntaTask.test.jsx
-    │   └── TaskCard.test.jsx
-    └── Spese/
-        ├── AggiuntaSpesa.test.jsx
-        ├── Bilancio.test.jsx
-        └── SpesaCard.test.jsx
-```
-
-### Configurazione test
-
-Il file `src/setupTests.js` importa `@testing-library/jest-dom` per le custom matchers (`.toBeInTheDocument()`, `.toHaveTextContent()`, ecc.).
-
-`src/utils/testUtils.js` espone helper per wrappare i componenti con i provider necessari:
-
-```js
-import { renderWithProviders } from '../utils/testUtils';
-
-test('mostra la spesa', () => {
-  renderWithProviders(<SpesaCard spesa={mockSpesa} />);
-  expect(screen.getByText('€ 85,50')).toBeInTheDocument();
-});
-```
-
-### Mock di localStorage
-
-Jest non ha `localStorage` nel DOM di test (JSDOM). Il setup lo mocka automaticamente tramite `@testing-library/jest-dom`. Per resettare lo stato tra test:
-
-```js
-beforeEach(() => {
-  localStorage.clear();
-});
-```
+- `src/**/*.test.*`: accanto al file provato. `src/utils/testUtils.jsx` prepara i context.
+- `tests/*.spec.js`: nel browser, su un server che imita GitHub Pages. `apri(dati, pagina)` in
+  `tests/helpers.js` apre l'app con i dati indicati.
+- `tests/accessibilita.spec.js`: una pagina nuova va aggiunta al suo elenco.
+- `tests/sicurezza.spec.js`: nessuna richiesta verso altri siti e nessuno script estraneo.
 
 ---
 
@@ -167,7 +98,7 @@ beforeEach(() => {
    }
    ```
 2. Wrappa il provider in `App.jsx` nell'ordine corretto
-3. Scegli una chiave `casaapp_*` univoca per localStorage
+3. Scegli una chiave `casaapp_*` univoca per localStorage e aggiungila a `CONTROLLI[2]` in `src/utils/backup.ts`
 
 ---
 
@@ -186,18 +117,13 @@ const IMPOSTAZIONI_INIZIALI = {
 };
 ```
 
-Le categorie personalizzate si aggiungono dall'interfaccia (Impostazioni → Categorie). Non modificare i nomi delle categorie di default senza aggiornare i dati demo in `SpeseContext.jsx`.
+Le categorie personalizzate si aggiungono dall'interfaccia (Impostazioni → Categorie).
 
 ---
 
-## Aggiungere un colore tema
+## Aggiungere un colore
 
-I colori disponibili sono definiti in due posti:
-
-1. `src/utils/helpers.js` — array `COLORI_TEMA` (usato dai selettori tema)
-2. `src/context/AppContext.jsx` — array `COLORI_DEFAULT` (usato per assegnare automaticamente il colore a nuovi utenti)
-
-Entrambi devono essere allineati. Il numero massimo di utenti (`MAX_UTENTI`) è uguale alla lunghezza di `COLORI_DEFAULT`.
+In `COLORI_TEMA`, in `src/tema.js`. Il massimo di persone è il numero di colori.
 
 ---
 
@@ -293,7 +219,7 @@ Non usare `new Date(dateStr)` o `toISOString()` per operazioni locali.
 
 ### ID
 
-Gli ID delle entità (spese, attività, completamenti) sono generati con `Date.now()`. Questo è sufficiente per uso locale single-device ma non garantisce unicità in scenari multi-device.
+Gli id nuovi si creano con `crypto.randomUUID()`.
 
 ---
 
@@ -321,53 +247,24 @@ In modalità sviluppo (`npm start`) il Service Worker è disabilitato per defaul
 
 ```bash
 npm run build
-npx serve -s build
+npx vite preview
 ```
 
 Poi vai su DevTools → Application → Service Workers.
 
 ---
 
-## Pipeline CI/CD
+## Pubblicazione
 
-### Workflow CI (`.github/workflows/ci.yml`)
+`ci.yml`, a ogni pull request:
 
-Si attiva su ogni push e pull request verso `main`.
+- `build-and-test`: vulnerabilità, `lint`, `check`, `test:coverage`, build e Lighthouse
+- `dispositivi`: `test:e2e` in Chrome e WebKit
 
-Steps:
-1. Checkout del codice
-2. Setup Node 24 con cache npm
-3. `npm ci` — installa le dipendenze in modo deterministico
-4. `npm test -- --watchAll=false` — esegue tutti i test
-
-### Workflow Deploy (`.github/workflows/deploy.yml`)
-
-Si attiva solo su push al branch `main`.
-
-Steps:
-1. Checkout del codice
-2. Setup Node 24 con cache npm
-3. `npm ci`
-4. `npm test -- --watchAll=false`
-5. `npm run build`
-6. Upload dell'artefatto `./build` tramite `actions/upload-pages-artifact`
-7. Deploy su GitHub Pages tramite `actions/deploy-pages`
-
-Il deploy usa le **GitHub Pages Actions native** (non `gh-pages` branch), che richiedono i permessi `pages: write` e `id-token: write` nel job.
-
-### Variabile d'ambiente CI
-
-Il workflow imposta `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24=true` per forzare l'esecuzione delle Actions con Node 24, evitando avvisi di deprecazione di Node 16.
+`deploy.yml`, a ogni push su `main`, pubblica su GitHub Pages.
 
 ---
 
-## Roadmap feature in sospeso
+## Cosa manca
 
-Queste feature sono progettate ma non ancora implementate (vedi anche `REQUISITI.md`):
-
-| Feature | Priorità | Note |
-|---|---|---|
-| Notifica visiva task in ritardo | Media | Badge rosso su attività scadute non completate |
-| Modifica nome utente da pagina Profilo | Bassa | Attualmente rimanda a ImpostazioniUtenti |
-| PWA installabile su iPhone | Alta | Manca `apple-touch-startup-image` nel manifest |
-| Sincronizzazione tra dispositivi | Alta | Richiederebbe un backend (Firebase Realtime DB / Firestore) |
+Vedi il [percorso](piani/2026-12-25-percorso.md).

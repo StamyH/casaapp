@@ -1,39 +1,13 @@
-# 🏠 CasaApp
+# Documentazione
 
-App per la gestione condivisa di **spese** e **attività domestiche** tra coinquilini.
+- [Architettura](ARCHITETTURA.md): dati, bilancio, attività, aggiornamenti
+- [Componenti](COMPONENTI.md)
+- [Guida allo sviluppo](GUIDA_SVILUPPO.md): comandi, test, pubblicazione
+- [Requisiti](REQUISITI.md)
+- [Percorso](piani/2026-12-25-percorso.md) e gli altri piani in `piani/`
 
-## 👥 Utenti
-Da 1 a 6 persone, create al primo avvio o dalle Impostazioni.
+## Installare su iPhone
 
-## ✨ Funzionalità
-- 📊 Registrazione spese mensili con calcolo automatico del bilancio
-- ✅ Gestione attività domestiche giornaliere, settimanali e mensili
-- 🎨 Tema personalizzabile (colore app, colore avatar, modalità chiara/scura)
-- 💾 Dati salvati in locale su ogni dispositivo (localStorage)
-
-## 🛠️ Tecnologie
-- React 19
-- Material UI (MUI)
-- React Router DOM
-- localStorage per la persistenza dei dati
-
-## 📁 Struttura progetto
-- `src/components/` — componenti riutilizzabili
-- `src/pages/` — schermate principali
-- `src/context/` — stato globale dell'app (AppContext, SpeseContext, AttivitaContext, ImpostazioniContext)
-- `src/utils/` — funzioni di utilità
-- `tests/` — test automatici
-- `docs/` — documentazione
-
-## 🚀 Avviare il progetto in locale
-```bash
-npm install
-npm start
-
-## 🧪 Eseguire i test
-npm test
-
-## 📱 Installare su iPhone
-Apri Safari e vai sull'URL dell'app
-Clicca il tasto Condividi
-Seleziona "Aggiungi a schermata Home"
+1. Apri <https://stamyh.github.io/casaapp/> in Safari.
+2. Tocca Condividi.
+3. Scegli "Aggiungi alla schermata Home".

@@ -24,7 +24,8 @@
 - Registrazione spese con importo, categoria, pagatore e modalità di divisione
 - Divisione equa, tutto a sé, tutto all'altro, o percentuale custom
 - Spese ricorrenti con generazione automatica mensile
-- Export CSV
+- Foto dello scontrino, solo sul telefono e senza il luogo dello scatto
+- CSV: esportazione e importazione, anche da un estratto conto
 - Filtro per categoria, ricerca testuale e ordinamento
 
 ### 📊 Bilancio
@@ -34,10 +35,11 @@
 - Storico saldi con date
 
 ### ✅ Attività domestiche
+- Lista della spesa, dalla Home
 - Task con frequenza giornaliera, settimanale, mensile o data specifica
 - Reset automatico alla scadenza (giornaliero/settimanale/mensile)
 - Storico completamenti per utente
-- Assegnazione a uno o tutti gli utenti
+- Assegnazione a una persona, a tutti o a turno
 
 ### 📅 Calendario
 - Griglia mensile navigabile
@@ -45,7 +47,7 @@
 - Checkbox inline per completare task dal calendario
 
 ### 📈 Statistiche
-- Spese per categoria con barre comparative
+- Spese per categoria, con budget mensile
 - Andamento mensile con chip trend (+/- vs mese precedente)
 - Completamenti attività per utente
 - Grafico andamento ultimi 6 mesi
@@ -55,6 +57,7 @@
 - Tema per utente (colore primario, colore avatar, modalità chiara/scura/auto)
 - Categorie spese personalizzabili con icona emoji
 - Gestione utenti e nome della casa
+- Backup su file, foto comprese, e ripristino
 
 ---
 
@@ -62,12 +65,12 @@
 
 | Layer | Tecnologia |
 |---|---|
-| Framework | React 19 |
+| Framework | React 19, Vite; TypeScript per la logica |
 | UI | Material UI (MUI) v9 + Emotion |
 | Routing | React Router v7 |
 | State | React Context API + `useLocalStorage` hook |
-| Persistenza | `localStorage` (offline-first) |
-| Testing | Jest + React Testing Library |
+| Persistenza | `localStorage`; IndexedDB per le foto (offline-first) |
+| Testing | Vitest, React Testing Library, Playwright, axe |
 | CI/CD | GitHub Actions |
 | Hosting | GitHub Pages |
 | Font | Inter / Roboto |
@@ -94,7 +97,7 @@ npm install
 npm start
 ```
 
-L'app sarà disponibile su `http://localhost:3000`.
+L'indirizzo compare nel terminale.
 
 ---
 
@@ -103,7 +106,11 @@ L'app sarà disponibile su `http://localhost:3000`.
 | Comando | Descrizione |
 |---|---|
 | `npm start` | Avvia il server di sviluppo con hot-reload |
-| `npm test` | Esegue la suite di test in modalità watch |
+| `npm test` | Esegue i test della logica e dei componenti |
+| `npm run test:coverage` | Come sopra, con la copertura |
+| `npm run lint` | Controlla formattazione e codice |
+| `npm run format` | Formatta i file |
+| `npm run check` | Controlla i tipi |
 | `npm run build` | Crea la build di produzione ottimizzata in `./build` |
 | `npm run test:e2e` | Compila l'app e la prova nel browser |
 
@@ -128,72 +135,18 @@ La homepage dell'app è configurata nel `package.json`:
 ## Struttura del progetto
 
 ```
-casaapp/
-├── public/               # File statici (favicon, manifest PWA, 404.html)
-├── src/
-│   ├── App.jsx           # Root component: routing, theme, auth guard
-│   ├── index.js          # Entry point React
-│   ├── styles.css        # CSS globale + variabili animazioni
-│   ├── index.css         # Reset / base styles
-│   │
-│   ├── pages/            # Pagine dell'app (una per route)
-│   │   ├── Home.jsx
-│   │   ├── Spese.jsx
-│   │   ├── Attivita.jsx
-│   │   ├── Calendario.jsx
-│   │   ├── Statistiche.jsx
-│   │   ├── Benvenuto.jsx
-│   │   ├── Impostazioni.jsx
-│   │   ├── ImpostazioniProfilo.jsx
-│   │   ├── ImpostazioniTema.jsx
-│   │   ├── ImpostazioniUtenti.jsx
-│   │   ├── ImpostazioniCategorie.jsx
-│   │   └── ImpostazioniCasa.jsx
-│   │
-│   ├── components/       # Componenti riutilizzabili
-│   │   ├── Layout/
-│   │   │   ├── Navbar.jsx
-│   │   │   └── BottomNav.jsx
-│   │   ├── Spese/
-│   │   │   ├── AggiuntaSpesa.jsx
-│   │   │   ├── Bilancio.jsx
-│   │   │   └── SpesaCard.jsx
-│   │   ├── Attivita/
-│   │   │   ├── AggiuntaTask.jsx
-│   │   │   ├── TaskCard.jsx
-│   │   │   ├── TaskList.jsx
-│   │   │   └── RiepilogoAttivita.jsx
-│   │   ├── ErrorBoundary.jsx
-│   │   └── ImpostazioniDrawer.jsx
-│   │
-│   ├── context/          # React Context (stato globale)
-│   │   ├── AppContext.jsx          # Utenti e utente attivo
-│   │   ├── SpeseContext.jsx        # Lista spese + CRUD
-│   │   ├── AttivitaContext.jsx     # Lista attività + CRUD + storico
-│   │   └── ImpostazioniContext.jsx # Impostazioni casa/categorie
-│   │
-│   ├── hooks/            # Custom hooks
-│   │   ├── useLocalStorage.js      # Persistenza reattiva in localStorage
-│   │   └── useFilters.js           # Logica filtri e ordinamento
-│   │
-│   ├── utils/
-│   │   └── helpers.js    # Funzioni pure: calcoli bilancio, formattazioni
-│   │
-│   └── styles/
-│       └── animations.css # Keyframe CSS per le animazioni
-│
-├── docs/                 # Documentazione tecnica
-│   ├── ARCHITETTURA.md
-│   ├── COMPONENTI.md
-│   ├── REQUISITI.md
-│   └── GUIDA_SVILUPPO.md
-│
-├── .github/
-│   └── workflows/
-│       ├── ci.yml        # Pipeline CI (test)
-│       └── deploy.yml    # Pipeline CD (deploy su GitHub Pages)
-│
-└── package.json
+src/
+├── App.jsx         rotte, tema, avviso di aggiornamento
+├── tema.js         tutti i colori e il tema
+├── tipi.ts         formato dei dati
+├── pages/          una pagina per rotta
+├── components/     componenti condivisi
+├── context/        stato: persone, spese, attività, impostazioni, avvisi
+├── hooks/          useLocalStorage, useFilters
+├── utils/          logica: bilancio, ricorrenti, conversione, backup, CSV, foto
+└── services/       sincronizzazione, non ancora attiva
+tests/              prove nel browser
+docs/               documentazione e piani
 ```
 
 ---
