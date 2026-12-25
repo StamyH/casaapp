@@ -27,14 +27,16 @@ function copiaNelMese({ giornoRicorrenza, ...spesa }, meseKey) {
 // Ogni mese copia quelle del precedente: eliminare l'ultima copia ferma la serie.
 export function ricorrentiMancanti(spese, ultimoMese, meseCorrente) {
   const nuove = [];
-  let mese = ultimoMese ? spostaMese(ultimoMese, 1) : meseCorrente;
-  for (; mese <= meseCorrente; mese = spostaMese(mese, 1)) {
+  let precedente = ultimoMese || spostaMese(meseCorrente, -1);
+  while (precedente < meseCorrente) {
+    const daCopiare = precedente;
+    const mese = spostaMese(precedente, 1);
     const tutte = [...spese, ...nuove].filter(s => s.ricorrente && s.data);
-    const precedente = spostaMese(mese, -1);
     const presenti = tutte.filter(s => s.data.startsWith(mese));
     tutte
-      .filter(s => s.data.startsWith(precedente) && !presenti.some(p => stessaSerie(p, s)))
+      .filter(s => s.data.startsWith(daCopiare) && !presenti.some(p => stessaSerie(p, s)))
       .forEach(s => nuove.push(copiaNelMese(s, mese)));
+    precedente = mese;
   }
   return nuove;
 }
