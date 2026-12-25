@@ -109,13 +109,13 @@ export const completamentoDel = (task: Attivita, storico: Completamento[], dataS
   );
 
 // A chi tocca: la persona dopo l'ultima che l'ha fatta. Nel periodo già fatto resta chi l'ha fatta
-export const diTurno = (task: Attivita, storico: Completamento[], utenti: Utente[], oggi: string) => {
+export const diTurno = (task: Attivita, storico: Completamento[], persone: Utente[], oggi: string) => {
   const fatte = storico.filter((c) => c.taskId === task.id);
   const adesso = completamentoDel(task, storico, oggi);
-  if (adesso && utenti.some((u) => u.id === adesso.utenteId)) return adesso.utenteId;
+  if (adesso && persone.some((p) => p.id === adesso.utenteId && !p.eliminato)) return adesso.utenteId;
   const ultima = fatte.filter((c) => c !== adesso).at(-1);
-  const posto = utenti.findIndex((u) => u.id === ultima?.utenteId);
-  return utenti[(posto + 1) % utenti.length]?.id ?? null;
+  const dopo = persone.findIndex((p) => p.id === ultima?.utenteId) + 1;
+  return [...persone.slice(dopo), ...persone.slice(0, dopo)].find((p) => !p.eliminato)?.id ?? null;
 };
 
 // Le attività di una data, senza quelle a data specifica scadute e non fatte

@@ -11,6 +11,7 @@ import BottomNav from './components/Layout/BottomNav';
 import ErrorBoundary from './components/ErrorBoundary';
 import { creaTema } from './tema';
 import { AvvisiProvider } from './context/AvvisiContext';
+import { ListaProvider } from './context/ListaContext';
 // Pagine principali — caricate subito
 import Home from './pages/Home';
 import Benvenuto from './pages/Benvenuto';
@@ -142,9 +143,11 @@ function App() {
           <SpeseProvider>
             <AttivitaProvider>
               <ImpostazioniProvider>
-                <BrowserRouter basename={import.meta.env.BASE_URL}>
-                  <AuthGuard />
-                </BrowserRouter>
+                <ListaProvider>
+                  <BrowserRouter basename={import.meta.env.BASE_URL}>
+                    <AuthGuard />
+                  </BrowserRouter>
+                </ListaProvider>
               </ImpostazioniProvider>
             </AttivitaProvider>
           </SpeseProvider>

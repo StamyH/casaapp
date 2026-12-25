@@ -29,3 +29,12 @@ test('si aggiunge, si spunta, si toglie e si annulla', async ({ page, apri }) =>
   await page.getByRole('button', { name: 'Indietro' }).click();
   await expect(page.getByText('1 da prendere')).toBeVisible();
 });
+
+test('Annulla funziona anche dopo aver cambiato pagina', async ({ page, apri }) => {
+  await apri({ casaapp_lista: [{ id: 'l', nome: 'Pane', presa: true }] }, 'lista');
+  await page.getByRole('button', { name: 'Togli le prese' }).click();
+  await page.getByRole('link', { name: 'Home' }).click();
+  await expect(page.getByRole('link', { name: /Lista della spesa/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Annulla' }).click();
+  await expect.poll(async () => (await leggi(page, 'casaapp_lista')).length).toBe(1);
+});

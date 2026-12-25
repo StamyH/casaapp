@@ -134,3 +134,29 @@ test('solo Reimposta cancella le foto, non Riprova', async ({ page, apri }) => {
   await expect(page.getByText('Chi sei?')).toBeVisible();
   expect(await foto(page)).toEqual([]);
 });
+
+test('una foto lenta blocca Salva, e se si chiude non finisce nella spesa dopo', async ({ page, apri }) => {
+  await page.addInitScript(() => {
+    const vera = window.createImageBitmap;
+    window.createImageBitmap = async (f) => {
+      await new Promise((ok) => {
+        window.sblocca = ok;
+      });
+      return vera(f);
+    };
+  });
+  await apri({}, 'spese');
+  await page.getByRole('button', { name: 'Aggiungi spesa' }).click();
+  const pannello = page.getByRole('dialog', { name: 'Spesa' });
+  await page
+    .locator('input[accept="image/*"]')
+    .setInputFiles({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: await scontrino(page) });
+  await expect(pannello.getByRole('button', { name: 'Aggiungi spesa' })).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(pannello).toHaveCount(0);
+  await page.getByRole('button', { name: 'Aggiungi spesa' }).click();
+  await page.evaluate(() => window.sblocca());
+  await page.waitForTimeout(500);
+  await expect(page.getByRole('img', { name: 'Scontrino' })).toHaveCount(0);
+  await expect(pannello.getByRole('button', { name: 'Aggiungi spesa' })).toBeEnabled();
+});

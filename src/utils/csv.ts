@@ -31,6 +31,17 @@ export const scriviCsv = (spese: Spesa[], nomeDi: (id: string) => string) =>
     ),
   ].join('\n');
 
+const senzaApostrofo = (testo: string) => testo.replace(/^'(?=[=+\-@])/, '');
+
+// Excel per Windows non salva in UTF-8
+export function leggiTesto(byte: BufferSource) {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(byte);
+  } catch {
+    return new TextDecoder('windows-1252').decode(byte);
+  }
+}
+
 // Le celle di ogni riga, con le virgolette raddoppiate e gli a capo dentro le celle
 function leggiRighe(testo: string) {
   const pulito = testo.replace(/^\uFEFF/, '');
@@ -79,7 +90,7 @@ const DIVISIONI = ['equa', 'metà', 'tutto_mio', 'tutto_altro', 'percentuale'];
 
 type Casa = { persone: Utente[]; utenteId: string; categorie: string[]; spese: Spesa[] };
 
-// Le spese da aggiungere, quante c'erano già e quante righe non si leggono
+// Le spese da aggiungere, e quante righe si saltano e perché
 export function leggiCsv(testo: string, { persone, utenteId, categorie, spese }: Casa) {
   const [intestazione = [], ...righe] = leggiRighe(testo);
   const titoli = intestazione.map((t) => t.toLowerCase());
@@ -89,29 +100,39 @@ export function leggiCsv(testo: string, { persone, utenteId, categorie, spese }:
   if ([colonna.data, colonna.descrizione, colonna.importo].includes(-1))
     throw new Error('Servono almeno le colonne Data, Descrizione e Importo.');
 
-  const trova = (nome: string) =>
-    persone.find((p) => p.nome.toLowerCase() === nome.replace(/ \(eliminato\)$/, '').toLowerCase())?.id;
+  // Gli id di un elenco di nomi, che possono contenere anche loro ", ". Chi non c'è va in sconosciuti
+  const sconosciuti = new Set<string>();
+  const perLunghezza = [...persone].sort((a, b) => b.nome.length - a.nome.length);
+  const trova = (nomi: string) => {
+    const ids: (string | undefined)[] = [];
+    let resto = senzaApostrofo(nomi).replace(/ \(eliminato\)/g, '');
+    while (resto) {
+      const p = perLunghezza.find((x) => `${resto}, `.toLowerCase().startsWith(`${x.nome}, `.toLowerCase()));
+      const nome = p?.nome ?? resto.split(', ')[0];
+      ids.push(p?.id);
+      if (!p) sconosciuti.add(nome);
+      resto = resto.slice(nome.length + 2);
+    }
+    return ids;
+  };
   const attivi = persone.filter((p) => !p.eliminato).map((p) => p.id);
   const lette = righe.map((celle) => {
     const v = (campo: string) => celle[colonna[campo]] ?? '';
     const data = leggiData(v('data'));
     const centesimi = leggiCentesimi(v('importo'));
     if (!data || !centesimi) return null;
-    const pagatoreId = trova(v('pagatore')) ?? utenteId;
-    const altri =
-      colonna.divisoCon === -1
-        ? attivi
-        : v('divisoCon')
-            .split(', ')
-            .map(trova)
-            .filter((id) => id !== undefined);
-    const partecipantiId = [...new Set([pagatoreId, ...altri])];
+    const pagatore = v('pagatore') ? trova(v('pagatore')) : [utenteId];
+    const altri = colonna.divisoCon === -1 ? attivi : trova(v('divisoCon'));
+    const ids = [pagatore[0], ...altri].filter((id) => id !== undefined);
+    if (ids.length <= altri.length) return undefined; // qualcuno non è in casa
+    const [pagatoreId] = ids;
+    const partecipantiId = [...new Set(ids)];
     const divisione = DIVISIONI.includes(v('divisione')) ? (v('divisione') as Divisione) : 'equa';
     const percentuale = Number(v('percentuale') || 50);
     return {
       data,
       centesimi,
-      descrizione: v('descrizione').replace(/^'(?=[=+\-@])/, '') || 'Senza descrizione',
+      descrizione: senzaApostrofo(v('descrizione')) || 'Senza descrizione',
       categoria: categorie.find((c) => c.toLowerCase() === v('categoria').toLowerCase()) ?? categorie.at(-1)!,
       pagatoreId,
       partecipantiId,
@@ -123,7 +144,7 @@ export function leggiCsv(testo: string, { persone, utenteId, categorie, spese }:
   });
 
   // Negli estratti conto le uscite sono negative: le entrate non sono spese
-  const buone = lette.filter((s) => s !== null);
+  const buone = lette.filter((s) => !!s);
   const uscite = buone.some((s) => s.centesimi < 0) ? buone.filter((s) => s.centesimi < 0) : buone;
   const chiave = (s: Omit<Spesa, 'id'>) => [s.data, s.centesimi, s.descrizione, s.pagatoreId].join('|');
   const presenti = spese.map(chiave);
@@ -134,5 +155,11 @@ export function leggiCsv(testo: string, { persone, utenteId, categorie, spese }:
       if (i >= 0) presenti.splice(i, 1); // due caffè uguali nello stesso giorno sono due spese
       return i < 0;
     });
-  return { nuove, giaPresenti: uscite.length - nuove.length, illeggibili: lette.length - buone.length };
+  return {
+    nuove,
+    giaPresenti: uscite.length - nuove.length,
+    illeggibili: lette.filter((s) => s === null).length,
+    entrate: buone.length - uscite.length,
+    sconosciuti: [...sconosciuti],
+  };
 }

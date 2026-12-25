@@ -18,7 +18,7 @@ import { useImpostazioni } from '../context/ImpostazioniContext';
 import { sfumatura } from '../tema';
 import AvatarPersona from '../components/AvatarPersona';
 import { visuallyHidden } from '@mui/utils';
-import { useLocalStorage } from '../hooks/useLocalStorage';
+import { useLista } from '../context/ListaContext';
 
 const GIORNI_BREVI = ['D', 'L', 'M', 'M', 'G', 'V', 'S'];
 
@@ -61,7 +61,7 @@ function Home() {
   const { attivita, toggleAttivita } = useAttivita();
   const oggi = new Date();
   const oggiStr = oggiLocale();
-  const [lista] = useLocalStorage('casaapp_lista', () => []);
+  const [lista] = useLista();
   const daPrendere = lista.filter((v) => !v.presa).length;
   const meseKey = `${oggi.getFullYear()}-${String(oggi.getMonth() + 1).padStart(2, '0')}`;
 

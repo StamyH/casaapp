@@ -28,7 +28,7 @@ import { formattaImporto, oggiLocale, raggruppaPerMese } from '../utils/helpers'
 import Apribile from '../components/Apribile';
 import UploadRoundedIcon from '@mui/icons-material/UploadRounded';
 import { useAvvisi } from '../context/AvvisiContext';
-import { leggiCsv, scriviCsv } from '../utils/csv';
+import { leggiCsv, leggiTesto, scriviCsv } from '../utils/csv';
 import { scarica } from '../utils/scarica';
 
 const ORDINAMENTI = [
@@ -112,7 +112,14 @@ function Spese() {
     if (!file) return;
     try {
       const categorie = impostazioni.categorie.map((c) => c.nome);
-      setImportazione(leggiCsv(await file.text(), { persone, utenteId: utenteAttivo.id, categorie, spese }));
+      setImportazione(
+        leggiCsv(leggiTesto(await file.arrayBuffer()), {
+          persone,
+          utenteId: utenteAttivo.id,
+          categorie,
+          spese,
+        }),
+      );
     } catch (errore) {
       avvisa(errore.message);
     }
@@ -351,6 +358,16 @@ function Spese() {
             {importazione.giaPresenti > 0 && (
               <Typography sx={{ color: 'text.secondary' }}>
                 Già presenti, saltate: {importazione.giaPresenti}
+              </Typography>
+            )}
+            {importazione.entrate > 0 && (
+              <Typography sx={{ color: 'text.secondary' }}>
+                Entrate, saltate: {importazione.entrate}
+              </Typography>
+            )}
+            {importazione.sconosciuti.length > 0 && (
+              <Typography sx={{ color: 'error.main' }}>
+                Saltate le spese con chi non è in casa: {importazione.sconosciuti.join(', ')}
               </Typography>
             )}
             {importazione.illeggibili > 0 && (

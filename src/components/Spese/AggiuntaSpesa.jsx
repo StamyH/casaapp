@@ -77,6 +77,8 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica }) {
   const avvisa = useAvvisi();
   const [foto, setFoto] = useState(null); // undefined = c'è ma non è ancora letta
   const inputFoto = useRef(null);
+  const apertura = useRef(0); // per ignorare una foto arrivata a pannello già chiuso
+  const [preparando, setPreparando] = useState(false);
   const [fotoAperta, setFotoAperta] = useState(false);
   const [errori, setErrori] = useState({});
   const [confermaElimina, setConfermaElimina] = useState(false);
@@ -89,10 +91,12 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica }) {
     setIsDirty(false);
     setConfermaChiudi(false);
     setForm(formIniziale());
+    const questa = ++apertura.current;
+    setPreparando(false);
     setFoto(spesaInModifica?.foto ? undefined : null);
     if (spesaInModifica?.foto)
       leggiFoto(spesaInModifica.id).then(
-        (f) => setFoto(f ?? null),
+        (f) => questa === apertura.current && setFoto(f ?? null),
         () => {},
       );
     // Solo quando si apre: altrimenti si perderebbe ciò che si sta scrivendo
@@ -108,12 +112,17 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica }) {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    const questa = apertura.current;
+    setPreparando(true);
     try {
-      setFoto(await preparaFoto(file));
+      const pronta = await preparaFoto(file);
+      if (questa !== apertura.current) return;
+      setFoto(pronta);
       setIsDirty(true);
     } catch {
       avvisa('Questa immagine non si apre');
     }
+    if (questa === apertura.current) setPreparando(false);
   };
 
   const aggiornaPagatore = (pagatoreId) => {
@@ -431,6 +440,7 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica }) {
             fullWidth
             variant="contained"
             size="large"
+            disabled={preparando}
             onClick={handleSubmit}
             sx={{ borderRadius: 3, py: 1.5, fontWeight: 700 }}
           >

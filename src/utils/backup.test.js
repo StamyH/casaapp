@@ -171,3 +171,15 @@ test.each(['https://spia.example/x.jpg', 'data:image/svg+xml,<svg/>', 5])(
     expect(() => leggiBackup(contenuto)).toThrow('File non valido');
   },
 );
+
+test('una scheda rimasta alla versione vecchia non rompe i dati nuovi', () => {
+  const tutto = () => Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)]);
+  Object.entries(DATI_V1).forEach(([k, v]) => localStorage.setItem(k, v));
+  aggiornaDati();
+  const dopo = tutto();
+  expect(dopo.length).toBeGreaterThan(5);
+  // La scheda vecchia riscrive le sue liste, nel suo formato
+  ['casaapp_spese', 'casaapp_attivita'].forEach((k) => localStorage.setItem(k, DATI_V1[k]));
+  aggiornaDati();
+  expect(tutto()).toEqual(dopo);
+});

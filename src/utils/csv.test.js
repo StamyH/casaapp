@@ -1,4 +1,4 @@
-import { leggiCentesimi, leggiCsv, leggiData, scriviCsv } from './csv';
+import { leggiCentesimi, leggiCsv, leggiData, leggiTesto, scriviCsv } from './csv';
 
 const PERSONE = [
   { id: 'a', nome: 'Anna' },
@@ -35,7 +35,13 @@ const SPESE = [
 }));
 
 test('ciò che si esporta si importa identico', () => {
-  expect(leggi(scriviCsv(SPESE, nomeDi))).toEqual({ nuove: SPESE, giaPresenti: 0, illeggibili: 0 });
+  expect(leggi(scriviCsv(SPESE, nomeDi))).toEqual({
+    nuove: SPESE,
+    giaPresenti: 0,
+    illeggibili: 0,
+    entrate: 0,
+    sconosciuti: [],
+  });
 });
 
 test('le spese già presenti si saltano, ma due uguali nello stesso giorno restano due', () => {
@@ -47,7 +53,8 @@ test('le spese già presenti si saltano, ma due uguali nello stesso giorno resta
 test('un estratto conto: solo le uscite, divise tra tutti, pagate da chi importa', () => {
   const csv =
     'Data operazione,Causale,Importo\r\n05/12/2026,Supermercato,"-1.234,50"\r\n06/12/2026,Stipendio,"2.000,00"\r\nTotale,,x\r\n';
-  const { nuove, illeggibili } = leggi(csv);
+  const { nuove, illeggibili, entrate } = leggi(csv);
+  expect(entrate).toBe(1);
   expect(nuove).toMatchObject([
     {
       descrizione: 'Supermercato',
@@ -84,3 +91,24 @@ test.each([
   ['30/02/2026', null],
   ['ieri', null],
 ])('data "%s"', (testo, attesa) => expect(leggiData(testo)).toBe(attesa));
+
+test('chi non è in casa si segnala, invece di dare la spesa a chi importa', () => {
+  const testo =
+    'Data;Descrizione;Importo;Pagatore;Diviso con\n2026-12-05;Pane;60;Dario;Anna\n2026-12-05;Vino;9;Anna;Bruno, Elsa';
+  expect(leggi(testo)).toMatchObject({ nuove: [], sconosciuti: ['Dario', 'Elsa'] });
+});
+
+test('un nome con la virgola resta uno solo', () => {
+  const persone = [
+    { id: 'a', nome: 'Anna' },
+    { id: 'b', nome: 'Rossi, Bruno' },
+  ];
+  const nomi = (id) => persone.find((p) => p.id === id).nome;
+  const casa = { persone, utenteId: 'a', categorie: ['spesa'], spese: [] };
+  expect(leggiCsv(scriviCsv([SPESE[0]], nomi), casa).nuove).toEqual([SPESE[0]]);
+});
+
+test.each([
+  ['UTF-8', new TextEncoder().encode('Perché €')],
+  ['Excel per Windows', new Uint8Array([0x50, 0x65, 0x72, 0x63, 0x68, 0xe9, 0x20, 0x80])],
+])('legge un file %s', (_, byte) => expect(leggiTesto(byte)).toBe('Perché €'));

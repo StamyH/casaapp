@@ -1,4 +1,4 @@
-import { converti } from './conversione';
+import { converti, formatoVecchio } from './conversione';
 import { salvaFoto, tutteLeFoto, type Foto } from './foto';
 
 const VERSIONE = 2;
@@ -166,9 +166,13 @@ export async function ripristinaBackup({ dati, foto = {} }: Pick<Backup, 'dati' 
 
 // All'avvio porta i dati di una versione precedente al formato di oggi
 export function aggiornaDati() {
-  if (localStorage.getItem(CHIAVE_VERSIONE) === String(VERSIONE)) return;
+  const aggiornati = localStorage.getItem(CHIAVE_VERSIONE) === String(VERSIONE);
+  if (aggiornati && !Object.entries(leggiDati(VERSIONE)).some(([k, v]) => formatoVecchio(k, v))) return;
   const vecchie = Object.keys(CONTROLLI[1]).filter((k) => localStorage.getItem(k) !== null);
   if (!vecchie.length) return localStorage.setItem(CHIAVE_VERSIONE, String(VERSIONE));
   const copia = Object.fromEntries(vecchie.map((k) => [k, localStorage.getItem(k)]));
-  scrivi({ casaapp_copia_v1: JSON.stringify(copia), ...daScrivere(converti(leggiDati(1))) });
+  scrivi({
+    casaapp_copia_v1: localStorage.getItem('casaapp_copia_v1') ?? JSON.stringify(copia),
+    ...daScrivere(converti(leggiDati(1))),
+  });
 }

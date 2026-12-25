@@ -64,7 +64,7 @@ function ImpostazioniCategorie() {
                 type="number"
                 size="small"
                 defaultValue={cat.budget ? cat.budget / 100 : ''}
-                onBlur={(e) => cambiaBudget(cat, e.target.value)}
+                onChange={(e) => cambiaBudget(cat, e.target.value)}
                 placeholder="Budget"
                 slotProps={{
                   htmlInput: {

@@ -13,12 +13,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/).
 - 25/12 — Budget mensile per categoria, con quanto resta nelle Statistiche.
 - 25/12 — Foto dello scontrino nelle spese. Resta sul telefono, rimpicciolita e senza il luogo dello scatto;
   il backup la comprende.
-- 25/12 — "Importa CSV" nelle Spese: legge anche gli estratti conto, salta i doppioni e si può annullare.
+- 25/12 — "Importa CSV" nelle Spese: legge anche gli estratti conto, salta i doppioni e le persone che non sono in casa, e si può annullare.
   Il CSV esportato ha anche "Diviso con" e "Percentuale".
 
 ### Corretto
 
-- 25/12 — Con due schede aperte l'ultima che salvava cancellava le modifiche dell'altra.
+- 25/12 — Con due schede aperte l'ultima che salvava cancellava le modifiche dell'altra. Una rimasta alla
+  versione precedente non blocca più l'app.
 - 25/12 — "Esporta" scarica davvero il backup. "Importa" controlla tutto il file prima di toccare i
   dati; se qualcosa va storto restano quelli di prima.
 - 25/12 — Ricaricare la pagina non dà più errore 404, e i link diretti aprono la pagina giusta.

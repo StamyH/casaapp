@@ -209,5 +209,8 @@ describe('diTurno', () => {
   test('chi non c’è più non blocca il turno', () => {
     expect(tocca([fatta('andata via', '2026-12-24')])).toBe('a');
     expect(tocca([], [])).toBe(null);
+    const senzaB = PERSONE.map((p) => (p.id === 'b' ? { ...p, eliminato: true } : p));
+    expect(tocca([fatta('b', '2026-12-24')], senzaB)).toBe('c');
+    expect(tocca([fatta('a', '2026-12-24')], senzaB)).toBe('c');
   });
 });

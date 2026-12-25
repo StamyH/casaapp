@@ -6,7 +6,7 @@ import { useApp } from './AppContext';
 const AttivitaContext = createContext();
 
 export function AttivitaProvider({ children }) {
-  const { utenti } = useApp();
+  const { persone } = useApp();
   const [salvate, setSalvate] = useLocalStorage('casaapp_attivita', () => []);
   const [storicoCompletamenti, setStorico] = useLocalStorage('casaapp_storico_attivita', () => []);
 
@@ -27,12 +27,12 @@ export function AttivitaProvider({ children }) {
         const fatta = completamentoDel(a, storicoCompletamenti, oggi);
         return {
           ...a,
-          ...(a.aTurno && { assegnatoId: diTurno(a, storicoCompletamenti, utenti, oggi) }),
+          ...(a.aTurno && { assegnatoId: diTurno(a, storicoCompletamenti, persone, oggi) }),
           completato: !!fatta,
           completatoDaId: fatta?.utenteId ?? null,
         };
       }),
-    [salvate, storicoCompletamenti, utenti, oggi],
+    [salvate, storicoCompletamenti, persone, oggi],
   );
 
   const aggiungiAttivita = (nuova) => setSalvate((prev) => [...prev, { ...nuova, id: crypto.randomUUID() }]);

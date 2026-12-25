@@ -11,12 +11,12 @@ import {
 } from '@mui/material';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import { useAvvisi } from '../context/AvvisiContext';
-import { useLocalStorage } from '../hooks/useLocalStorage';
+import { useLista } from '../context/ListaContext';
 
 const uguali = (a, b) => a.toLowerCase() === b.toLowerCase();
 
 function Lista() {
-  const [lista, setLista] = useLocalStorage('casaapp_lista', () => []);
+  const [lista, setLista] = useLista();
   const [nome, setNome] = useState('');
   const avvisa = useAvvisi();
 

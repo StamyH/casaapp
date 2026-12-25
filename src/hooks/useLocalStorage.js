@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { formatoVecchio } from '../utils/conversione';
 
 export function useLocalStorage(key, initializer) {
   const [state, setState] = useState(() => {
@@ -17,7 +18,10 @@ export function useLocalStorage(key, initializer) {
   // Se un'altra scheda salva, si riparte dai suoi dati invece di cancellarli
   useEffect(() => {
     const daAltraScheda = (e) => {
-      if (e.key === key && e.newValue) setState(JSON.parse(e.newValue));
+      if (e.key !== key || !e.newValue) return;
+      const valore = JSON.parse(e.newValue);
+      if (formatoVecchio(key, valore)) window.location.reload();
+      else setState(valore);
     };
     window.addEventListener('storage', daAltraScheda);
     return () => window.removeEventListener('storage', daAltraScheda);

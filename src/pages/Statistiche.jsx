@@ -590,7 +590,7 @@ function Statistiche() {
                 meseKey={meseKey}
                 coloreAttivo="secondary.main"
                 coloreInattivo="secondary.light"
-                formatLabel={(v) => `€${Math.round(v)}`}
+                formatLabel={(v) => `€${Math.round(v / 100)}`}
               />
             ))}
           </Box>

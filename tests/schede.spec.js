@@ -17,3 +17,13 @@ test('con due schede aperte nessuna cancella ciò che scrive l’altra', async (
   }
   expect((await leggi(page, 'casaapp_lista')).map((v) => v.nome)).toEqual(['Latte', 'Pane', 'Uova']);
 });
+
+test('una scheda ancora alla versione vecchia non blocca l’app', async ({ page, apri, context }) => {
+  await apri({}, 'spese');
+  await expect(page.getByText('Nessuna spesa registrata')).toBeVisible();
+  const vecchia = await context.newPage();
+  await vecchia.goto('404.html?fermo').catch(() => {});
+  await vecchia.evaluate((s) => localStorage.setItem('casaapp_spese', JSON.stringify([s])), spesa());
+  await expect(page.getByText('Bruno deve 50,00 € a Anna')).toBeVisible();
+  expect((await leggi(page, 'casaapp_spese'))[0].centesimi).toBe(10000);
+});
