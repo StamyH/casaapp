@@ -22,7 +22,7 @@ test('una scheda ancora alla versione vecchia non blocca l’app', async ({ page
   await apri({}, 'spese');
   await expect(page.getByText('Nessuna spesa registrata')).toBeVisible();
   const vecchia = await context.newPage();
-  await vecchia.goto('404.html?fermo').catch(() => {});
+  await vecchia.goto('robots.txt'); // stesso sito, senza l'app nuova
   await vecchia.evaluate((s) => localStorage.setItem('casaapp_spese', JSON.stringify([s])), spesa());
   await expect(page.getByText('Bruno deve 50,00 € a Anna')).toBeVisible();
   expect((await leggi(page, 'casaapp_spese'))[0].centesimi).toBe(10000);
