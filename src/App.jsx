@@ -144,7 +144,7 @@ function App() {
           <SpeseProvider>
             <AttivitaProvider>
               <ImpostazioniProvider>
-                <BrowserRouter>
+                <BrowserRouter basename={process.env.PUBLIC_URL}>
                   <AuthGuard />
                 </BrowserRouter>
               </ImpostazioniProvider>

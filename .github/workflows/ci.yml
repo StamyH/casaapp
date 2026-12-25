@@ -32,5 +32,7 @@ jobs:
       - name: Esegui test
         run: npm test -- --watchAll=false
 
-      - name: Build
-        run: npm run build
+      - name: Prove nel browser (compresa la build)
+        run: |
+          npx playwright install --with-deps --only-shell chromium
+          npm run test:e2e
