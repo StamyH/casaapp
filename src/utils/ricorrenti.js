@@ -1,0 +1,40 @@
+const chiave = (anno, mese) => `${anno}-${String(mese).padStart(2, '0')}`;
+
+const spostaMese = (meseKey, n) => {
+  const [anno, mese] = meseKey.split('-').map(Number);
+  const d = new Date(anno, mese - 1 + n, 1);
+  return chiave(d.getFullYear(), d.getMonth() + 1);
+};
+
+const stessaSerie = (a, b) =>
+  a.descrizione === b.descrizione && a.categoria === b.categoria && a.pagatore === b.pagatore;
+
+// Copia nel mese indicato, nello stesso giorno. Se il mese è troppo corto cade l'ultimo
+// giorno, e giornoRicorrenza ricorda quello originale per i mesi dopo.
+function copiaNelMese({ giornoRicorrenza, ...spesa }, meseKey) {
+  const [anno, mese] = meseKey.split('-').map(Number);
+  const ultimo = new Date(anno, mese, 0).getDate();
+  const giorno = giornoRicorrenza ?? Number(spesa.data.slice(8));
+  return {
+    ...spesa,
+    id: crypto.randomUUID(),
+    data: `${meseKey}-${String(Math.min(giorno, ultimo)).padStart(2, '0')}`,
+    ...(giorno > ultimo && { giornoRicorrenza: giorno }),
+  };
+}
+
+// Le spese ricorrenti da creare dopo ultimoMese e fino a meseCorrente ('AAAA-MM').
+// Ogni mese copia quelle del precedente: eliminare l'ultima copia ferma la serie.
+export function ricorrentiMancanti(spese, ultimoMese, meseCorrente) {
+  const nuove = [];
+  let mese = ultimoMese ? spostaMese(ultimoMese, 1) : meseCorrente;
+  for (; mese <= meseCorrente; mese = spostaMese(mese, 1)) {
+    const tutte = [...spese, ...nuove].filter(s => s.ricorrente && s.data);
+    const precedente = spostaMese(mese, -1);
+    const presenti = tutte.filter(s => s.data.startsWith(mese));
+    tutte
+      .filter(s => s.data.startsWith(precedente) && !presenti.some(p => stessaSerie(p, s)))
+      .forEach(s => nuove.push(copiaNelMese(s, mese)));
+  }
+  return nuove;
+}

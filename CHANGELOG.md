@@ -15,3 +15,5 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/).
   mese prima non lo capovolge più. I saldi non contano come spese del mese.
 - 25/12 — Una divisione con percentuale 0% non diventa più 50%.
 - 25/12 — Nelle Statistiche marzo ha 31 giorni anche con il cambio dell'ora.
+- 25/12 — Le spese ricorrenti si recuperano anche dopo mesi senza aprire l'app, e mantengono il loro
+  giorno invece di finire tutte al primo del mese.

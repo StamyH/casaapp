@@ -44,3 +44,36 @@ describe('SpeseContext', () => {
     expect(result.current.spese.find(s => s.id === id)).toBeUndefined();
   });
 });
+
+describe('spese ricorrenti', () => {
+  const affitto = {
+    id: 'r1', descrizione: 'Affitto', importo: 800, categoria: 'affitto', pagatore: 'Anna', ricorrente: true, data: '2026-10-31',
+  };
+  const apri = () => {
+    localStorage.setItem('casaapp_spese', JSON.stringify([affitto]));
+    localStorage.setItem('casaapp_ultima_espansione_ricorrenti', '2026-10');
+    return renderHook(() => useSpese(), { wrapper: SpeseProvider }).result;
+  };
+
+  beforeEach(() => jest.useFakeTimers('modern').setSystemTime(new Date(2026, 10, 3)));
+  afterEach(() => { jest.useRealTimers(); localStorage.clear(); });
+
+  test('si creano all’avvio e quando l’app torna in primo piano', () => {
+    const result = apri();
+    expect(result.current.spese.map(s => s.data)).toEqual(['2026-10-31', '2026-11-30']);
+
+    jest.setSystemTime(new Date(2026, 11, 1));
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    expect(result.current.spese.map(s => s.data)).toEqual(['2026-10-31', '2026-11-30', '2026-12-31']);
+  });
+
+  test('cambiare la data dimentica il giorno originale', () => {
+    const result = apri();
+    const { id } = result.current.spese[1];
+    act(() => result.current.modificaSpesa(id, { importo: 850, data: '2026-11-30' }));
+    expect(result.current.spese[1].giornoRicorrenza).toBe(31);
+    act(() => result.current.modificaSpesa(id, { data: '2026-11-15' }));
+    expect(result.current.spese[1].giornoRicorrenza).toBeUndefined();
+  });
+});

@@ -1,7 +1,11 @@
 import React, { createContext, useContext, useEffect } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
+import { oggiLocale } from '../utils/helpers';
+import { ricorrentiMancanti } from '../utils/ricorrenti';
 
 const SpeseContext = createContext();
+
+const ULTIMO_MESE = 'casaapp_ultima_espansione_ricorrenti';
 
 function speseIniziali() {
   const mm = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
@@ -25,41 +29,22 @@ function speseIniziali() {
 export function SpeseProvider({ children }) {
   const [spese, setSpese] = useLocalStorage('casaapp_spese', speseIniziali);
 
-  // Genera automaticamente le spese ricorrenti del mese corrente
+  // Crea le spese ricorrenti all'avvio e quando l'app torna in primo piano
   useEffect(() => {
-    const oggi = new Date();
-    const meseCorrente = `${oggi.getFullYear()}-${String(oggi.getMonth() + 1).padStart(2, '0')}`;
-    const ultimaEspansione = localStorage.getItem('casaapp_ultima_espansione_ricorrenti');
+    const aggiungiRicorrenti = () => {
+      const meseCorrente = oggiLocale().slice(0, 7);
+      const ultimoMese = localStorage.getItem(ULTIMO_MESE);
+      if (ultimoMese === meseCorrente) return;
 
-    if (ultimaEspansione === meseCorrente) return;
+      // Segna subito il mese come elaborato per evitare doppia esecuzione in Strict Mode
+      localStorage.setItem(ULTIMO_MESE, meseCorrente);
+      setSpese(prev => [...prev, ...ricorrentiMancanti(prev, ultimoMese, meseCorrente)]);
+    };
 
-    const dataPrecedente = new Date(oggi.getFullYear(), oggi.getMonth() - 1, 1);
-    const mesePrecedente = `${dataPrecedente.getFullYear()}-${String(dataPrecedente.getMonth() + 1).padStart(2, '0')}`;
-
-    // Segna subito il mese come elaborato per evitare doppia esecuzione in Strict Mode
-    localStorage.setItem('casaapp_ultima_espansione_ricorrenti', meseCorrente);
-
-    setSpese(prev => {
-      const ricorrentiPrec = prev.filter(s =>
-        s.ricorrente && s.data?.startsWith(mesePrecedente)
-      );
-      const esistentiMese = prev.filter(s => s.data?.startsWith(meseCorrente));
-
-      const nuove = ricorrentiPrec
-        .filter(s => !esistentiMese.some(e =>
-          e.ricorrente &&
-          e.descrizione === s.descrizione &&
-          e.categoria === s.categoria &&
-          e.pagatore === s.pagatore
-        ))
-        .map(s => ({
-          ...s,
-          id: crypto.randomUUID(),
-          data: `${meseCorrente}-01`,
-        }));
-
-      return nuove.length > 0 ? [...prev, ...nuove] : prev;
-    });
+    aggiungiRicorrenti();
+    const seVisibile = () => { if (!document.hidden) aggiungiRicorrenti(); };
+    document.addEventListener('visibilitychange', seVisibile);
+    return () => document.removeEventListener('visibilitychange', seVisibile);
   }, [setSpese]);
 
   const aggiungiSpesa = (nuovaSpesa) => {
@@ -71,7 +56,12 @@ export function SpeseProvider({ children }) {
   };
 
   const modificaSpesa = (id, datiAggiornati) => {
-    setSpese(prev => prev.map(s => s.id === id ? { ...s, ...datiAggiornati } : s));
+    setSpese(prev => prev.map(s => {
+      if (s.id !== id) return s;
+      const nuova = { ...s, ...datiAggiornati };
+      if (nuova.data !== s.data) delete nuova.giornoRicorrenza;
+      return nuova;
+    }));
   };
 
   const riassegnaCategoria = (vecchia, nuova) => {
