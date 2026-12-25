@@ -20,7 +20,7 @@ class ErrorBoundary extends React.Component {
     const { tentativi } = this.state;
     // Dopo 2 tentativi falliti naviga alla root invece di ri-crashare
     if (tentativi >= 1) {
-      window.location.href = '/';
+      window.location.href = `${process.env.PUBLIC_URL}/`;
     } else {
       this.setState({ errore: null, tentativi: tentativi + 1 });
     }
@@ -30,7 +30,7 @@ class ErrorBoundary extends React.Component {
     // Cancella tutti i dati dell'app e ricarica da zero
     const chiavi = Object.keys(localStorage).filter(k => k.startsWith('casaapp_'));
     chiavi.forEach(k => localStorage.removeItem(k));
-    window.location.href = '/';
+    window.location.href = `${process.env.PUBLIC_URL}/`;
   };
 
   render() {

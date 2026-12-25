@@ -3,11 +3,13 @@ import { creaBackup, leggiBackup, ripristinaBackup } from './backup';
 const UTENTE = { id: 'u_a', nome: 'Anna' };
 const SPESA = { id: '1', descrizione: 'Pane', importo: 3.5, data: '2026-12-01', categoria: 'spesa', pagatore: 'Anna' };
 
+const TASK = { id: '1', titolo: 'Piatti', frequenza: 'giornaliera', assegnato: 'Anna' };
+
 const DATI = {
   casaapp_utenti: JSON.stringify([UTENTE]),
   casaapp_utente: 'u_a',
   casaapp_spese: JSON.stringify([SPESA]),
-  casaapp_attivita: JSON.stringify([{ id: '1', titolo: 'Piatti', frequenza: 'giornaliera' }]),
+  casaapp_attivita: JSON.stringify([TASK]),
   casaapp_storico_attivita: '[]',
   casaapp_impostazioni: JSON.stringify({ nomeCasa: 'Casa', categorie: [{ nome: 'spesa', icona: '🛒' }] }),
   casaapp_ultimo_reset: '2026-12-25',
@@ -45,7 +47,18 @@ test.each([
   ['data sbagliata', file({ casaapp_spese: [{ ...SPESA, data: '01/12/2026' }] })],
   ['spesa senza descrizione', file({ casaapp_spese: [{ ...SPESA, descrizione: undefined }] })],
   ['utente senza nome', file({ casaapp_utenti: [{ id: 'u_a' }] })],
-  ['attività senza titolo', file({ casaapp_attivita: [{ id: '1', frequenza: 'mensile' }] })],
+  ['attività senza titolo', file({ casaapp_attivita: [{ ...TASK, titolo: undefined }] })],
+  ['data impossibile', file({ casaapp_spese: [{ ...SPESA, data: '2026-02-30' }] })],
+  ['spesa senza id', file({ casaapp_spese: [{ ...SPESA, id: undefined }] })],
+  ['spesa senza pagatore', file({ casaapp_spese: [{ ...SPESA, pagatore: undefined }] })],
+  ['partecipanti numerici', file({ casaapp_spese: [{ ...SPESA, partecipanti: 5 }] })],
+  ['partecipanti in un testo', file({ casaapp_spese: [{ ...SPESA, partecipanti: 'Anna' }] })],
+  ['partecipante senza nome', file({ casaapp_spese: [{ ...SPESA, partecipanti: [null] }] })],
+  ['nessun utente', file({ casaapp_utenti: [] })],
+  ['utenti con lo stesso id', file({ casaapp_utenti: [UTENTE, { ...UTENTE, nome: 'Bruno' }] })],
+  ['attività senza id', file({ casaapp_attivita: [{ ...TASK, id: undefined }] })],
+  ['attività senza assegnato', file({ casaapp_attivita: [{ ...TASK, assegnato: undefined }] })],
+  ['frequenza sconosciuta', file({ casaapp_attivita: [{ ...TASK, frequenza: 'annuale' }] })],
   ['elemento nullo', file({ casaapp_attivita: [null] })],
   ['categorie non elenco', file({ casaapp_impostazioni: { categorie: 'spesa' } })],
   ['reset non testo', file({ casaapp_ultimo_reset: 5 })],
@@ -68,4 +81,8 @@ test('se una scrittura fallisce tornano i dati di prima', () => {
 
 test('accetta una spesa con la data svuotata: il modulo lo permette', () => {
   expect(() => leggiBackup(file({ casaapp_spese: [{ ...SPESA, data: '' }] }))).not.toThrow();
+});
+
+test('accetta id numerici e spese senza partecipanti, salvati dalle prime versioni', () => {
+  expect(() => leggiBackup(file({ casaapp_spese: [{ ...SPESA, id: 1 }], casaapp_attivita: [{ ...TASK, id: 1 }] }))).not.toThrow();
 });

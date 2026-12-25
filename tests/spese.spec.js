@@ -20,5 +20,12 @@ test('un debito del mese scorso si vede ancora in Home', async ({ page, apri }) 
 test('il saldo non cambia il bilancio del mese nelle Statistiche', async ({ page, apri }) => {
   await apri({ casaapp_spese: [spesa({ data: '2026-11-10' }), SALDO] }, 'statistiche');
   await expect(page.getByText(/dicembre 2026/i).first()).toBeVisible();
-  await expect(page.getByText(/Anna deve|Anna →/)).toHaveCount(0);
+  await expect(page.getByText('Nessuna spesa questo mese.')).toBeVisible();
+});
+
+test('le Statistiche non chiamano debito una quota già saldata', async ({ page, apri }) => {
+  await apri({ casaapp_spese: [spesa({ data: '2026-12-01' }), SALDO] }, 'statistiche');
+  await expect(page.getByText('Quota di Bruno per Anna')).toBeVisible();
+  await expect(page.getByText('Senza contare i saldi già fatti.')).toBeVisible();
+  await expect(page.getByText(/deve/)).toHaveCount(0);
 });

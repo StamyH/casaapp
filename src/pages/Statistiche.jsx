@@ -248,11 +248,11 @@ function Statistiche() {
         </DialogContent>
       </Dialog>
 
-      {/* Bilancio del mese */}
+      {/* Spese del mese */}
       <Card elevation={0} sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
         <CardContent sx={{ p: 2.5 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>💰 Bilancio del mese</Typography>
+            <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>💰 Spese del mese</Typography>
             <TrendChip attuale={totaleDelMese} precedente={totalePrecedente} nomeMesePrec={nomeMesePrec} inverti />
           </Box>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1.5 }}>
@@ -263,15 +263,18 @@ function Statistiche() {
           {speseDelMese.length === 0 ? (
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>Nessuna spesa questo mese.</Typography>
           ) : inPari ? (
-            <Typography variant="body2" sx={{ fontWeight: 600, color: 'success.main' }}>Siete in pari 🎉</Typography>
+            <Typography variant="body2" sx={{ fontWeight: 600, color: 'success.main' }}>Quote del mese in pari 🎉</Typography>
           ) : (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
               <Avatar sx={{ bgcolor: getColoreUtente(bilancio.debitore), width: 28, height: 28, fontSize: '0.75rem', fontWeight: 700 }}>
                 {bilancio.debitore?.[0]}
               </Avatar>
-              <Typography variant="body2">
-                <strong>{bilancio.debitore}</strong> deve <strong>{formattaImporto(bilancio.importoDebito)}</strong> a <strong>{bilancio.creditore}</strong>
-              </Typography>
+              <Box>
+                <Typography variant="body2">
+                  Quota di <strong>{bilancio.debitore}</strong> per <strong>{bilancio.creditore}</strong>: <strong>{formattaImporto(bilancio.importoDebito)}</strong>
+                </Typography>
+                <Typography variant="caption" sx={{ color: 'text.secondary' }}>Senza contare i saldi già fatti.</Typography>
+              </Box>
             </Box>
           )}
         </CardContent>

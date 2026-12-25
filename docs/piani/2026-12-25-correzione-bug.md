@@ -221,3 +221,5 @@ di connessione risponde sempre "riuscita". La fase 4 la rifà con login e regole
   browser, che non arriva al service worker.
 - Il backup accetta spese con la data vuota, perché il modulo permette di svuotarla.
 - I test usano l'ora italiana (`TZ=Europe/Rome`).
+- Dalla revisione finale: il backup controlla anche id, pagatore, partecipanti, date reali e frequenze;
+  le Statistiche parlano di "quota" e non di debito; la schermata di errore torna a `/casaapp/`.

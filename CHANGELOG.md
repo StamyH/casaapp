@@ -20,13 +20,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/).
 - 25/12 — Non si può più prendere il nome di un'altra persona da Profilo, menu laterale o Benvenuto:
   prima le spese dei due si mescolavano.
 - 25/12 — Chi ha conti aperti non si può eliminare finché non sono saldati.
-
-### Modificato
-
-- 25/12 — Al primo avvio l'app è vuota: niente più persone, spese e attività d'esempio.
+- 25/12 — I pulsanti della schermata di errore riportano dentro l'app invece che a una pagina inesistente.
 - 25/12 — Nel calendario ogni giorno mostra se l'attività è stata fatta in quel giorno (o in quella
   settimana, o in quel mese). Si spunta solo il periodo in corso.
 - 25/12 — Un'attività mensile del 31 nei mesi corti cade l'ultimo giorno. Quelle finite non compaiono
   più in Home.
 - 25/12 — Grassetti, margini, angoli dei pannelli e limiti dei campi tornano a funzionare: la nuova
   versione di MUI li ignorava in tutta l'app. Le emoji composte non vengono tagliate.
+
+### Modificato
+
+- 25/12 — Statistiche mostra le quote delle spese del mese, senza i saldi: per i debiti si guarda la Home.
+- 25/12 — Al primo avvio l'app è vuota: niente più persone, spese e attività d'esempio.
