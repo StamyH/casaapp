@@ -13,10 +13,10 @@ import { creaTema } from './tema';
 import { AvvisiProvider } from './context/AvvisiContext';
 // Pagine principali — caricate subito
 import Home from './pages/Home';
-import Spese from './pages/Spese';
-import Attivita from './pages/Attivita';
 import Benvenuto from './pages/Benvenuto';
 // Pagine secondarie — caricate solo quando necessario (lazy)
+const Spese = lazy(() => import('./pages/Spese'));
+const Attivita = lazy(() => import('./pages/Attivita'));
 const Lista = lazy(() => import('./pages/Lista'));
 const Statistiche = lazy(() => import('./pages/Statistiche'));
 const Calendario = lazy(() => import('./pages/Calendario'));
