@@ -77,8 +77,8 @@
 ## Installazione e avvio
 
 ### Prerequisiti
-- Node.js ≥ 18
-- npm ≥ 9
+- Node.js 24
+- npm 11
 
 ### Setup
 
@@ -105,7 +105,7 @@ L'app sarà disponibile su `http://localhost:3000`.
 | `npm start` | Avvia il server di sviluppo con hot-reload |
 | `npm test` | Esegue la suite di test in modalità watch |
 | `npm run build` | Crea la build di produzione ottimizzata in `./build` |
-| `npm run deploy` | Esegue la build e pubblica su GitHub Pages |
+| `npm run test:e2e` | Compila l'app e la prova nel browser |
 
 ---
 
@@ -117,11 +117,6 @@ Il deploy su **GitHub Pages** è completamente automatizzato tramite GitHub Acti
 1. Ogni `push` sul branch `main` avvia la pipeline CI/CD
 2. Il workflow installa le dipendenze, esegue i test e lancia la build
 3. Se tutto passa, pubblica la cartella `./build` su GitHub Pages
-
-**Deploy manuale:**
-```bash
-npm run deploy
-```
 
 La homepage dell'app è configurata nel `package.json`:
 ```json

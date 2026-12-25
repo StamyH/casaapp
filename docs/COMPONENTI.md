@@ -27,8 +27,8 @@ I context sono wrappati in `App.jsx` nell'ordine `AppProvider → SpeseProvider 
 | Funzione | Firma | Descrizione |
 |---|---|---|
 | `setUtenteAttivoId` | `(id: string \| null) => void` | Seleziona o deseleziona l'utente attivo |
-| `aggiungiUtente` | `(nome: string) => string \| null` | Aggiunge un utente (max 6); restituisce il nuovo ID o null se limite raggiunto |
-| `modificaUtente` | `(id: string, dati: Partial<Utente>) => void` | Aggiorna i campi di un utente |
+| `aggiungiUtente` | `(nome: string) => string \| null` | Aggiunge un utente (max 6); restituisce il nuovo ID, o null se il limite è raggiunto o il nome esiste già |
+| `modificaUtente` | `(id: string, dati: Partial<Utente>) => boolean` | Aggiorna i campi di un utente; false se il nome esiste già |
 | `eliminaUtente` | `(id: string) => void` | Rimuove un utente e fa logout se era attivo |
 
 **Note:** alla prima installazione non c'è nessun utente: si crea dalla pagina Benvenuto.

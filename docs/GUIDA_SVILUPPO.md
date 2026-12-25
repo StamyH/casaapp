@@ -8,8 +8,8 @@ Questa guida è rivolta agli sviluppatori che vogliono lavorare sul codice di Ca
 
 | Tool | Versione minima |
 |---|---|
-| Node.js | 18 |
-| npm | 9 |
+| Node.js | 24 |
+| npm | 11 |
 | Git | qualsiasi versione recente |
 
 Verifica le versioni installate:
@@ -76,8 +76,8 @@ Crea la build di produzione nella cartella `./build`. La build:
 - Genera il Service Worker Workbox
 - È ottimizzata con tree-shaking e code splitting
 
-### `npm run deploy`
-Esegue `npm run build` e poi pubblica la cartella `./build` su GitHub Pages tramite `gh-pages`. Richiede i permessi di push sul repository.
+### `npm run test:e2e`
+Compila l'app e la prova in Chromium con Playwright, su un server che imita GitHub Pages. I test sono in `tests/`. La prima volta serve `npx playwright install chromium`.
 
 ---
 
