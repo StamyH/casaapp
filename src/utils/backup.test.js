@@ -1,0 +1,71 @@
+import { creaBackup, leggiBackup, ripristinaBackup } from './backup';
+
+const UTENTE = { id: 'u_a', nome: 'Anna' };
+const SPESA = { id: '1', descrizione: 'Pane', importo: 3.5, data: '2026-12-01', categoria: 'spesa', pagatore: 'Anna' };
+
+const DATI = {
+  casaapp_utenti: JSON.stringify([UTENTE]),
+  casaapp_utente: 'u_a',
+  casaapp_spese: JSON.stringify([SPESA]),
+  casaapp_attivita: JSON.stringify([{ id: '1', titolo: 'Piatti', frequenza: 'giornaliera' }]),
+  casaapp_storico_attivita: '[]',
+  casaapp_impostazioni: JSON.stringify({ nomeCasa: 'Casa', categorie: [{ nome: 'spesa', icona: '🛒' }] }),
+  casaapp_ultimo_reset: '2026-12-25',
+  casaapp_ultima_espansione_ricorrenti: '2026-12',
+};
+
+const salvati = () => Object.fromEntries(Object.keys(DATI).map(k => [k, localStorage.getItem(k)]));
+const file = (dati, versione = 1) => JSON.stringify({ versione, esportato: '2026-12-25T10:00:00Z', dati });
+
+beforeEach(() => {
+  localStorage.clear();
+  Object.entries(DATI).forEach(([k, v]) => localStorage.setItem(k, v));
+});
+
+test('andata e ritorno: ogni chiave torna identica', () => {
+  const testo = JSON.stringify(creaBackup());
+  localStorage.clear();
+  ripristinaBackup(leggiBackup(testo));
+  expect(salvati()).toEqual(DATI);
+});
+
+test('le chiavi assenti dal telefono restano fuori dal backup', () => {
+  localStorage.removeItem('casaapp_utente');
+  expect(creaBackup().dati).not.toHaveProperty('casaapp_utente');
+});
+
+test.each([
+  ['non JSON', 'ciao'],
+  ['null', 'null'],
+  ['vuoto', '{}'],
+  ['senza dati', file({})],
+  ['versione futura', file({ casaapp_spese: [] }, 2)],
+  ['spese non elenco', file({ casaapp_spese: {} })],
+  ['importo non numerico', file({ casaapp_spese: [{ ...SPESA, importo: '3' }] })],
+  ['data sbagliata', file({ casaapp_spese: [{ ...SPESA, data: '01/12/2026' }] })],
+  ['spesa senza descrizione', file({ casaapp_spese: [{ ...SPESA, descrizione: undefined }] })],
+  ['utente senza nome', file({ casaapp_utenti: [{ id: 'u_a' }] })],
+  ['attività senza titolo', file({ casaapp_attivita: [{ id: '1', frequenza: 'mensile' }] })],
+  ['elemento nullo', file({ casaapp_attivita: [null] })],
+  ['categorie non elenco', file({ casaapp_impostazioni: { categorie: 'spesa' } })],
+  ['reset non testo', file({ casaapp_ultimo_reset: 5 })],
+])('rifiuta un file con %s', (_, testo) => {
+  expect(() => leggiBackup(testo)).toThrow('File non valido o corrotto.');
+});
+
+test('se una scrittura fallisce tornano i dati di prima', () => {
+  const backup = leggiBackup(file({ casaapp_utenti: [{ id: 'u_b', nome: 'Bruno' }], casaapp_spese: [] }));
+  const originale = Storage.prototype.setItem;
+  let scritture = 0;
+  const spia = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(function (k, v) {
+    if (++scritture === 2) throw new Error('memoria piena');
+    originale.call(this, k, v);
+  });
+  expect(() => ripristinaBackup(backup)).toThrow('memoria piena');
+  spia.mockRestore();
+  expect(salvati()).toEqual(DATI);
+});
+
+test('accetta una spesa con la data svuotata: il modulo lo permette', () => {
+  expect(() => leggiBackup(file({ casaapp_spese: [{ ...SPESA, data: '' }] }))).not.toThrow();
+});

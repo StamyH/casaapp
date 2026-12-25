@@ -17,17 +17,8 @@ import DownloadRoundedIcon from '@mui/icons-material/DownloadRounded';
 import UploadRoundedIcon from '@mui/icons-material/UploadRounded';
 import { useApp } from '../context/AppContext';
 import { useImpostazioni } from '../context/ImpostazioniContext';
-
-const CHIAVI_BACKUP = [
-  'casaapp_utenti',
-  'casaapp_utente',
-  'casaapp_spese',
-  'casaapp_attivita',
-  'casaapp_storico_attivita',
-  'casaapp_impostazioni',
-  'casaapp_ultimo_reset',
-  'casaapp_ultima_espansione_ricorrenti',
-];
+import { creaBackup, leggiBackup, ripristinaBackup } from '../utils/backup';
+import { oggiLocale } from '../utils/helpers';
 
 const VOCI = [
   { path: '/impostazioni/profilo', icona: <PersonRoundedIcon />, titolo: 'Profilo', descrizione: 'Visualizza nome e avatar', colore: '#5C6BC0' },
@@ -47,16 +38,11 @@ function Impostazioni() {
   const [erroreImport, setErroreImport] = useState('');
 
   const esportaBackup = () => {
-    const dati = { versione: 1, esportato: new Date().toISOString(), dati: {} };
-    CHIAVI_BACKUP.forEach(k => {
-      const val = localStorage.getItem(k);
-      if (val !== null) dati.dati[k] = JSON.parse(val);
-    });
-    const blob = new Blob([JSON.stringify(dati, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(creaBackup(), null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `casaapp_backup_${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `casaapp_backup_${oggiLocale()}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -70,12 +56,10 @@ function Impostazioni() {
     const reader = new FileReader();
     reader.onload = (ev) => {
       try {
-        const parsed = JSON.parse(ev.target.result);
-        if (!parsed?.dati || typeof parsed.dati !== 'object') throw new Error('Formato non valido');
+        setDialogRipristino(leggiBackup(ev.target.result));
         setErroreImport('');
-        setDialogRipristino(parsed);
-      } catch {
-        setErroreImport('File non valido o corrotto.');
+      } catch (errore) {
+        setErroreImport(errore.message);
         setDialogRipristino(null);
       }
     };
@@ -84,11 +68,13 @@ function Impostazioni() {
 
   const confermaRipristino = () => {
     if (!dialogRipristino) return;
-    CHIAVI_BACKUP.forEach(k => {
-      if (dialogRipristino.dati[k] !== undefined) {
-        localStorage.setItem(k, JSON.stringify(dialogRipristino.dati[k]));
-      }
-    });
+    try {
+      ripristinaBackup(dialogRipristino);
+    } catch {
+      setDialogRipristino(null);
+      setErroreImport('Ripristino non riuscito: i dati di prima sono rimasti.');
+      return;
+    }
     window.location.reload();
   };
 
