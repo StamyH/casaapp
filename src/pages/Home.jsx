@@ -18,6 +18,7 @@ import { useImpostazioni } from '../context/ImpostazioniContext';
 import { sfumatura } from '../tema';
 import AvatarPersona from '../components/AvatarPersona';
 import { visuallyHidden } from '@mui/utils';
+import { useLocalStorage } from '../hooks/useLocalStorage';
 
 const GIORNI_BREVI = ['D', 'L', 'M', 'M', 'G', 'V', 'S'];
 
@@ -60,6 +61,8 @@ function Home() {
   const { attivita, toggleAttivita } = useAttivita();
   const oggi = new Date();
   const oggiStr = oggiLocale();
+  const [lista] = useLocalStorage('casaapp_lista', () => []);
+  const daPrendere = lista.filter((v) => !v.presa).length;
   const meseKey = `${oggi.getFullYear()}-${String(oggi.getMonth() + 1).padStart(2, '0')}`;
 
   const settimana = useMemo(
@@ -276,6 +279,23 @@ function Home() {
               </Typography>
             </Box>
           </Box>
+        </CardContent>
+      </Card>
+
+      <Card
+        variant="outlined"
+        component={Link}
+        to="/lista"
+        sx={{ mb: 2, borderRadius: 3, animation: 'itemEnter var(--dur-md) var(--spring-gentle) 150ms both' }}
+      >
+        <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 1, '&&': { py: 1.5 } }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 700, flex: 1 }}>
+            🛒 Lista della spesa
+          </Typography>
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+            {daPrendere > 0 ? `${daPrendere} da prendere` : 'vuota'}
+          </Typography>
+          <ChevronRightRoundedIcon fontSize="small" />
         </CardContent>
       </Card>
 

@@ -24,6 +24,7 @@ import { useApp } from '../../context/AppContext';
 import { useSpese } from '../../context/SpeseContext';
 import { useImpostazioni } from '../../context/ImpostazioniContext';
 import { formattaImporto, calcolaQuote, oggiLocale } from '../../utils/helpers';
+import { useAvvisi } from '../../context/AvvisiContext';
 
 const DIVISIONI_BASE = [
   { value: 'metà', label: '50/50' },
@@ -32,7 +33,7 @@ const DIVISIONI_BASE = [
   { value: 'percentuale', label: 'Custom %' },
 ];
 
-function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
+function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica }) {
   const { utenteAttivo, utenti, persone: tutte, persona } = useApp();
   const { aggiungiSpesa, modificaSpesa, eliminaSpesa } = useSpese();
   const { impostazioni } = useImpostazioni();
@@ -70,6 +71,7 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
     };
   };
   const [form, setForm] = useState(formIniziale);
+  const avvisa = useAvvisi();
   const [errori, setErrori] = useState({});
   const [confermaElimina, setConfermaElimina] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
@@ -142,7 +144,7 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
     };
     if (spesaInModifica) modificaSpesa(spesaInModifica.id, dati);
     else aggiungiSpesa(dati);
-    onSuccess?.(spesaInModifica ? 'Spesa aggiornata' : 'Spesa aggiunta');
+    avvisa(spesaInModifica ? 'Spesa aggiornata' : 'Spesa aggiunta');
     onChiudi();
   };
 
@@ -414,7 +416,7 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
                   variant="contained"
                   color="error"
                   onClick={() => {
-                    eliminaSpesa(spesaInModifica.id);
+                    avvisa('Spesa eliminata', eliminaSpesa(spesaInModifica.id));
                     onChiudi();
                   }}
                 >

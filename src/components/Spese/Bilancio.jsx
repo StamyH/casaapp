@@ -22,6 +22,7 @@ import { useImpostazioni } from '../../context/ImpostazioniContext';
 import { sfumatura } from '../../tema';
 import Apribile from '../Apribile';
 import ChipRimovibile from '../ChipRimovibile';
+import { useAvvisi } from '../../context/AvvisiContext';
 
 const STILE_SALDA = {
   bgcolor: 'rgba(0,0,0,0.2)',
@@ -41,7 +42,8 @@ function BottoneSalda({ onClick, disabled }) {
 }
 
 function Bilancio() {
-  const { spese, aggiungiSpesa } = useSpese();
+  const { spese, aggiungiSpesa, eliminaSpesa } = useSpese();
+  const avvisa = useAvvisi();
   const { utenteAttivo, utenti, persone, persona } = useApp();
   const { impostazioni } = useImpostazioni();
   const [dialogSaldo, setDialogSaldo] = useState(null);
@@ -75,7 +77,7 @@ function Bilancio() {
 
   const confermaSaldo = () => {
     if (!dialogSaldo) return;
-    aggiungiSpesa({
+    const id = aggiungiSpesa({
       descrizione: 'Saldo debito',
       centesimi: dialogSaldo.centesimi,
       categoria: 'saldo',
@@ -87,6 +89,7 @@ function Bilancio() {
       ricorrente: false,
       tipo: 'saldo',
     });
+    avvisa('Debito saldato', () => eliminaSpesa(id));
     setDialogSaldo(null);
   };
 

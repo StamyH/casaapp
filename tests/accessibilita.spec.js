@@ -6,6 +6,7 @@ const PAGINE = [
   'spese',
   'attivita',
   'calendario',
+  'lista',
   'statistiche',
   'impostazioni',
   'impostazioni/profilo',
@@ -19,6 +20,10 @@ const REGOLE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pr
 const casa = (modalita) => ({
   casaapp_utenti: [{ ...persona('u_a', 'Anna'), modalita }, persona('u_b', 'Bruno')],
   casaapp_spese: [spesa(), spesa({ id: 's2', ricorrente: true, data: '2026-11-05', pagatore: 'Bruno' })],
+  casaapp_lista: [
+    { id: 'l1', nome: 'Latte', presa: false },
+    { id: 'l2', nome: 'Pane', presa: true },
+  ],
   casaapp_attivita: [
     { id: '1', titolo: 'Piatti', frequenza: 'giornaliera', assegnato: 'entrambi', priorita: 'alta' },
     {

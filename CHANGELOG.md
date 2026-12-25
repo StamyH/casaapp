@@ -5,6 +5,11 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/).
 
 ## [Non pubblicato]
 
+### Aggiunto
+
+- 25/12 — Lista della spesa, dalla Home. Per ora è su ogni telefono: diventa condivisa con la sincronizzazione.
+- 25/12 — "Annulla" dopo aver eliminato una spesa o un'attività, saldato un debito o tolto le voci prese.
+
 ### Corretto
 
 - 25/12 — "Esporta" scarica davvero il backup. "Importa" controlla tutto il file prima di toccare i

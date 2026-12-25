@@ -31,11 +31,16 @@ export function SpeseProvider({ children }) {
   }, [setSpese]);
 
   const aggiungiSpesa = (nuovaSpesa) => {
-    setSpese((prev) => [...prev, { ...nuovaSpesa, id: crypto.randomUUID() }]);
+    const id = crypto.randomUUID();
+    setSpese((prev) => [...prev, { ...nuovaSpesa, id }]);
+    return id;
   };
 
+  // Restituisce la funzione che annulla
   const eliminaSpesa = (id) => {
+    const tolta = spese.find((s) => s.id === id);
     setSpese((prev) => prev.filter((s) => s.id !== id));
+    return () => setSpese((prev) => [...prev, tolta]);
   };
 
   const modificaSpesa = (id, datiAggiornati) => {

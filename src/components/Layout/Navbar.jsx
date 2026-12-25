@@ -12,6 +12,7 @@ const TITOLI = {
   '/attivita': 'Attività',
   '/calendario': 'Calendario',
   '/statistiche': 'Statistiche',
+  '/lista': 'Lista della spesa',
   '/impostazioni': 'Impostazioni',
   '/impostazioni/profilo': 'Profilo',
   '/impostazioni/tema': 'Tema',
@@ -28,7 +29,7 @@ function Navbar() {
   const [drawerAperto, setDrawerAperto] = useState(false);
 
   const titolo = TITOLI[location.pathname] || 'CasaApp';
-  const isSottoPagina = location.pathname.split('/').length > 2;
+  const isSottoPagina = location.pathname.split('/').length > 2 || location.pathname === '/lista';
 
   return (
     <>

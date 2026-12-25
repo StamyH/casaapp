@@ -18,6 +18,7 @@ import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import { useAttivita } from '../../context/AttivitaContext';
 import { useApp } from '../../context/AppContext';
 import { oggiLocale } from '../../utils/helpers';
+import { useAvvisi } from '../../context/AvvisiContext';
 
 const FREQUENZE = [
   { value: 'giornaliera', label: '☀️ Giornaliera' },
@@ -44,9 +45,10 @@ const PRIORITA = [
 
 const TUTTI = 'tutti';
 
-function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
+function AggiuntaTask({ aperto, onChiudi, attivitaInModifica }) {
   const { aggiungiAttivita, modificaAttivita, eliminaAttivita } = useAttivita();
   const { utenti } = useApp();
+  const avvisa = useAvvisi();
   const [errori, setErrori] = useState({});
   const [confermaElimina, setConfermaElimina] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
@@ -138,7 +140,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
     } else {
       aggiungiAttivita(dati);
     }
-    onSuccess?.(attivitaInModifica ? 'Attività aggiornata' : 'Attività aggiunta');
+    avvisa(attivitaInModifica ? 'Attività aggiornata' : 'Attività aggiunta');
     onChiudi();
   };
 
@@ -368,7 +370,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
                   variant="contained"
                   color="error"
                   onClick={() => {
-                    eliminaAttivita(attivitaInModifica.id);
+                    avvisa('Attività eliminata', eliminaAttivita(attivitaInModifica.id));
                     onChiudi();
                   }}
                 >

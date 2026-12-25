@@ -4,6 +4,7 @@ import { AppProvider } from '../context/AppContext';
 import { SpeseProvider } from '../context/SpeseContext';
 import { AttivitaProvider } from '../context/AttivitaContext';
 import { ImpostazioniProvider } from '../context/ImpostazioniContext';
+import { AvvisiProvider } from '../context/AvvisiContext';
 
 const UTENTI = [
   { id: 'u_a', nome: 'Anna', coloreAvatar: '#5C6BC0' },
@@ -20,7 +21,9 @@ export function renderConContesti(ui, dati = {}) {
     <AppProvider>
       <SpeseProvider>
         <AttivitaProvider>
-          <ImpostazioniProvider>{ui}</ImpostazioniProvider>
+          <ImpostazioniProvider>
+            <AvvisiProvider>{ui}</AvvisiProvider>
+          </ImpostazioniProvider>
         </AttivitaProvider>
       </SpeseProvider>
     </AppProvider>,

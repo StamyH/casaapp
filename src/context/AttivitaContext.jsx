@@ -45,7 +45,12 @@ export function AttivitaProvider({ children }) {
     });
   };
 
-  const eliminaAttivita = (id) => setSalvate((prev) => prev.filter((a) => a.id !== id));
+  // Restituisce la funzione che annulla
+  const eliminaAttivita = (id) => {
+    const tolta = salvate.find((a) => a.id === id);
+    setSalvate((prev) => prev.filter((a) => a.id !== id));
+    return () => setSalvate((prev) => [...prev, tolta]);
+  };
 
   const modificaAttivita = (id, dati) =>
     setSalvate((prev) => prev.map((a) => (a.id === id ? { ...a, ...dati } : a)));

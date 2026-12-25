@@ -40,6 +40,7 @@ const DATI = {
   casaapp_spese: JSON.stringify([SPESA_2]),
   casaapp_attivita: JSON.stringify([TASK_2]),
   casaapp_storico_attivita: '[]',
+  casaapp_lista: JSON.stringify([{ id: '1', nome: 'Latte', presa: false }]),
   casaapp_impostazioni: DATI_V1.casaapp_impostazioni,
   casaapp_ultima_espansione_ricorrenti: '2026-12',
 };
@@ -102,6 +103,7 @@ test.each([
   ['attività senza id', file({ casaapp_attivita: [{ ...TASK, id: undefined }] })],
   ['attività senza assegnato', file({ casaapp_attivita: [{ ...TASK, assegnato: undefined }] })],
   ['frequenza sconosciuta', file({ casaapp_attivita: [{ ...TASK, frequenza: 'annuale' }] })],
+  ['voce della lista senza nome', file({ casaapp_lista: [{ id: '1', presa: true }] })],
   ['elemento nullo', file({ casaapp_attivita: [null] })],
   ['categorie non elenco', file({ casaapp_impostazioni: { categorie: 'spesa' } })],
   ['reset non testo', file({ casaapp_ultimo_reset: 5 })],
@@ -141,7 +143,7 @@ test('all’avvio i dati vecchi si convertono una volta sola, e resta una copia'
     casaapp_spese: JSON.parse(dati.casaapp_spese),
     casaapp_attivita: JSON.parse(dati.casaapp_attivita),
   });
-  expect(letti(convertiti)).toEqual(letti(DATI));
+  expect(letti(convertiti)).toEqual({ ...letti(DATI), casaapp_lista: null });
   expect(JSON.parse(localStorage.getItem('casaapp_copia_v1'))).toEqual(DATI_V1);
   aggiornaDati();
   expect(salvati()).toEqual(convertiti);

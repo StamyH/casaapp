@@ -38,6 +38,7 @@ const attivita = (a: Oggetto) => testo(a.titolo) && testo(a.frequenza) && FREQUE
 const COMUNI: Controlli = {
   casaapp_utenti: utenti,
   casaapp_utente: testo,
+  casaapp_lista: elenco((v) => testo(v.id) && testo(v.nome) && typeof v.presa === 'boolean'),
   casaapp_impostazioni: (v) => !!v && elenco((c) => testo(c.nome))((v as Oggetto).categorie),
   casaapp_ultima_espansione_ricorrenti: testo,
 };

@@ -10,7 +10,6 @@ import {
   Chip,
   Switch,
   FormControlLabel,
-  Snackbar,
 } from '@mui/material';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import FilterListRoundedIcon from '@mui/icons-material/FilterListRounded';
@@ -53,7 +52,6 @@ function Attivita() {
   const { utenti, persona } = useApp();
   const [apriForm, setApriForm] = useState(false);
   const [attivitaInModifica, setAttivitaInModifica] = useState(null);
-  const [snackMsg, setSnackMsg] = useState('');
   const [storicoAperto, setStoricoAperto] = useState(false);
   const [filtriAperti, setFiltriAperti] = useState(false);
   const {
@@ -326,16 +324,6 @@ function Attivita() {
           setAttivitaInModifica(null);
         }}
         attivitaInModifica={attivitaInModifica}
-        onSuccess={(msg) => setSnackMsg(msg)}
-      />
-
-      <Snackbar
-        open={!!snackMsg}
-        onClose={() => setSnackMsg('')}
-        message={snackMsg}
-        autoHideDuration={2500}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-        sx={{ bottom: 'calc(90px + env(safe-area-inset-bottom))' }}
       />
     </Box>
   );
