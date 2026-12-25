@@ -15,11 +15,12 @@ import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 import SwapHorizRoundedIcon from '@mui/icons-material/SwapHorizRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import { useNavigate } from 'react-router-dom';
-import { useApp } from '../context/AppContext';
+import DialogEliminaUtente from './DialogEliminaUtente';
+import { useApp, MAX_UTENTI } from '../context/AppContext';
 import { useImpostazioni } from '../context/ImpostazioniContext';
 import { useSpese } from '../context/SpeseContext';
 import { useAttivita } from '../context/AttivitaContext';
-import { COLORI_TEMA } from '../utils/helpers';
+import { COLORI_TEMA, NOME_DOPPIO } from '../utils/helpers';
 
 const EMOJI = ['🛒','⚡','🏠','📦','🍕','🚌','💡','💊','👗','🎮','🐾','🍺','🎁','✈️','🏋️','📚','🔧','🌿','💰','🎵'];
 const MAX_NOME = 20;
@@ -47,7 +48,7 @@ function SezioneLabel({ testo }) {
   );
 }
 
-function DialogNomeUtente({ titolo, aperto, onChiudi, valore, onChange, onSubmit, labelBottone }) {
+function DialogNomeUtente({ titolo, aperto, onChiudi, valore, onChange, onSubmit, labelBottone, errore }) {
   return (
     <Dialog open={aperto} onClose={onChiudi} fullWidth maxWidth="xs">
       <DialogTitle fontWeight={700}>{titolo}</DialogTitle>
@@ -58,7 +59,8 @@ function DialogNomeUtente({ titolo, aperto, onChiudi, valore, onChange, onSubmit
           onChange={e => { if (e.target.value.length <= MAX_NOME) onChange(e.target.value); }}
           onKeyDown={e => e.key === 'Enter' && onSubmit()}
           inputProps={{ maxLength: MAX_NOME }}
-          helperText={`${valore.length}/${MAX_NOME}`}
+          error={!!errore}
+          helperText={errore || `${valore.length}/${MAX_NOME}`}
           sx={{ mt: 1 }}
         />
       </DialogContent>
@@ -72,7 +74,7 @@ function DialogNomeUtente({ titolo, aperto, onChiudi, valore, onChange, onSubmit
 
 function ImpostazioniDrawer({ aperto, onChiudi }) {
   const navigate = useNavigate();
-  const { utenteAttivo, setUtenteAttivoId, utenti, aggiungiUtente, modificaUtente, eliminaUtente } = useApp();
+  const { utenteAttivo, setUtenteAttivoId, utenti, aggiungiUtente, modificaUtente } = useApp();
   const { impostazioni, aggiornaImpostazioni } = useImpostazioni();
   const { aggiornaRiferimentiUtente: aggiornaSpese, riassegnaCategoria } = useSpese();
   const { aggiornaRiferimentiUtente: aggiornaAttivita } = useAttivita();
@@ -86,6 +88,8 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
   const [nuovoNome, setNuovoNome] = useState('');
   const [nomeModifica, setNomeModifica] = useState('');
 
+  const [erroreNome, setErroreNome] = useState('');
+
   const [nuovaCategoria, setNuovaCategoria] = useState('');
   const [icona, setIcona] = useState('📦');
   const [erroreCategoria, setErroreCategoria] = useState('');
@@ -97,7 +101,10 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
   const handleAggiungiUtente = () => {
     const nome = nuovoNome.trim();
     if (!nome) return;
-    aggiungiUtente(nome);
+    if (aggiungiUtente(nome) === null) {
+      setErroreNome(NOME_DOPPIO);
+      return;
+    }
     setNuovoNome('');
     setDialogAggiungi(false);
   };
@@ -106,7 +113,10 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
     const nome = nomeModifica.trim();
     if (!nome || !dialogModifica) return;
     const vecchioNome = dialogModifica.nome;
-    modificaUtente(dialogModifica.id, { nome });
+    if (!modificaUtente(dialogModifica.id, { nome })) {
+      setErroreNome(NOME_DOPPIO);
+      return;
+    }
     if (nome !== vecchioNome) {
       aggiornaSpese(vecchioNome, nome);
       aggiornaAttivita(vecchioNome, nome);
@@ -114,11 +124,6 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
     setDialogModifica(null);
     setNomeModifica('');
     setSnackbar('Nome aggiornato!');
-  };
-
-  const handleEliminaUtente = (id) => {
-    eliminaUtente(id);
-    setConfermaElimina(null);
   };
 
   const aggiungiCategoria = () => {
@@ -310,11 +315,11 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
                       )}
                     </Box>
                     {u.id === utenteAttivo?.id && (
-                      <IconButton size="small" sx={{ color: 'text.secondary' }} onClick={() => { setDialogModifica(u); setNomeModifica(u.nome); }}>
+                      <IconButton size="small" aria-label={`Modifica nome di ${u.nome}`} sx={{ color: 'text.secondary' }} onClick={() => { setDialogModifica(u); setNomeModifica(u.nome); }}>
                         <EditRoundedIcon fontSize="small" />
                       </IconButton>
                     )}
-                    <IconButton size="small" sx={{ color: 'error.main' }} onClick={() => setConfermaElimina(u)} disabled={utenti.length <= 1}>
+                    <IconButton size="small" aria-label={`Elimina ${u.nome}`} sx={{ color: 'error.main' }} onClick={() => setConfermaElimina(u)} disabled={utenti.length <= 1}>
                       <DeleteRoundedIcon fontSize="small" />
                     </IconButton>
                   </Box>
@@ -324,6 +329,7 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
                 fullWidth variant="outlined" size="small"
                 startIcon={<AddRoundedIcon />}
                 onClick={() => setDialogAggiungi(true)}
+                disabled={utenti.length >= MAX_UTENTI}
                 sx={{ borderRadius: 2 }}
               >
                 Aggiungi utente
@@ -437,31 +443,21 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
       {/* Dialogs utenti — fuori dal Drawer per evitare problemi di z-index */}
       <DialogNomeUtente
         titolo="Nuovo utente" aperto={dialogAggiungi}
-        onChiudi={() => setDialogAggiungi(false)}
-        valore={nuovoNome} onChange={setNuovoNome}
+        onChiudi={() => { setDialogAggiungi(false); setErroreNome(''); }}
+        errore={erroreNome}
+        valore={nuovoNome} onChange={v => { setNuovoNome(v); setErroreNome(''); }}
         onSubmit={handleAggiungiUtente} labelBottone="Crea"
       />
 
       <DialogNomeUtente
         titolo="Modifica nome" aperto={!!dialogModifica}
-        onChiudi={() => setDialogModifica(null)}
-        valore={nomeModifica} onChange={setNomeModifica}
+        onChiudi={() => { setDialogModifica(null); setErroreNome(''); }}
+        errore={erroreNome}
+        valore={nomeModifica} onChange={v => { setNomeModifica(v); setErroreNome(''); }}
         onSubmit={handleModificaUtente} labelBottone="Salva"
       />
 
-      <Dialog open={!!confermaElimina} onClose={() => setConfermaElimina(null)} fullWidth maxWidth="xs">
-        <DialogTitle fontWeight={700}>Elimina utente</DialogTitle>
-        <DialogContent>
-          <Typography>
-            Sei sicuro di voler eliminare <strong>{confermaElimina?.nome}</strong>?
-            Le sue spese e attività rimarranno registrate.
-          </Typography>
-        </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => setConfermaElimina(null)}>Annulla</Button>
-          <Button variant="contained" color="error" onClick={() => handleEliminaUtente(confermaElimina.id)}>Elimina</Button>
-        </DialogActions>
-      </Dialog>
+      <DialogEliminaUtente utente={confermaElimina} onChiudi={() => setConfermaElimina(null)} />
 
       <Dialog open={!!dialogEliminaCategoria} onClose={() => setDialogEliminaCategoria(null)} fullWidth maxWidth="xs">
         <DialogTitle fontWeight={700}>Elimina categoria</DialogTitle>

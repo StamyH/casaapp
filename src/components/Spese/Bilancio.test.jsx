@@ -9,14 +9,14 @@ describe('Bilancio', () => {
     expect(screen.getByText(/Bilancio/i)).toBeInTheDocument();
   });
 
-  test('mostra la sezione pagato da Riccardo', () => {
+  test('mostra la sezione pagato da Anna', () => {
     renderConContesti(<Bilancio />);
-    expect(screen.getByText(/Pagato da Riccardo/i)).toBeInTheDocument();
+    expect(screen.getByText(/Pagato da Anna/i)).toBeInTheDocument();
   });
 
-  test('mostra la sezione pagato da Federico', () => {
+  test('mostra la sezione pagato da Bruno', () => {
     renderConContesti(<Bilancio />);
-    expect(screen.getByText(/Pagato da Federico/i)).toBeInTheDocument();
+    expect(screen.getByText(/Pagato da Bruno/i)).toBeInTheDocument();
   });
 
   test('con nessuna spesa mostra "Siete in pari"', () => {

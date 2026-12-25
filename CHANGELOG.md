@@ -17,3 +17,10 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/).
 - 25/12 — Nelle Statistiche marzo ha 31 giorni anche con il cambio dell'ora.
 - 25/12 — Le spese ricorrenti si recuperano anche dopo mesi senza aprire l'app, e mantengono il loro
   giorno invece di finire tutte al primo del mese.
+- 25/12 — Non si può più prendere il nome di un'altra persona da Profilo, menu laterale o Benvenuto:
+  prima le spese dei due si mescolavano.
+- 25/12 — Chi ha conti aperti non si può eliminare finché non sono saldati.
+
+### Modificato
+
+- 25/12 — Al primo avvio l'app è vuota: niente più persone, spese e attività d'esempio.

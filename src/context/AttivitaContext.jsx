@@ -10,28 +10,8 @@ function inizioSettimana(date) {
   return formatoData(inizio);
 }
 
-function attivitaIniziali() {
-  const dataFutura = new Date(); dataFutura.setMonth(dataFutura.getMonth() + 1);
-  const traUnMese = formatoData(dataFutura);
-
-  let nomeA = 'Utente 1', nomeB = 'Utente 2';
-  try {
-    const utenti = JSON.parse(localStorage.getItem('casaapp_utenti') || '[]');
-    if (utenti[0]?.nome) nomeA = utenti[0].nome;
-    if (utenti[1]?.nome) nomeB = utenti[1].nome;
-  } catch {}
-
-  return [
-    { id: 1, titolo: 'Lavare i piatti', frequenza: 'giornaliera', giornoSettimana: null, giornoMese: null, dataSpecifica: null, assegnato: nomeA, completato: false },
-    { id: 2, titolo: 'Portare la spazzatura', frequenza: 'settimanale', giornoSettimana: 1, giornoMese: null, dataSpecifica: null, assegnato: nomeB, completato: false },
-    { id: 3, titolo: 'Pulire il bagno', frequenza: 'settimanale', giornoSettimana: 6, giornoMese: null, dataSpecifica: null, assegnato: 'entrambi', completato: false },
-    { id: 4, titolo: 'Pagare affitto', frequenza: 'mensile', giornoSettimana: null, giornoMese: 1, dataSpecifica: null, assegnato: nomeA, completato: false },
-    { id: 5, titolo: 'Controllo caldaia', frequenza: 'specifica', giornoSettimana: null, giornoMese: null, dataSpecifica: traUnMese, assegnato: nomeB, completato: false },
-  ];
-}
-
 export function AttivitaProvider({ children }) {
-  const [attivita, setAttivita] = useLocalStorage('casaapp_attivita', attivitaIniziali);
+  const [attivita, setAttivita] = useLocalStorage('casaapp_attivita', () => []);
   const [storicoCompletamenti, setStoricoCompletamenti] = useLocalStorage('casaapp_storico_attivita', () => []);
 
   useEffect(() => {

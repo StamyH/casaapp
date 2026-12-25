@@ -3,8 +3,7 @@
 App per la gestione condivisa di **spese** e **attività domestiche** tra coinquilini.
 
 ## 👥 Utenti
-- **Riccardo**
-- **Federico**
+Da 1 a 6 persone, create al primo avvio o dalle Impostazioni.
 
 ## ✨ Funzionalità
 - 📊 Registrazione spese mensili con calcolo automatico del bilancio

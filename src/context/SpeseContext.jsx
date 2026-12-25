@@ -7,27 +7,8 @@ const SpeseContext = createContext();
 
 const ULTIMO_MESE = 'casaapp_ultima_espansione_ricorrenti';
 
-function speseIniziali() {
-  const mm = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-  const oggi = new Date();
-
-  let nomeA = 'Utente 1', nomeB = 'Utente 2';
-  try {
-    const utenti = JSON.parse(localStorage.getItem('casaapp_utenti') || '[]');
-    if (utenti[0]?.nome) nomeA = utenti[0].nome;
-    if (utenti[1]?.nome) nomeB = utenti[1].nome;
-  } catch {}
-
-  return [
-    { id: 1, descrizione: 'Spesa supermercato', importo: 85.50, categoria: 'spesa', pagatore: nomeA, altroUtente: nomeB, divisione: 'metà', percentuale: 50, data: `${mm(oggi)}-15`, ricorrente: false },
-    { id: 2, descrizione: 'Bolletta luce', importo: 120.00, categoria: 'bolletta', pagatore: nomeB, altroUtente: nomeA, divisione: 'metà', percentuale: 50, data: `${mm(oggi)}-10`, ricorrente: false },
-    { id: 3, descrizione: 'Affitto', importo: 800.00, categoria: 'affitto', pagatore: nomeA, altroUtente: nomeB, divisione: 'metà', percentuale: 50, data: `${mm(oggi)}-01`, ricorrente: true },
-    { id: 4, descrizione: 'Netflix', importo: 18.00, categoria: 'altro', pagatore: nomeB, altroUtente: nomeA, divisione: 'tutto_altro', percentuale: 100, data: `${mm(oggi)}-05`, ricorrente: true },
-  ];
-}
-
 export function SpeseProvider({ children }) {
-  const [spese, setSpese] = useLocalStorage('casaapp_spese', speseIniziali);
+  const [spese, setSpese] = useLocalStorage('casaapp_spese', () => []);
 
   // Crea le spese ricorrenti all'avvio e quando l'app torna in primo piano
   useEffect(() => {

@@ -2,6 +2,16 @@ import { renderHook, act } from '@testing-library/react';
 import { AttivitaProvider, useAttivita } from './AttivitaContext';
 
 describe('AttivitaContext', () => {
+  const ATTIVITA = ['a', 'b'].map(id => ({ id, titolo: id, frequenza: 'giornaliera', assegnato: 'Anna', completato: false }));
+  beforeEach(() => localStorage.setItem('casaapp_attivita', JSON.stringify(ATTIVITA)));
+  afterEach(() => localStorage.clear());
+
+  test('la prima volta non ci sono attività', () => {
+    localStorage.clear();
+    const { result } = renderHook(() => useAttivita(), { wrapper: AttivitaProvider });
+    expect(result.current.attivita).toEqual([]);
+  });
+
   test('useAttivita lancia errore fuori dal provider', () => {
     const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
     expect(() => renderHook(() => useAttivita())).toThrow('useAttivita deve essere usato dentro AttivitaProvider');
@@ -19,7 +29,7 @@ describe('AttivitaContext', () => {
         giornoSettimana: null,
         giornoMese: null,
         dataSpecifica: null,
-        assegnato: 'Riccardo',
+        assegnato: 'Anna',
       });
     });
 

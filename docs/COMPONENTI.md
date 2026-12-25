@@ -31,7 +31,7 @@ I context sono wrappati in `App.jsx` nell'ordine `AppProvider → SpeseProvider 
 | `modificaUtente` | `(id: string, dati: Partial<Utente>) => void` | Aggiorna i campi di un utente |
 | `eliminaUtente` | `(id: string) => void` | Rimuove un utente e fa logout se era attivo |
 
-**Note:** alla prima installazione, inizializza gli utenti default (Riccardo e Federico) e li scrive subito in localStorage in modo sincrono, così gli altri context trovano i nomi reali al loro primo accesso.
+**Note:** alla prima installazione non c'è nessun utente: si crea dalla pagina Benvenuto.
 
 ---
 

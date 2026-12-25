@@ -28,7 +28,7 @@ function ImpostazioniCasa() {
         fullWidth
         value={nomeCasa}
         onChange={e => { setNomeCasa(e.target.value); setErrore(''); }}
-        placeholder="es. Casa Riccardo & Federico"
+        placeholder="es. Casa Anna & Bruno"
         error={!!errore}
         helperText={errore}
       />

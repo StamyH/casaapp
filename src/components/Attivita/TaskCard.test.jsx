@@ -10,7 +10,7 @@ const taskTest = {
   giornoSettimana: null,
   giornoMese: null,
   dataSpecifica: null,
-  assegnato: 'Riccardo',
+  assegnato: 'Anna',
   completato: false,
 };
 

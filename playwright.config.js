@@ -5,6 +5,7 @@ module.exports = defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   use: {
+    actionTimeout: 5000,
     baseURL: 'http://localhost:4801/casaapp/',
     viewport: { width: 390, height: 844 },
     locale: 'it-IT',

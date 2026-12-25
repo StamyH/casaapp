@@ -2,6 +2,13 @@ import { renderHook, act } from '@testing-library/react';
 import { SpeseProvider, useSpese } from './SpeseContext';
 
 describe('SpeseContext', () => {
+  afterEach(() => localStorage.clear());
+
+  test('la prima volta non ci sono spese', () => {
+    const { result } = renderHook(() => useSpese(), { wrapper: SpeseProvider });
+    expect(result.current.spese).toEqual([]);
+  });
+
   test('useSpese lancia errore fuori dal provider', () => {
     const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
     expect(() => renderHook(() => useSpese())).toThrow('useSpese deve essere usato dentro SpeseProvider');
@@ -17,7 +24,7 @@ describe('SpeseContext', () => {
         descrizione: 'Test spesa',
         importo: 50,
         categoria: 'spesa',
-        pagatore: 'Riccardo',
+        pagatore: 'Anna',
         divisione: 'metà',
         percentuale: 50,
         data: '2024-01-01',
@@ -32,6 +39,7 @@ describe('SpeseContext', () => {
   });
 
   test('eliminaSpesa rimuove la spesa corretta', () => {
+    localStorage.setItem('casaapp_spese', JSON.stringify([{ id: 'a', data: '2026-01-01' }, { id: 'b', data: '2026-01-02' }]));
     const { result } = renderHook(() => useSpese(), { wrapper: SpeseProvider });
     const id = result.current.spese[0].id;
     const iniziali = result.current.spese.length;

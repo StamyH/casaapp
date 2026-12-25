@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useLocalStorage } from '../hooks/useLocalStorage';
 
 export const AppContext = createContext();
 
@@ -7,61 +8,10 @@ const COLORI_DEFAULT = ['#5C6BC0', '#26A69A', '#FF7043', '#EC407A', '#AB47BC', '
 // Numero massimo di utenti = numero di colori disponibili
 export const MAX_UTENTI = COLORI_DEFAULT.length;
 
-const UTENTI_INIZIALI = [
-  { id: 'u_riccardo', nome: 'Riccardo', coloreAvatar: '#5C6BC0', coloreApp: '#5C6BC0', coloreSecondario: '#26A69A', modalita: 'auto' },
-  { id: 'u_federico', nome: 'Federico', coloreAvatar: '#26A69A', coloreApp: '#26A69A', coloreSecondario: '#5C6BC0', modalita: 'auto' },
-];
-
 export function AppProvider({ children }) {
-  const [utenti, setUtenti] = useState(() => {
-    try {
-      const saved = localStorage.getItem('casaapp_utenti');
-      if (saved) return JSON.parse(saved);
+  const [utenti, setUtenti] = useLocalStorage('casaapp_utenti', () => []);
 
-      // Prima installazione: scrivi subito in localStorage in modo che
-      // SpeseContext e AttivitaContext (inizializzati in parallelo) leggano
-      // i nomi reali e non 'Utente 1'/'Utente 2' come fallback
-      const oldSettings = JSON.parse(localStorage.getItem('casaapp_impostazioni') || '{}');
-      const utentiIniziali = [
-        {
-          ...UTENTI_INIZIALI[0],
-          coloreAvatar: oldSettings.coloreRiccardo || UTENTI_INIZIALI[0].coloreAvatar,
-          coloreApp: oldSettings.coloreAppRiccardo || UTENTI_INIZIALI[0].coloreApp,
-          coloreSecondario: oldSettings.coloreSecondarioRiccardo || UTENTI_INIZIALI[0].coloreSecondario,
-          modalita: oldSettings.modalitaRiccardo || UTENTI_INIZIALI[0].modalita,
-        },
-        {
-          ...UTENTI_INIZIALI[1],
-          coloreAvatar: oldSettings.coloreFederico || UTENTI_INIZIALI[1].coloreAvatar,
-          coloreApp: oldSettings.coloreAppFederico || UTENTI_INIZIALI[1].coloreApp,
-          coloreSecondario: oldSettings.coloreSecondarioFederico || UTENTI_INIZIALI[1].coloreSecondario,
-          modalita: oldSettings.modalitaFederico || UTENTI_INIZIALI[1].modalita,
-        },
-      ];
-      // Scrivi subito (sincrono) così gli altri context trovano casaapp_utenti già popolato
-      localStorage.setItem('casaapp_utenti', JSON.stringify(utentiIniziali));
-      return utentiIniziali;
-    } catch {
-      return UTENTI_INIZIALI;
-    }
-  });
-
-  const [utenteAttivoId, setUtenteAttivoId] = useState(() => {
-    try {
-      const saved = localStorage.getItem('casaapp_utente');
-      if (!saved) return null;
-      // Migrazione: vecchio valore era il nome ('Riccardo' / 'Federico')
-      if (saved === 'Riccardo') return 'u_riccardo';
-      if (saved === 'Federico') return 'u_federico';
-      return saved;
-    } catch {
-      return null;
-    }
-  });
-
-  useEffect(() => {
-    localStorage.setItem('casaapp_utenti', JSON.stringify(utenti));
-  }, [utenti]);
+  const [utenteAttivoId, setUtenteAttivoId] = useState(() => localStorage.getItem('casaapp_utente'));
 
   useEffect(() => {
     if (utenteAttivoId) localStorage.setItem('casaapp_utente', utenteAttivoId);

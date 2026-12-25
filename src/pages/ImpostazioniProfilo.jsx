@@ -3,6 +3,7 @@ import { Box, Typography, Avatar, TextField, Button, InputAdornment } from '@mui
 import { useApp } from '../context/AppContext';
 import { useSpese } from '../context/SpeseContext';
 import { useAttivita } from '../context/AttivitaContext';
+import { NOME_DOPPIO } from '../utils/helpers';
 
 const MAX_NOME = 20;
 
@@ -12,6 +13,7 @@ function ImpostazioniProfilo() {
   const { aggiornaRiferimentiUtente: aggiornaAttivita } = useAttivita();
 
   const [nome, setNome] = useState(utenteAttivo?.nome || '');
+  const [errore, setErrore] = useState('');
   const [salvato, setSalvato] = useState(false);
 
   const nomeCambiato = nome.trim() !== utenteAttivo?.nome && nome.trim().length > 0;
@@ -20,7 +22,10 @@ function ImpostazioniProfilo() {
     const nuovoNome = nome.trim();
     if (!nuovoNome || nuovoNome === utenteAttivo?.nome) return;
     const vecchioNome = utenteAttivo.nome;
-    modificaUtente(utenteAttivo.id, { nome: nuovoNome });
+    if (!modificaUtente(utenteAttivo.id, { nome: nuovoNome })) {
+      setErrore(NOME_DOPPIO);
+      return;
+    }
     aggiornaSpese(vecchioNome, nuovoNome);
     aggiornaAttivita(vecchioNome, nuovoNome);
     setSalvato(true);
@@ -42,7 +47,9 @@ function ImpostazioniProfilo() {
           fullWidth
           size="small"
           value={nome}
-          onChange={e => { if (e.target.value.length <= MAX_NOME) setNome(e.target.value); }}
+          onChange={e => { if (e.target.value.length <= MAX_NOME) setNome(e.target.value); setErrore(''); }}
+          error={!!errore}
+          helperText={errore}
           onKeyDown={e => e.key === 'Enter' && nomeCambiato && salva()}
           inputProps={{ maxLength: MAX_NOME }}
           InputProps={{

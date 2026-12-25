@@ -6,12 +6,14 @@ import {
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
+import DialogEliminaUtente from '../components/DialogEliminaUtente';
 import { useApp, MAX_UTENTI } from '../context/AppContext';
 import { useSpese } from '../context/SpeseContext';
 import { useAttivita } from '../context/AttivitaContext';
+import { NOME_DOPPIO } from '../utils/helpers';
 
 function ImpostazioniUtenti() {
-  const { utenti, utenteAttivo, aggiungiUtente, modificaUtente, eliminaUtente } = useApp();
+  const { utenti, utenteAttivo, aggiungiUtente, modificaUtente } = useApp();
   const { aggiornaRiferimentiUtente: aggiornaSpese } = useSpese();
   const { aggiornaRiferimentiUtente: aggiornaAttivita } = useAttivita();
   const [dialogAggiungi, setDialogAggiungi] = useState(false);
@@ -27,7 +29,7 @@ function ImpostazioniUtenti() {
     if (!nome) return;
     const risultato = aggiungiUtente(nome);
     if (risultato === null) {
-      setErroreNome('Esiste già un utente con questo nome');
+      setErroreNome(NOME_DOPPIO);
       return;
     }
     setNuovoNome('');
@@ -41,7 +43,7 @@ function ImpostazioniUtenti() {
     const vecchioNome = dialogModifica.nome;
     const ok = modificaUtente(dialogModifica.id, { nome });
     if (!ok) {
-      setErroreModifica('Esiste già un utente con questo nome');
+      setErroreModifica(NOME_DOPPIO);
       return;
     }
     if (nome !== vecchioNome) {
@@ -51,11 +53,6 @@ function ImpostazioniUtenti() {
     setErroreModifica('');
     setDialogModifica(null);
     setNomeModifica('');
-  };
-
-  const handleElimina = (id) => {
-    eliminaUtente(id);
-    setConfermaElimina(null);
   };
 
   return (
@@ -79,6 +76,7 @@ function ImpostazioniUtenti() {
                 </Box>
                 <IconButton
                   size="small"
+                  aria-label={`Modifica nome di ${u.nome}`}
                   onClick={() => { setDialogModifica(u); setNomeModifica(u.nome); }}
                   sx={{ color: 'text.secondary' }}
                 >
@@ -86,6 +84,7 @@ function ImpostazioniUtenti() {
                 </IconButton>
                 <IconButton
                   size="small"
+                  aria-label={`Elimina ${u.nome}`}
                   onClick={() => setConfermaElimina(u)}
                   disabled={utenti.length <= 1}
                   sx={{ color: 'error.main' }}
@@ -156,20 +155,7 @@ function ImpostazioniUtenti() {
         </DialogActions>
       </Dialog>
 
-      {/* Dialog conferma elimina */}
-      <Dialog open={!!confermaElimina} onClose={() => setConfermaElimina(null)} fullWidth maxWidth="xs">
-        <DialogTitle fontWeight={700}>Elimina utente</DialogTitle>
-        <DialogContent>
-          <Typography>
-            Sei sicuro di voler eliminare <strong>{confermaElimina?.nome}</strong>?
-            Le sue spese e attività rimarranno registrate.
-          </Typography>
-        </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => setConfermaElimina(null)}>Annulla</Button>
-          <Button variant="contained" color="error" onClick={() => handleElimina(confermaElimina.id)}>Elimina</Button>
-        </DialogActions>
-      </Dialog>
+      <DialogEliminaUtente utente={confermaElimina} onChiudi={() => setConfermaElimina(null)} />
     </Box>
   );
 }

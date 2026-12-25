@@ -4,6 +4,7 @@ import { Box, Typography, Button, Avatar, IconButton, TextField, Dialog, DialogT
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import { useApp, MAX_UTENTI } from '../context/AppContext';
 import { useImpostazioni } from '../context/ImpostazioniContext';
+import { NOME_DOPPIO } from '../utils/helpers';
 
 function Benvenuto() {
   const { utenti, setUtenteAttivoId, aggiungiUtente } = useApp();
@@ -11,16 +12,23 @@ function Benvenuto() {
   const navigate = useNavigate();
   const [dialogAperto, setDialogAperto] = useState(false);
   const [nuovoNome, setNuovoNome] = useState('');
+  const [errore, setErrore] = useState('');
 
   const selezionaUtente = (id) => {
     setUtenteAttivoId(id);
     navigate('/');
   };
 
+  const chiudiDialog = () => { setDialogAperto(false); setErrore(''); };
+
   const creaUtente = () => {
     const nome = nuovoNome.trim();
     if (!nome) return;
     const id = aggiungiUtente(nome);
+    if (id === null) {
+      setErrore(NOME_DOPPIO);
+      return;
+    }
     setDialogAperto(false);
     setNuovoNome('');
     setUtenteAttivoId(id);
@@ -117,7 +125,7 @@ function Benvenuto() {
         )}
       </Box>
 
-      <Dialog open={dialogAperto} onClose={() => setDialogAperto(false)} fullWidth maxWidth="xs">
+      <Dialog open={dialogAperto} onClose={chiudiDialog} fullWidth maxWidth="xs">
         <DialogTitle fontWeight={700}>Nuovo utente</DialogTitle>
         <DialogContent>
           <TextField
@@ -125,13 +133,15 @@ function Benvenuto() {
             fullWidth
             label="Nome"
             value={nuovoNome}
-            onChange={e => setNuovoNome(e.target.value)}
+            onChange={e => { setNuovoNome(e.target.value); setErrore(''); }}
+            error={!!errore}
+            helperText={errore}
             onKeyDown={e => e.key === 'Enter' && creaUtente()}
             sx={{ mt: 1 }}
           />
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => setDialogAperto(false)}>Annulla</Button>
+          <Button onClick={chiudiDialog}>Annulla</Button>
           <Button variant="contained" onClick={creaUtente} disabled={!nuovoNome.trim()}>Crea</Button>
         </DialogActions>
       </Dialog>

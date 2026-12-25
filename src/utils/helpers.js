@@ -8,6 +8,8 @@ export const COLORI_TEMA = [
   { valore: '#42A5F5', secondario: '#26A69A', nome: 'Azzurro' },
 ];
 
+export const NOME_DOPPIO = 'Esiste già un utente con questo nome';
+
 // Formatta un oggetto Date come stringa YYYY-MM-DD nel fuso locale
 export const formatoData = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -128,6 +130,10 @@ export const calcolaBilancio = (spese, utenti = []) => {
     tuttiDebiti,
   };
 };
+
+// Se la persona deve o deve ricevere qualcosa: eliminarla farebbe sparire il debito
+export const haContiAperti = (spese, utenti, nome) =>
+  calcolaBilancio(spese, utenti).tuttiDebiti.some(d => d.debitore === nome || d.creditore === nome);
 
 // Restituisce le attività che ricadono in una data specifica (YYYY-MM-DD).
 // Tiene conto di tutte le frequenze e della data di fine.
