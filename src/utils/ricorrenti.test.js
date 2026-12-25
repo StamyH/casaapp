@@ -30,6 +30,11 @@ test('il 31 cade a fine mese e poi torna il 31', () => {
   expect(marzo).not.toHaveProperty('giornoRicorrenza');
 });
 
+test('la copia non eredita la foto dello scontrino', () => {
+  const [copia] = ricorrentiMancanti([spesa('2026-11-05', { foto: true })], '2026-11', '2026-12');
+  expect(copia).not.toHaveProperty('foto');
+});
+
 test('attraversa l’anno', () => {
   expect(date([spesa('2026-11-05')], '2026-11', '2027-01')).toEqual(['2026-12-05', '2027-01-05']);
 });

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useFilters } from '../hooks/useFilters';
 import {
   Box,
@@ -24,8 +24,12 @@ import { useImpostazioni } from '../context/ImpostazioniContext';
 import SpesaCard from '../components/Spese/SpesaCard';
 import Bilancio from '../components/Spese/Bilancio';
 import AggiuntaSpesa from '../components/Spese/AggiuntaSpesa';
-import { raggruppaPerMese } from '../utils/helpers';
+import { formattaImporto, oggiLocale, raggruppaPerMese } from '../utils/helpers';
 import Apribile from '../components/Apribile';
+import UploadRoundedIcon from '@mui/icons-material/UploadRounded';
+import { useAvvisi } from '../context/AvvisiContext';
+import { leggiCsv, scriviCsv } from '../utils/csv';
+import { scarica } from '../utils/scarica';
 
 const ORDINAMENTI = [
   { value: 'data_desc', label: 'Data (recenti)' },
@@ -33,9 +37,6 @@ const ORDINAMENTI = [
   { value: 'importo_desc', label: 'Importo ↓' },
   { value: 'importo_asc', label: 'Importo ↑' },
 ];
-
-// Tra virgolette, e con un apostrofo se Excel la prenderebbe per una formula
-const cella = (testo) => `"${testo.replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
 
 const FILTRI_VUOTI = { ricerca: '', categoria: 'tutte', pagatore: 'tutti', ordinamento: 'data_desc' };
 
@@ -49,8 +50,11 @@ function contaFiltriAttivi(f) {
 }
 
 function Spese() {
-  const { spese } = useSpese();
-  const { utenti, persona } = useApp();
+  const { spese, aggiungiSpese } = useSpese();
+  const avvisa = useAvvisi();
+  const inputCSV = useRef(null);
+  const [importazione, setImportazione] = useState(null);
+  const { utenteAttivo, utenti, persone, persona } = useApp();
   const { impostazioni } = useImpostazioni();
 
   const [apriForm, setApriForm] = useState(false);
@@ -92,39 +96,35 @@ function Spese() {
       if (periodoCSV.a && s.data > periodoCSV.a) return false;
       return true;
     });
-    const intestazione = [
-      'Data',
-      'Descrizione',
-      'Importo (€)',
-      'Categoria',
-      'Pagatore',
-      'Divisione',
-      'Ricorrente',
-    ];
-    const righe = speseDaEsportare.map((s) => [
-      s.data,
-      cella(s.descrizione),
-      (s.centesimi / 100).toFixed(2).replace('.', ','),
-      cella(s.categoria),
-      cella(persona(s.pagatoreId).nome),
-      s.divisione,
-      s.ricorrente ? 'Sì' : 'No',
-    ]);
-    const csv = '﻿' + [intestazione, ...righe].map((r) => r.join(';')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    const suffisso =
-      periodoCSV.da || periodoCSV.a
-        ? `${periodoCSV.da || 'inizio'}_${periodoCSV.a || 'oggi'}`
-        : new Date().toISOString().slice(0, 10);
-    a.download = `spese_${suffisso}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    const { da, a } = periodoCSV;
+    const suffisso = da || a ? `${da || 'inizio'}_${a || 'oggi'}` : oggiLocale();
+    scarica(
+      scriviCsv(speseDaEsportare, (id) => persona(id).nome),
+      'text/csv;charset=utf-8',
+      `spese_${suffisso}.csv`,
+    );
     setDialogCSV(false);
+  };
+
+  const scegliCSV = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const categorie = impostazioni.categorie.map((c) => c.nome);
+      setImportazione(leggiCsv(await file.text(), { persone, utenteId: utenteAttivo.id, categorie, spese }));
+    } catch (errore) {
+      avvisa(errore.message);
+    }
+  };
+
+  const importaCSV = () => {
+    const { nuove } = importazione;
+    avvisa(
+      nuove.length === 1 ? '1 spesa importata' : `${nuove.length} spese importate`,
+      aggiungiSpese(nuove),
+    );
+    setImportazione(null);
   };
 
   return (
@@ -267,6 +267,17 @@ function Spese() {
                 <DownloadRoundedIcon fontSize="small" />
               </IconButton>
             </Tooltip>
+            <Tooltip title="Importa CSV">
+              <IconButton
+                aria-label="Importa CSV"
+                onClick={() => inputCSV.current.click()}
+                size="small"
+                sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2 }}
+              >
+                <UploadRoundedIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+            <input ref={inputCSV} type="file" accept=".csv,text/csv" hidden onChange={scegliCSV} />
           </Box>
         </Box>
       </Apribile>
@@ -328,6 +339,34 @@ function Spese() {
         }}
         spesaInModifica={spesaInModifica}
       />
+
+      <Dialog open={!!importazione} onClose={() => setImportazione(null)} fullWidth maxWidth="xs">
+        <DialogTitle sx={{ fontWeight: 700 }}>Importa CSV</DialogTitle>
+        {importazione && (
+          <DialogContent>
+            <Typography>Spese nuove: {importazione.nuove.length}</Typography>
+            <Typography>
+              Totale: {formattaImporto(importazione.nuove.reduce((somma, s) => somma + s.centesimi, 0))}
+            </Typography>
+            {importazione.giaPresenti > 0 && (
+              <Typography sx={{ color: 'text.secondary' }}>
+                Già presenti, saltate: {importazione.giaPresenti}
+              </Typography>
+            )}
+            {importazione.illeggibili > 0 && (
+              <Typography sx={{ color: 'error.main' }}>
+                Righe senza data o importo, saltate: {importazione.illeggibili}
+              </Typography>
+            )}
+          </DialogContent>
+        )}
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={() => setImportazione(null)}>Annulla</Button>
+          <Button variant="contained" disabled={!importazione?.nuove.length} onClick={importaCSV}>
+            Importa
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       <Dialog open={dialogCSV} onClose={() => setDialogCSV(false)} fullWidth maxWidth="xs">
         <DialogTitle sx={{ fontWeight: 700 }}>📥 Esporta CSV</DialogTitle>

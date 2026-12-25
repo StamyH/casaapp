@@ -1,4 +1,5 @@
 import { converti } from './conversione';
+import { salvaFoto, tutteLeFoto, type Foto } from './foto';
 
 const VERSIONE = 2;
 const FREQUENZE = ['giornaliera', 'settimanale', 'mensile', 'specifica'];
@@ -6,7 +7,7 @@ const FREQUENZE = ['giornaliera', 'settimanale', 'mensile', 'specifica'];
 // Il file può contenere qualsiasi cosa
 type Oggetto = Record<string, unknown>;
 type Controlli = Record<string, (v: unknown) => boolean>;
-type Backup = { versione: number; esportato: string; dati: Oggetto };
+type Backup = { versione: number; esportato: string; dati: Oggetto; foto?: Foto };
 
 const testo = (v: unknown): v is string => typeof v === 'string' && v !== '';
 const testoONullo = (v: unknown) => v === null || testo(v);
@@ -21,6 +22,8 @@ const data = (v: unknown) =>
   /^\d{4}-\d{2}-\d{2}$/.test(v) &&
   !Number.isNaN(Date.parse(v)) &&
   new Date(v).toISOString().startsWith(v);
+
+const immagine = (v: unknown) => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(v));
 
 const COLORI = ['coloreAvatar', 'coloreApp', 'coloreSecondario'];
 const utente = (u: Oggetto) =>
@@ -130,27 +133,36 @@ const daScrivere = (dati: Oggetto) => ({
   [CHIAVE_VERSIONE]: String(VERSIONE),
 });
 
-export const creaBackup = (): Backup => ({
-  versione: VERSIONE,
-  esportato: new Date().toISOString(),
-  dati: leggiDati(VERSIONE),
-});
+export async function creaBackup(): Promise<Backup> {
+  const dati = leggiDati(VERSIONE);
+  const conFoto = ((dati.casaapp_spese ?? []) as Oggetto[]).filter((s) => s.foto).map((s) => String(s.id));
+  return {
+    versione: VERSIONE,
+    esportato: new Date().toISOString(),
+    dati,
+    ...(conFoto.length && { foto: await tutteLeFoto(conFoto) }),
+  };
+}
 
 export function leggiBackup(contenuto: string): Backup {
   try {
-    const { versione, esportato, dati } = JSON.parse(contenuto);
+    const { versione, esportato, dati, foto = {} } = JSON.parse(contenuto);
     if (versione !== 1 && versione !== VERSIONE) throw new Error();
     const controlli = CONTROLLI[versione];
     const valido = Object.entries(controlli).every(([k, ok]) => dati[k] === undefined || ok(dati[k]));
-    if (valido && dati.casaapp_utenti)
-      return { versione: VERSIONE, esportato, dati: versione === 1 ? converti(dati) : dati };
+    if (valido && dati.casaapp_utenti && Object.values(foto).every(immagine))
+      return { versione: VERSIONE, esportato, dati: versione === 1 ? converti(dati) : dati, foto };
   } catch {
     // l'errore è lo stesso per ogni file che non va
   }
   throw new Error('File non valido o corrotto.');
 }
 
-export const ripristinaBackup = ({ dati }: Pick<Backup, 'dati'>) => scrivi(daScrivere(dati));
+// Prima le foto: se poi i dati non si scrivono, quelle in più si tolgono al prossimo avvio
+export async function ripristinaBackup({ dati, foto = {} }: Pick<Backup, 'dati' | 'foto'>) {
+  if (Object.keys(foto).length) await salvaFoto(foto);
+  scrivi(daScrivere(dati));
+}
 
 // All'avvio porta i dati di una versione precedente al formato di oggi
 export function aggiornaDati() {

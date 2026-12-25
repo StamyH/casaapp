@@ -25,6 +25,7 @@ export type Spesa = {
   ricorrente?: boolean;
   giornoRicorrenza?: number;
   tipo?: 'saldo';
+  foto?: boolean; // l'immagine sta in IndexedDB
 };
 
 export type Frequenza = 'giornaliera' | 'settimanale' | 'mensile' | 'specifica';

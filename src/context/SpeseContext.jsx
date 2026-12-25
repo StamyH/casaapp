@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { oggiLocale } from '../utils/helpers';
 import { ricorrentiMancanti } from '../utils/ricorrenti';
+import { pulisciFoto } from '../utils/foto';
 
 const SpeseContext = createContext();
 
@@ -9,6 +10,12 @@ const ULTIMO_MESE = 'casaapp_ultima_espansione_ricorrenti';
 
 export function SpeseProvider({ children }) {
   const [spese, setSpese] = useLocalStorage('casaapp_spese', () => []);
+
+  // Solo all'avvio: fino ad allora l'eliminazione si può annullare
+  useEffect(() => {
+    pulisciFoto(spese.filter((s) => s.foto).map((s) => s.id)).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Crea le spese ricorrenti all'avvio e quando l'app torna in primo piano
   useEffect(() => {
@@ -36,7 +43,14 @@ export function SpeseProvider({ children }) {
     return id;
   };
 
-  // Restituisce la funzione che annulla
+  // Restituisce la funzione che annulla, come eliminaSpesa
+  const aggiungiSpese = (nuove) => {
+    const conId = nuove.map((s) => ({ ...s, id: crypto.randomUUID() }));
+    const ids = new Set(conId.map((s) => s.id));
+    setSpese((prev) => [...prev, ...conId]);
+    return () => setSpese((prev) => prev.filter((s) => !ids.has(s.id)));
+  };
+
   const eliminaSpesa = (id) => {
     const tolta = spese.find((s) => s.id === id);
     setSpese((prev) => prev.filter((s) => s.id !== id));
@@ -63,6 +77,7 @@ export function SpeseProvider({ children }) {
       value={{
         spese,
         aggiungiSpesa,
+        aggiungiSpese,
         eliminaSpesa,
         riassegnaCategoria,
         modificaSpesa,

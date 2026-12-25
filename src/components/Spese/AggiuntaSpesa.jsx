@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Drawer,
   Box,
+  ButtonBase,
   Typography,
   TextField,
   Button,
@@ -25,6 +26,8 @@ import { useSpese } from '../../context/SpeseContext';
 import { useImpostazioni } from '../../context/ImpostazioniContext';
 import { formattaImporto, calcolaQuote, oggiLocale } from '../../utils/helpers';
 import { useAvvisi } from '../../context/AvvisiContext';
+import PhotoCameraRoundedIcon from '@mui/icons-material/PhotoCameraRounded';
+import { leggiFoto, preparaFoto, salvaFoto } from '../../utils/foto';
 
 const DIVISIONI_BASE = [
   { value: 'metà', label: '50/50' },
@@ -72,6 +75,9 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica }) {
   };
   const [form, setForm] = useState(formIniziale);
   const avvisa = useAvvisi();
+  const [foto, setFoto] = useState(null); // undefined = c'è ma non è ancora letta
+  const inputFoto = useRef(null);
+  const [fotoAperta, setFotoAperta] = useState(false);
   const [errori, setErrori] = useState({});
   const [confermaElimina, setConfermaElimina] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
@@ -83,6 +89,12 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica }) {
     setIsDirty(false);
     setConfermaChiudi(false);
     setForm(formIniziale());
+    setFoto(spesaInModifica?.foto ? undefined : null);
+    if (spesaInModifica?.foto)
+      leggiFoto(spesaInModifica.id).then(
+        (f) => setFoto(f ?? null),
+        () => {},
+      );
     // Solo quando si apre: altrimenti si perderebbe ciò che si sta scrivendo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [spesaInModifica, aperto]);
@@ -90,6 +102,18 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica }) {
   const aggiorna = (campo, valore) => {
     setIsDirty(true);
     setForm((prev) => ({ ...prev, [campo]: valore }));
+  };
+
+  const scegliFoto = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      setFoto(await preparaFoto(file));
+      setIsDirty(true);
+    } catch {
+      avvisa('Questa immagine non si apre');
+    }
   };
 
   const aggiornaPagatore = (pagatoreId) => {
@@ -142,8 +166,10 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica }) {
       ricorrente: form.ricorrente,
       data: form.data,
     };
-    if (spesaInModifica) modificaSpesa(spesaInModifica.id, dati);
-    else aggiungiSpesa(dati);
+    dati.foto = foto !== null;
+    const id = spesaInModifica?.id ?? aggiungiSpesa(dati);
+    if (spesaInModifica) modificaSpesa(id, dati);
+    if (foto) salvaFoto({ [id]: foto }).catch(() => avvisa('La foto non è stata salvata: memoria piena'));
     avvisa(spesaInModifica ? 'Spesa aggiornata' : 'Spesa aggiunta');
     onChiudi();
   };
@@ -344,6 +370,39 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica }) {
 
           <Divider sx={{ mb: 2 }} />
 
+          {foto ? (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+              <ButtonBase onClick={() => setFotoAperta(true)} sx={{ borderRadius: 2, overflow: 'hidden' }}>
+                <Box
+                  component="img"
+                  src={foto}
+                  alt="Scontrino"
+                  sx={{ width: 72, height: 72, objectFit: 'cover' }}
+                />
+              </ButtonBase>
+              <Button
+                color="error"
+                onClick={() => {
+                  setFoto(null);
+                  setIsDirty(true);
+                }}
+              >
+                Togli foto
+              </Button>
+            </Box>
+          ) : (
+            <>
+              <Button
+                startIcon={<PhotoCameraRoundedIcon />}
+                onClick={() => inputFoto.current.click()}
+                sx={{ mb: 2 }}
+              >
+                Foto dello scontrino
+              </Button>
+              <input ref={inputFoto} type="file" accept="image/*" hidden onChange={scegliFoto} />
+            </>
+          )}
+
           <FormControlLabel
             control={
               <Switch
@@ -427,6 +486,20 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica }) {
           )}
         </Box>
       </Drawer>
+
+      <Dialog
+        open={fotoAperta}
+        onClose={() => setFotoAperta(false)}
+        maxWidth="md"
+        slotProps={{ paper: { 'aria-label': 'Foto dello scontrino' } }}
+      >
+        <DialogContent sx={{ p: 1 }}>
+          <Box component="img" src={foto} alt="Scontrino" sx={{ width: '100%', display: 'block' }} />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setFotoAperta(false)}>Chiudi</Button>
+        </DialogActions>
+      </Dialog>
 
       <Dialog open={confermaChiudi} onClose={() => setConfermaChiudi(false)} maxWidth="xs" fullWidth>
         <DialogTitle sx={{ fontWeight: 700 }}>Modifiche non salvate</DialogTitle>

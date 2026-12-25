@@ -7,6 +7,7 @@ import { formattaImporto, formattaData, calcolaQuote, isSaldo } from '../../util
 import { useApp } from '../../context/AppContext';
 import { useImpostazioni } from '../../context/ImpostazioniContext';
 import { COLORI_CATEGORIE, leggibile } from '../../tema';
+import PhotoCameraRoundedIcon from '@mui/icons-material/PhotoCameraRounded';
 
 const DIVISIONE_LABEL = {
   metà: 'Metà/Metà',
@@ -123,6 +124,12 @@ function SpesaCard({ spesa, onModifica, animIndex = 0 }) {
                 <Typography noWrap sx={{ fontWeight: 600 }}>
                   {spesa.descrizione}
                 </Typography>
+                {spesa.foto && (
+                  <PhotoCameraRoundedIcon
+                    titleAccess="Con foto"
+                    sx={{ fontSize: '0.9rem', color: 'text.secondary', flexShrink: 0 }}
+                  />
+                )}
                 {spesa.ricorrente && (
                   <RepeatRoundedIcon
                     titleAccess="Ricorrente"

@@ -26,7 +26,10 @@ export default defineConfig(
   {
     files: ['**/*.{js,jsx,mjs,ts,tsx}'],
     languageOptions: { globals: { ...globals.browser, ...globals.serviceworker, ...globals.node } },
-    rules: { '@typescript-eslint/no-require-imports': 'off' },
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off',
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+    },
   },
   { files: ['src/**/*.test.*', 'src/utils/testUtils.jsx'], languageOptions: { globals: globals.vitest } },
 );

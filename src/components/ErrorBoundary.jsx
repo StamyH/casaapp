@@ -1,5 +1,6 @@
 import React from 'react';
 import { Box, Typography, Button } from '@mui/material';
+import { pulisciFoto } from '../utils/foto';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -26,10 +27,11 @@ class ErrorBoundary extends React.Component {
     }
   };
 
-  handleReimpostaApp = () => {
+  handleReimpostaApp = async () => {
     // Cancella tutti i dati dell'app e ricarica da zero
     const chiavi = Object.keys(localStorage).filter((k) => k.startsWith('casaapp_'));
     chiavi.forEach((k) => localStorage.removeItem(k));
+    await pulisciFoto().catch(() => {});
     window.location.href = import.meta.env.BASE_URL;
   };
 

@@ -34,6 +34,7 @@ import { useImpostazioni } from '../context/ImpostazioniContext';
 import { creaBackup, leggiBackup, ripristinaBackup } from '../utils/backup';
 import { oggiLocale } from '../utils/helpers';
 import { leggibile, sfumatura } from '../tema';
+import { scarica } from '../utils/scarica';
 
 const VOCI = [
   {
@@ -87,16 +88,14 @@ function Impostazioni() {
   const [dialogRipristino, setDialogRipristino] = useState(null);
   const [erroreImport, setErroreImport] = useState('');
 
-  const esportaBackup = () => {
-    const blob = new Blob([JSON.stringify(creaBackup(), null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `casaapp_backup_${oggiLocale()}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+  const esportaBackup = async () => {
+    try {
+      const testo = JSON.stringify(await creaBackup());
+      scarica(testo, 'application/json', `casaapp_backup_${oggiLocale()}.json`);
+      setErroreImport('');
+    } catch {
+      setErroreImport('Backup non riuscito: riprova.');
+    }
   };
 
   const leggiFile = (e) => {
@@ -116,10 +115,10 @@ function Impostazioni() {
     reader.readAsText(file);
   };
 
-  const confermaRipristino = () => {
+  const confermaRipristino = async () => {
     if (!dialogRipristino) return;
     try {
-      ripristinaBackup(dialogRipristino);
+      await ripristinaBackup(dialogRipristino);
     } catch {
       setDialogRipristino(null);
       setErroreImport('Ripristino non riuscito: i dati di prima sono rimasti.');

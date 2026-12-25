@@ -59,16 +59,16 @@ const riempi = (dati) => {
 
 beforeEach(() => riempi(DATI));
 
-test('andata e ritorno: ogni chiave torna identica', () => {
-  const testo = JSON.stringify(creaBackup());
+test('andata e ritorno: ogni chiave torna identica', async () => {
+  const testo = JSON.stringify(await creaBackup());
   localStorage.clear();
-  ripristinaBackup(leggiBackup(testo));
+  await ripristinaBackup(leggiBackup(testo));
   expect(salvati()).toEqual(DATI);
 });
 
-test('le chiavi assenti dal telefono restano fuori dal backup', () => {
+test('le chiavi assenti dal telefono restano fuori dal backup', async () => {
   localStorage.removeItem('casaapp_utente');
-  expect(creaBackup().dati).not.toHaveProperty('casaapp_utente');
+  expect((await creaBackup()).dati).not.toHaveProperty('casaapp_utente');
 });
 
 test.each([
@@ -113,7 +113,7 @@ test.each([
   expect(() => leggiBackup(testo)).toThrow('File non valido o corrotto.');
 });
 
-test('se una scrittura fallisce tornano i dati di prima', () => {
+test('se una scrittura fallisce tornano i dati di prima', async () => {
   const backup = leggiBackup(file({ casaapp_utenti: [{ id: 'u_b', nome: 'Bruno' }], casaapp_spese: [] }));
   const originale = Storage.prototype.setItem;
   let scritture = 0;
@@ -121,7 +121,7 @@ test('se una scrittura fallisce tornano i dati di prima', () => {
     if (++scritture === 2) throw new Error('memoria piena');
     originale.call(this, k, v);
   });
-  expect(() => ripristinaBackup(backup)).toThrow('memoria piena');
+  await expect(ripristinaBackup(backup)).rejects.toThrow('memoria piena');
   spia.mockRestore();
   expect(salvati()).toEqual(DATI);
 });
@@ -163,3 +163,11 @@ test('un telefono nuovo parte già con il formato di oggi', () => {
   aggiornaDati();
   expect({ ...localStorage }).toEqual({ casaapp_versione: '2' });
 });
+
+test.each(['https://spia.example/x.jpg', 'data:image/svg+xml,<svg/>', 5])(
+  'rifiuta una foto che non è un JPEG: %s',
+  (f) => {
+    const contenuto = JSON.stringify({ ...JSON.parse(file({}, 2)), foto: { 1: f } });
+    expect(() => leggiBackup(contenuto)).toThrow('File non valido');
+  },
+);

@@ -12,8 +12,8 @@ const stessaSerie = (a: Spesa, b: Spesa) =>
   a.descrizione === b.descrizione && a.categoria === b.categoria && a.pagatoreId === b.pagatoreId;
 
 // Copia nel mese indicato, nello stesso giorno. Se il mese è troppo corto cade l'ultimo
-// giorno, e giornoRicorrenza ricorda quello originale per i mesi dopo.
-function copiaNelMese({ giornoRicorrenza, ...spesa }: Spesa, meseKey: string): Spesa {
+// giorno, e giornoRicorrenza ricorda quello originale per i mesi dopo. La foto resta alla prima.
+function copiaNelMese({ giornoRicorrenza, foto: _, ...spesa }: Spesa, meseKey: string): Spesa {
   const [anno, mese] = meseKey.split('-').map(Number);
   const ultimo = new Date(anno, mese, 0).getDate();
   const giorno = giornoRicorrenza ?? Number(spesa.data.slice(8));
