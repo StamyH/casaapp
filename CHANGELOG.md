@@ -11,3 +11,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/).
   dati; se qualcosa va storto restano quelli di prima.
 - 25/12 — Ricaricare la pagina non dà più errore 404, e i link diretti aprono la pagina giusta.
 - 25/12 — L'app si apre senza rete già dopo la prima visita, anche se non la si usa da giorni.
+- 25/12 — La Home mostra il bilancio complessivo, uguale a quello delle Spese: saldare un debito del
+  mese prima non lo capovolge più. I saldi non contano come spese del mese.
+- 25/12 — Una divisione con percentuale 0% non diventa più 50%.
+- 25/12 — Nelle Statistiche marzo ha 31 giorni anche con il cambio dell'ora.

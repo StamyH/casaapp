@@ -12,10 +12,11 @@ const DATI = {
   casaapp_storico_attivita: [],
 };
 
-// Apre l'app come Anna, con i dati indicati. Una ricarica non li riscrive.
+// Apre l'app come Anna, il 15/12/2026, con i dati indicati. Una ricarica non li riscrive.
 const test = base.extend({
   apri: async ({ page }, use) => {
     await use(async (dati = {}, percorso = '') => {
+      await page.clock.setFixedTime('2026-12-15T10:00:00+01:00');
       await page.addInitScript(valori => {
         if (localStorage.getItem('prova')) return;
         localStorage.setItem('prova', '1');
@@ -26,6 +27,11 @@ const test = base.extend({
   },
 });
 
+const spesa = (campi = {}) => ({
+  id: 's1', descrizione: 'Pane', importo: 100, categoria: 'spesa', pagatore: 'Anna', altroUtente: 'Bruno',
+  partecipanti: ['Anna', 'Bruno'], divisione: 'metà', percentuale: 50, data: '2026-12-05', ricorrente: false, ...campi,
+});
+
 const leggi = (page, chiave) => page.evaluate(k => JSON.parse(localStorage.getItem(k)), chiave);
 
-module.exports = { test, expect, leggi };
+module.exports = { test, expect, leggi, spesa };

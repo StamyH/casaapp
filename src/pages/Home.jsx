@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { useSpese } from '../context/SpeseContext';
 import { useAttivita } from '../context/AttivitaContext';
-import { formattaImporto, calcolaBilancio, oggiLocale, formatoData, getAttivitaPerData } from '../utils/helpers';
+import { formattaImporto, calcolaBilancio, isSaldo, oggiLocale, formatoData, getAttivitaPerData } from '../utils/helpers';
 import { useImpostazioni } from '../context/ImpostazioniContext';
 
 const GIORNI_BREVI = ['D', 'L', 'M', 'M', 'G', 'V', 'S'];
@@ -71,12 +71,12 @@ function Home() {
     [oggiStr, impostazioni.primoGiornoSettimana]
   );
   const speseDelMese = useMemo(
-    () => spese.filter(s => s.data?.startsWith(meseKey)),
+    () => spese.filter(s => s.data?.startsWith(meseKey) && !isSaldo(s)),
     [spese, meseKey]
   );
   const bilancio = useMemo(
-    () => calcolaBilancio(speseDelMese, utenti),
-    [speseDelMese, utenti]
+    () => calcolaBilancio(spese, utenti),
+    [spese, utenti]
   );
   const totaleDelMese = useMemo(
     () => speseDelMese.reduce((acc, s) => acc + s.importo, 0),
@@ -187,7 +187,7 @@ function Home() {
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <Box>
               <Typography variant="caption" sx={{ opacity: 0.8 }}>
-                📊 Bilancio di {new Date().toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}
+                📊 Bilancio
               </Typography>
               <Typography variant="h6" fontWeight={700} mt={0.5}>
                 {inPari

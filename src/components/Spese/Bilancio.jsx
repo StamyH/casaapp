@@ -7,7 +7,7 @@ import {
 import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
 import ExpandLessRoundedIcon from '@mui/icons-material/ExpandLessRounded';
-import { formattaImporto, calcolaBilancio, formattaData, oggiLocale } from '../../utils/helpers';
+import { formattaImporto, calcolaBilancio, formattaData, isSaldo, oggiLocale } from '../../utils/helpers';
 import { useSpese } from '../../context/SpeseContext';
 import { useApp } from '../../context/AppContext';
 import { useImpostazioni } from '../../context/ImpostazioniContext';
@@ -40,11 +40,11 @@ function Bilancio() {
   const coloreApp = utenteAttivo?.coloreApp || '#5C6BC0';
   const coloreSecondario = utenteAttivo?.coloreSecondario || '#26A69A';
 
-  const categoriePresenti = [...new Set(spese.filter(s => s.categoria !== 'saldo').map(s => s.categoria))];
+  const categoriePresenti = [...new Set(spese.filter(s => !isSaldo(s)).map(s => s.categoria))];
   const speseFiltrate = useMemo(
     () => modalitaFiltro === 'tutte' || categorieSelezionate.length === 0
       ? spese
-      : spese.filter(s => categorieSelezionate.includes(s.categoria) || s.categoria === 'saldo'),
+      : spese.filter(s => categorieSelezionate.includes(s.categoria) || isSaldo(s)),
     [spese, modalitaFiltro, categorieSelezionate]
   );
 
@@ -59,12 +59,12 @@ function Bilancio() {
   const pagatoDa = {};
   utenti.forEach(u => { pagatoDa[u.nome] = 0; });
   // Escludi i saldi dal "pagato da" (sono solo pareggi di debito, non spese reali)
-  speseFiltrate.filter(s => s.tipo !== 'saldo' && s.categoria !== 'saldo').forEach(s => {
+  speseFiltrate.filter(s => !isSaldo(s)).forEach(s => {
     if (pagatoDa[s.pagatore] !== undefined) pagatoDa[s.pagatore] += s.importo;
   });
 
   const storicoSaldi = spese
-    .filter(s => s.tipo === 'saldo' || s.categoria === 'saldo')
+    .filter(isSaldo)
     .sort((a, b) => b.data.localeCompare(a.data));
 
   const confermaSaldo = () => {

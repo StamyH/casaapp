@@ -1,4 +1,4 @@
-import { calcolaQuote, calcolaBilancio, formattaImporto } from './helpers';
+import { calcolaAttesi, calcolaQuote, calcolaBilancio, formattaImporto, isSaldo } from './helpers';
 
 const UTENTI = [{ nome: 'Riccardo', id: '1' }, { nome: 'Federico', id: '2' }];
 
@@ -93,6 +93,41 @@ describe('calcolaBilancio', () => {
     const bilancio = calcolaBilancio(spese, UTENTI);
     expect(bilancio.debitore).toBe('Federico');
     expect(bilancio.importoDebito).toBeCloseTo(30);
+  });
+});
+
+test('percentuale 0 — tutto a carico dell altro', () => {
+  const spese = [
+    { importo: 100, pagatore: 'Riccardo', altroUtente: 'Federico', divisione: 'percentuale', percentuale: 0 },
+  ];
+  expect(calcolaBilancio(spese, UTENTI)).toMatchObject({ debitore: 'Federico', importoDebito: 100 });
+});
+
+test('isSaldo riconosce i pareggi, anche quelli senza tipo', () => {
+  expect(isSaldo({ tipo: 'saldo' })).toBe(true);
+  expect(isSaldo({ categoria: 'saldo' })).toBe(true);
+  expect(isSaldo({ categoria: 'spesa' })).toBe(false);
+});
+
+// --- calcolaAttesi ---
+
+describe('calcolaAttesi', () => {
+  const attesi = (task, oggi = '2026-03-31') => calcolaAttesi(task, 2026, 2, oggi);
+
+  test('giornaliera — tutto marzo, anche con il cambio dell ora', () => {
+    expect(attesi({ frequenza: 'giornaliera' })).toBe(31);
+  });
+
+  test('giornaliera — mese in corso, solo fino a oggi', () => {
+    expect(attesi({ frequenza: 'giornaliera' }, '2026-03-10')).toBe(10);
+  });
+
+  test('settimanale — i lunedì di marzo', () => {
+    expect(attesi({ frequenza: 'settimanale', giornoSettimana: 1 })).toBe(5);
+  });
+
+  test('finita prima del mese — nessuna', () => {
+    expect(attesi({ frequenza: 'giornaliera', dataFine: '2026-02-20' })).toBe(0);
   });
 });
 

@@ -7,7 +7,7 @@ import { useApp } from '../context/AppContext';
 import { useSpese } from '../context/SpeseContext';
 import { useAttivita } from '../context/AttivitaContext';
 import { useImpostazioni } from '../context/ImpostazioniContext';
-import { formattaImporto, calcolaBilancio, calcolaQuote, oggiLocale, formatoData } from '../utils/helpers';
+import { formattaImporto, calcolaAttesi, calcolaBilancio, calcolaQuote, isSaldo, oggiLocale, formatoData } from '../utils/helpers';
 
 function chiaveMese(anno, mese) {
   return `${anno}-${String(mese + 1).padStart(2, '0')}`;
@@ -60,40 +60,6 @@ function ColonnaGrafico({ chiave, label, valore, max, meseKey, coloreAttivo, col
   );
 }
 
-// Calcola quante volte un task avrebbe dovuto essere completato nel mese indicato
-function calcolaAttesi(task, anno, mese, oggiStr) {
-  const meseKey = chiaveMese(anno, mese);
-  if (task.dataFine && task.dataFine < `${meseKey}-01`) return 0;
-
-  const primoCelMese = new Date(anno, mese, 1);
-  const ultimoDelMese = new Date(anno, mese + 1, 0);
-  // Se il mese è quello corrente, contiamo solo fino a oggi
-  const ultimoDelMeseStr = `${ultimoDelMese.getFullYear()}-${String(ultimoDelMese.getMonth() + 1).padStart(2, '0')}-${String(ultimoDelMese.getDate()).padStart(2, '0')}`;
-  const fineEffettiva = oggiStr < ultimoDelMeseStr ? new Date(oggiStr + 'T00:00:00') : ultimoDelMese;
-
-  switch (task.frequenza) {
-    case 'giornaliera': {
-      const ms = fineEffettiva - primoCelMese;
-      return Math.floor(ms / 86400000) + 1;
-    }
-    case 'settimanale': {
-      let count = 0;
-      const d = new Date(primoCelMese);
-      while (d <= fineEffettiva) {
-        if (d.getDay() === task.giornoSettimana) count++;
-        d.setDate(d.getDate() + 1);
-      }
-      return count;
-    }
-    case 'mensile':
-      return task.giornoMese <= ultimoDelMese.getDate() ? 1 : 0;
-    case 'specifica':
-      return task.dataSpecifica?.startsWith(meseKey) ? 1 : 0;
-    default:
-      return 0;
-  }
-}
-
 const NOMI_MESI_BREVI = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
 
 function Statistiche() {
@@ -116,23 +82,21 @@ function Statistiche() {
   const nomeMese = dataRif.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
   const nomeMesePrec = dataPrecRif.toLocaleDateString('it-IT', { month: 'long' });
 
-  // --- Spese ---
+  // --- Spese (senza i saldi) ---
   const speseDelMese = useMemo(
-    () => spese.filter(s => s.data?.startsWith(meseKey)),
+    () => spese.filter(s => s.data?.startsWith(meseKey) && !isSaldo(s)),
     [spese, meseKey]
   );
   const speseDelMesePrec = useMemo(
-    () => spese.filter(s => s.data?.startsWith(meseKeyPrec)),
+    () => spese.filter(s => s.data?.startsWith(meseKeyPrec) && !isSaldo(s)),
     [spese, meseKeyPrec]
   );
-  // Escludi i saldi dai totali (sono pareggi contabili, non spese reali)
-  const isNotSaldo = s => s.tipo !== 'saldo' && s.categoria !== 'saldo';
   const totaleDelMese = useMemo(
-    () => speseDelMese.filter(isNotSaldo).reduce((acc, s) => acc + s.importo, 0),
+    () => speseDelMese.reduce((acc, s) => acc + s.importo, 0),
     [speseDelMese]
   );
   const totalePrecedente = useMemo(
-    () => speseDelMesePrec.filter(isNotSaldo).reduce((acc, s) => acc + s.importo, 0),
+    () => speseDelMesePrec.reduce((acc, s) => acc + s.importo, 0),
     [speseDelMesePrec]
   );
   const bilancio = useMemo(
@@ -142,7 +106,7 @@ function Statistiche() {
   const inPari = !bilancio.tuttiDebiti?.length || bilancio.importoDebito < 0.01;
 
   const spesePerCat = {};
-  speseDelMese.filter(s => s.tipo !== 'saldo' && s.categoria !== 'saldo').forEach(s => {
+  speseDelMese.forEach(s => {
     spesePerCat[s.categoria] = (spesePerCat[s.categoria] || 0) + s.importo;
   });
   const categorieSorted = Object.entries(spesePerCat).sort(([, a], [, b]) => b - a);
@@ -151,13 +115,13 @@ function Statistiche() {
   const pagatoDa = {};
   const quotaPerUtente = {};
   utenti.forEach(u => { pagatoDa[u.nome] = 0; quotaPerUtente[u.nome] = 0; });
-  speseDelMese.filter(s => s.tipo !== 'saldo' && s.categoria !== 'saldo').forEach(s => {
+  speseDelMese.forEach(s => {
     if (pagatoDa[s.pagatore] !== undefined) pagatoDa[s.pagatore] += s.importo;
     const partecipanti = s.partecipanti?.length >= 2
       ? s.partecipanti
       : [s.pagatore, s.altroUtente || utenti.find(u => u.nome !== s.pagatore)?.nome].filter(Boolean);
     if (partecipanti.length < 2) return;
-    const quote = calcolaQuote(s.importo, s.pagatore, partecipanti, s.divisione || 'metà', s.percentuale || 50);
+    const quote = calcolaQuote(s.importo, s.pagatore, partecipanti, s.divisione || 'metà', s.percentuale ?? 50);
     Object.entries(quote).forEach(([nome, q]) => {
       if (quotaPerUtente[nome] !== undefined) quotaPerUtente[nome] += q;
     });
@@ -201,7 +165,7 @@ function Statistiche() {
     if (key > oggiKey) continue;
     const label = dataMese.toLocaleDateString('it-IT', { month: 'short' });
     const completamenti = storicoCompletamenti.filter(s => s.data?.startsWith(key)).length;
-    const totaleSpese = spese.filter(s => s.data?.startsWith(key) && s.tipo !== 'saldo').reduce((acc, s) => acc + s.importo, 0);
+    const totaleSpese = spese.filter(s => s.data?.startsWith(key) && !isSaldo(s)).reduce((acc, s) => acc + s.importo, 0);
     ultimi6Mesi.push({ key, label, completamenti, totaleSpese });
   }
   const maxCompMesi = Math.max(...ultimi6Mesi.map(m => m.completamenti), 1);

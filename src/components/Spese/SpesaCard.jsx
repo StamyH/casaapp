@@ -3,7 +3,7 @@ import { Card, CardContent, Box, Typography, Chip, IconButton } from '@mui/mater
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import RepeatRoundedIcon from '@mui/icons-material/RepeatRounded';
 import HandshakeRoundedIcon from '@mui/icons-material/HandshakeRounded';
-import { formattaImporto, formattaData, calcolaQuote } from '../../utils/helpers';
+import { formattaImporto, formattaData, calcolaQuote, isSaldo } from '../../utils/helpers';
 import { useApp } from '../../context/AppContext';
 import { useImpostazioni } from '../../context/ImpostazioniContext';
 
@@ -28,7 +28,7 @@ function SpesaCard({ spesa, onModifica, animIndex = 0 }) {
     ? calcolaQuote(spesa.importo, spesa.pagatore, altroUtente, spesa.divisione, spesa.percentuale)
     : null;
 
-  if (spesa.tipo === 'saldo') {
+  if (isSaldo(spesa)) {
     return (
       <Card
         elevation={0}

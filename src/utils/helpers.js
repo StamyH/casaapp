@@ -66,6 +66,9 @@ export const calcolaQuote = (importo, pagatore, partecipantiOrAltro, divisione, 
   return result;
 };
 
+// I saldi sono pareggi di debito, non spese reali
+export const isSaldo = (spesa) => spesa.tipo === 'saldo' || spesa.categoria === 'saldo';
+
 // Calcola il bilancio complessivo per tutti gli utenti.
 // Restituisce: debitore, creditore, importoDebito, bilancioPerUtente, tuttiDebiti
 export const calcolaBilancio = (spese, utenti = []) => {
@@ -85,7 +88,7 @@ export const calcolaBilancio = (spese, utenti = []) => {
       spesa.pagatore,
       partecipanti,
       spesa.divisione || 'equa',
-      spesa.percentuale || 50
+      spesa.percentuale ?? 50
     );
 
     partecipanti.forEach(p => {
@@ -145,6 +148,33 @@ export const getAttivitaPerData = (attivita, dataStr) => {
     if (t.frequenza === 'specifica' && t.dataSpecifica < oggi && !t.completato) return false;
     return true;
   });
+};
+
+// Quante volte un'attività andava fatta nel mese (0–11), contando solo fino a oggi
+export const calcolaAttesi = (task, anno, mese, oggiStr) => {
+  const primo = formatoData(new Date(anno, mese, 1));
+  if (task.dataFine && task.dataFine < primo) return 0;
+
+  const ultimo = new Date(anno, mese + 1, 0);
+  const fine = oggiStr < formatoData(ultimo) ? new Date(oggiStr + 'T00:00:00') : ultimo;
+
+  switch (task.frequenza) {
+    case 'giornaliera':
+      return fine.getDate();
+    case 'settimanale': {
+      let count = 0;
+      for (let g = 1; g <= fine.getDate(); g++) {
+        if (new Date(anno, mese, g).getDay() === task.giornoSettimana) count++;
+      }
+      return count;
+    }
+    case 'mensile':
+      return task.giornoMese <= ultimo.getDate() ? 1 : 0;
+    case 'specifica':
+      return task.dataSpecifica?.startsWith(primo.slice(0, 7)) ? 1 : 0;
+    default:
+      return 0;
+  }
 };
 
 // Raggruppa le spese per mese
