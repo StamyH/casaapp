@@ -1,4 +1,7 @@
-import { calcolaAttesi, calcolaQuote, calcolaBilancio, formattaImporto, haContiAperti, isSaldo } from './helpers';
+import {
+  cadeIl, calcolaAttesi, calcolaQuote, calcolaBilancio, completataIl, periodo, formattaImporto, haContiAperti,
+  isSaldo,
+} from './helpers';
 
 const UTENTI = [{ nome: 'Anna', id: '1' }, { nome: 'Bruno', id: '2' }];
 
@@ -136,6 +139,55 @@ describe('calcolaAttesi', () => {
 
   test('finita prima del mese — nessuna', () => {
     expect(attesi({ frequenza: 'giornaliera', dataFine: '2026-02-20' })).toBe(0);
+  });
+});
+
+// --- attività e giorni ---
+
+describe('cadeIl', () => {
+  const mensile = { frequenza: 'mensile', giornoMese: 31 };
+
+  test('mensile del 31 — nei mesi corti cade l ultimo giorno', () => {
+    expect(['2026-11-30', '2027-02-28', '2028-02-29', '2026-12-31'].every(d => cadeIl(mensile, d))).toBe(true);
+    expect(['2026-12-30', '2028-02-28'].some(d => cadeIl(mensile, d))).toBe(false);
+    expect(calcolaAttesi(mensile, 2026, 10, '2026-12-25')).toBe(1);
+  });
+
+  test('dopo la data di fine non cade più', () => {
+    const task = { frequenza: 'giornaliera', dataFine: '2026-12-10' };
+    expect(cadeIl(task, '2026-12-10')).toBe(true);
+    expect(cadeIl(task, '2026-12-11')).toBe(false);
+  });
+
+  test('settimanale e a data specifica', () => {
+    expect(cadeIl({ frequenza: 'settimanale', giornoSettimana: 0 }, '2026-12-27')).toBe(true);
+    expect(cadeIl({ frequenza: 'specifica', dataSpecifica: '2026-12-27' }, '2026-12-28')).toBe(false);
+  });
+});
+
+test('periodo — giorno, lunedì, mese o unica', () => {
+  expect(periodo('giornaliera', '2027-01-03')).toBe('2027-01-03');
+  expect(periodo('settimanale', '2027-01-03')).toBe('2026-12-28');
+  expect(periodo('settimanale', '2026-12-28')).toBe('2026-12-28');
+  expect(periodo('mensile', '2027-01-03')).toBe('2027-01');
+  expect(periodo('specifica', '2027-01-03')).toBe('unica');
+});
+
+describe('completataIl', () => {
+  const OGGI = '2026-12-25';
+  const fatta = (task, storico, data) => completataIl({ id: 'a', completato: false, ...task }, storico, data, OGGI);
+
+  test('giornaliera — solo nel giorno in cui è stata fatta', () => {
+    const task = { frequenza: 'giornaliera', completato: true };
+    const storico = [{ taskId: 'a', data: OGGI }, { taskId: 'a', data: '2026-12-22' }, { taskId: 'b', data: '2026-12-23' }];
+    const giorni = ['2026-12-22', '2026-12-23', '2026-12-24', OGGI, '2026-12-26'];
+    expect(giorni.map(d => fatta(task, storico, d))).toEqual([true, false, false, true, false]);
+  });
+
+  test('settimanale del lunedì fatta di mercoledì — vale per quella settimana', () => {
+    const task = { frequenza: 'settimanale', giornoSettimana: 1 };
+    const storico = [{ taskId: 'a', data: '2026-12-16' }];
+    expect(['2026-12-07', '2026-12-14', '2026-12-21'].map(d => fatta(task, storico, d))).toEqual([false, true, false]);
   });
 });
 

@@ -9,9 +9,9 @@ test('il backup esportato si importa e riporta i dati', async ({ page, apri }) =
 
   await page.evaluate(() => localStorage.setItem('casaapp_spese', '[]'));
   await page.locator('input[type=file]').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: file });
-  await page.getByRole('button', { name: 'Ripristina' }).click();
-  await expect.poll(() => leggi(page, 'casaapp_spese')).toEqual([spesa()]);
+  await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: 'Ripristina' }).click()]);
   await expect(page.getByText('👤 Anna')).toBeVisible();
+  expect(await leggi(page, 'casaapp_spese')).toEqual([spesa()]);
 });
 
 test('un file sbagliato mostra un errore', async ({ page, apri }) => {

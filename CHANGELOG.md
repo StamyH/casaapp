@@ -24,3 +24,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/).
 ### Modificato
 
 - 25/12 — Al primo avvio l'app è vuota: niente più persone, spese e attività d'esempio.
+- 25/12 — Nel calendario ogni giorno mostra se l'attività è stata fatta in quel giorno (o in quella
+  settimana, o in quel mese). Si spunta solo il periodo in corso.
+- 25/12 — Un'attività mensile del 31 nei mesi corti cade l'ultimo giorno. Quelle finite non compaiono
+  più in Home.

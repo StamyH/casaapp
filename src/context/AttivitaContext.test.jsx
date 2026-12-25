@@ -70,4 +70,19 @@ describe('AttivitaContext', () => {
     expect(result.current.attivita.length).toBe(iniziali - 1);
     expect(result.current.attivita.find(a => a.id === id)).toBeUndefined();
   });
+
+  test.each([
+    ['stessa settimana', '2026-12-28', '2026-12-30', ['settimanale', 'mensile', 'specifica']],
+    ['settimana e mese nuovi', '2026-12-31', '2027-01-04', ['specifica']],
+    ['stessa settimana a cavallo dell anno', '2026-12-31', '2027-01-01', ['settimanale', 'specifica']],
+  ])('azzera solo ciò che è scaduto — %s', (_, ultimo, oggi, restano) => {
+    jest.useFakeTimers('modern').setSystemTime(new Date(`${oggi}T09:00:00`));
+    localStorage.setItem('casaapp_ultimo_reset', ultimo);
+    localStorage.setItem('casaapp_attivita', JSON.stringify(
+      ['giornaliera', 'settimanale', 'mensile', 'specifica'].map(f => ({ id: f, titolo: f, frequenza: f, completato: true }))
+    ));
+    const { result } = renderHook(() => useAttivita(), { wrapper: AttivitaProvider });
+    jest.useRealTimers();
+    expect(result.current.attivita.filter(a => a.completato).map(a => a.id)).toEqual(restano);
+  });
 });

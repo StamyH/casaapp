@@ -9,7 +9,7 @@ import { useLocation } from 'react-router-dom';
 import { useAttivita } from '../context/AttivitaContext';
 import { useApp } from '../context/AppContext';
 import { useImpostazioni } from '../context/ImpostazioniContext';
-import { oggiLocale, getAttivitaPerData } from '../utils/helpers';
+import { completataIl, getAttivitaPerData, oggiLocale, periodo } from '../utils/helpers';
 import AggiuntaTask from '../components/Attivita/AggiuntaTask';
 
 const NOMI_GIORNI = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
@@ -42,7 +42,7 @@ function Calendario() {
   const [drawerAperto, setDrawerAperto] = useState(false);
   const [attivitaInModifica, setAttivitaInModifica] = useState(null);
 
-  const { attivita, toggleAttivita } = useAttivita();
+  const { attivita, storicoCompletamenti, toggleAttivita } = useAttivita();
   const { utenteAttivo, utenti } = useApp();
   const { impostazioni } = useImpostazioni();
   const primoGiorno = impostazioni.primoGiornoSettimana ?? 1;
@@ -57,6 +57,7 @@ function Calendario() {
 
   const giorni = generaGiorniMese(anno, mese, primoGiorno);
   const attivitaGiorno = getAttivitaPerData(attivita, dataSelezionata);
+  const fatta = (task, data) => completataIl(task, storicoCompletamenti, data, oggi);
 
   const getColoreUtente = (nome) =>
     utenti.find(u => u.nome === nome)?.coloreAvatar || '#9E9E9E';
@@ -125,7 +126,7 @@ function Calendario() {
           const assegnatari = [...new Set(tasksDelGiorno.map(t => t.assegnato))];
           assegnatari.forEach(ass => {
             const tasksDell = tasksDelGiorno.filter(t => t.assegnato === ass);
-            const completati = tasksDell.filter(t => t.completato).length;
+            const completati = tasksDell.filter(t => fatta(t, data)).length;
             const ratio = tasksDell.length > 0 ? completati / tasksDell.length : 0;
 
             if (ass === 'entrambi') {
@@ -209,7 +210,7 @@ function Calendario() {
                 t => t.assegnato === u.nome || t.assegnato === 'entrambi'
               );
               if (taskUtente.length === 0) return null;
-              const completati = taskUtente.filter(t => t.completato).length;
+              const completati = taskUtente.filter(t => fatta(t, dataSelezionata)).length;
               const tuttiCompletati = completati === taskUtente.length;
               return (
                 <Box
@@ -253,12 +254,14 @@ function Calendario() {
               sx={{
                 display: 'flex', alignItems: 'center', gap: 1,
                 p: 1.5, borderRadius: 2, cursor: 'pointer',
-                bgcolor: 'action.hover', opacity: task.completato ? 0.6 : 1,
+                bgcolor: 'action.hover', opacity: fatta(task, dataSelezionata) ? 0.6 : 1,
                 '&:hover': { bgcolor: 'action.selected' },
               }}
             >
               <Checkbox
-                checked={task.completato}
+                checked={fatta(task, dataSelezionata)}
+                disabled={periodo(task.frequenza, dataSelezionata) !== periodo(task.frequenza, oggi)}
+                slotProps={{ input: { 'aria-label': task.titolo } }}
                 onClick={e => e.stopPropagation()}
                 onChange={() => toggleAttivita(task.id, utenteAttivo?.nome)}
                 size="small"
@@ -269,7 +272,7 @@ function Calendario() {
                   variant="body2"
                   fontWeight={600}
                   noWrap
-                  sx={{ textDecoration: task.completato ? 'line-through' : 'none' }}
+                  sx={{ textDecoration: fatta(task, dataSelezionata) ? 'line-through' : 'none' }}
                 >
                   {task.titolo}
                 </Typography>

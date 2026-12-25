@@ -135,25 +135,45 @@ export const calcolaBilancio = (spese, utenti = []) => {
 export const haContiAperti = (spese, utenti, nome) =>
   calcolaBilancio(spese, utenti).tuttiDebiti.some(d => d.debitore === nome || d.creditore === nome);
 
-// Restituisce le attività che ricadono in una data specifica (YYYY-MM-DD).
-// Tiene conto di tutte le frequenze e della data di fine.
-export const getAttivitaPerData = (attivita, dataStr) => {
-  const d = new Date(dataStr + 'T00:00:00');
-  const giorno = d.getDay();
-  const giornoMese = d.getDate();
-  const oggi = oggiLocale();
+// Se l'attività è prevista in quella data (AAAA-MM-GG). Le mensili del 29, 30 o 31
+// nei mesi più corti cadono l'ultimo giorno.
+export const cadeIl = (task, dataStr) => {
+  if (task.frequenza === 'specifica') return task.dataSpecifica === dataStr;
+  if (task.dataFine && task.dataFine < dataStr) return false;
 
-  return attivita.filter(t => {
-    if (t.frequenza === 'giornaliera') return true;
-    if (t.frequenza === 'settimanale') return t.giornoSettimana === giorno;
-    if (t.frequenza === 'mensile') return t.giornoMese === giornoMese;
-    if (t.frequenza === 'specifica') return t.dataSpecifica === dataStr;
-    return false;
-  }).filter(t => {
-    if (t.dataFine && t.frequenza !== 'specifica' && t.dataFine < dataStr) return false;
-    if (t.frequenza === 'specifica' && t.dataSpecifica < oggi && !t.completato) return false;
-    return true;
-  });
+  const d = new Date(dataStr + 'T00:00:00');
+  const ultimo = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  if (task.frequenza === 'giornaliera') return true;
+  if (task.frequenza === 'settimanale') return task.giornoSettimana === d.getDay();
+  if (task.frequenza === 'mensile') return Math.min(task.giornoMese, ultimo) === d.getDate();
+  return false;
+};
+
+// L'intervallo in cui basta completare l'attività una volta: il giorno, la settimana
+// (indicata dal suo lunedì), il mese, o sempre per quelle a data specifica
+export const periodo = (frequenza, dataStr) => {
+  if (frequenza === 'giornaliera') return dataStr;
+  if (frequenza === 'mensile') return dataStr.slice(0, 7);
+  if (frequenza !== 'settimanale') return 'unica';
+  const d = new Date(dataStr + 'T00:00:00');
+  d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+  return formatoData(d);
+};
+
+// Se l'attività risulta fatta nel periodo di quella data. "completato" vale solo per il
+// periodo di oggi; per gli altri si guarda lo storico.
+export const completataIl = (task, storico, dataStr, oggiStr) => {
+  const cercato = periodo(task.frequenza, dataStr);
+  if (cercato === periodo(task.frequenza, oggiStr)) return task.completato;
+  return storico.some(s => s.taskId === task.id && periodo(task.frequenza, s.data) === cercato);
+};
+
+// Le attività di una data, senza quelle a data specifica scadute e non fatte
+export const getAttivitaPerData = (attivita, dataStr) => {
+  const oggi = oggiLocale();
+  return attivita.filter(t =>
+    cadeIl(t, dataStr) && !(t.frequenza === 'specifica' && t.dataSpecifica < oggi && !t.completato)
+  );
 };
 
 // Quante volte un'attività andava fatta nel mese (0–11), contando solo fino a oggi
@@ -175,7 +195,7 @@ export const calcolaAttesi = (task, anno, mese, oggiStr) => {
       return count;
     }
     case 'mensile':
-      return task.giornoMese <= ultimo.getDate() ? 1 : 0;
+      return 1;
     case 'specifica':
       return task.dataSpecifica?.startsWith(primo.slice(0, 7)) ? 1 : 0;
     default:

@@ -1,14 +1,8 @@
 import React, { createContext, useContext, useEffect } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { oggiLocale, formatoData } from '../utils/helpers';
+import { oggiLocale, periodo } from '../utils/helpers';
 
 const AttivitaContext = createContext();
-
-function inizioSettimana(date) {
-  const inizio = new Date(date);
-  inizio.setDate(inizio.getDate() - (inizio.getDay() || 7) + 1);
-  return formatoData(inizio);
-}
 
 export function AttivitaProvider({ children }) {
   const [attivita, setAttivita] = useLocalStorage('casaapp_attivita', () => []);
@@ -20,21 +14,10 @@ export function AttivitaProvider({ children }) {
       const ultimoReset = localStorage.getItem('casaapp_ultimo_reset');
       if (ultimoReset === oggiStr) return;
 
-      const oggi = new Date();
-      // Fix UTC bug: parse ultimoReset as local midnight
-      const ultima = ultimoReset ? new Date(ultimoReset + 'T00:00:00') : null;
-
-      const nuovaSettimana = !ultima || inizioSettimana(oggi) !== inizioSettimana(ultima);
-      const nuovoMese = !ultima ||
-        oggi.getMonth() !== ultima.getMonth() ||
-        oggi.getFullYear() !== ultima.getFullYear();
-
       setAttivita(prev => prev.map(att => {
-        if (!att.completato) return att;
-        if (att.frequenza === 'giornaliera') return { ...att, completato: false, completatoDa: null };
-        if (att.frequenza === 'settimanale' && nuovaSettimana) return { ...att, completato: false, completatoDa: null };
-        if (att.frequenza === 'mensile' && nuovoMese) return { ...att, completato: false, completatoDa: null };
-        return att;
+        const stessoPeriodo = att.frequenza === 'specifica' ||
+          (ultimoReset && periodo(att.frequenza, ultimoReset) === periodo(att.frequenza, oggiStr));
+        return !att.completato || stessoPeriodo ? att : { ...att, completato: false, completatoDa: null };
       }));
 
       localStorage.setItem('casaapp_ultimo_reset', oggiStr);

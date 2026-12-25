@@ -6,7 +6,7 @@ import ExpandLessRoundedIcon from '@mui/icons-material/ExpandLessRounded';
 import { useAttivita } from '../../context/AttivitaContext';
 import { useApp } from '../../context/AppContext';
 import { useImpostazioni } from '../../context/ImpostazioniContext';
-import { oggiLocale } from '../../utils/helpers';
+import { cadeIl, oggiLocale } from '../../utils/helpers';
 
 function RiepilogoAttivita() {
   const { attivita, storicoCompletamenti } = useAttivita();
@@ -18,18 +18,9 @@ function RiepilogoAttivita() {
 
   const oggi = new Date();
   const oggiStr = oggiLocale();
-  const giornoOggi = oggi.getDay();
-  const giornoMeseOggi = oggi.getDate();
 
   // Task di oggi
-  const taskOggi = attivita.filter(t => {
-    if (t.dataFine && t.dataFine < oggiStr) return false;
-    if (t.frequenza === 'giornaliera') return true;
-    if (t.frequenza === 'settimanale' && t.giornoSettimana === giornoOggi) return true;
-    if (t.frequenza === 'mensile' && t.giornoMese === giornoMeseOggi) return true;
-    if (t.frequenza === 'specifica' && t.dataSpecifica === oggiStr) return true;
-    return false;
-  });
+  const taskOggi = attivita.filter(t => cadeIl(t, oggiStr));
 
   const completateOggi = taskOggi.filter(t => t.completato).length;
   const totaleOggi = taskOggi.length;

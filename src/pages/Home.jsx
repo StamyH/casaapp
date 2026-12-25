@@ -5,28 +5,19 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { useSpese } from '../context/SpeseContext';
 import { useAttivita } from '../context/AttivitaContext';
-import { formattaImporto, calcolaBilancio, isSaldo, oggiLocale, formatoData, getAttivitaPerData } from '../utils/helpers';
+import { cadeIl, formattaImporto, calcolaBilancio, isSaldo, oggiLocale, formatoData, getAttivitaPerData } from '../utils/helpers';
 import { useImpostazioni } from '../context/ImpostazioniContext';
 
 const GIORNI_BREVI = ['D', 'L', 'M', 'M', 'G', 'V', 'S'];
 
-function prossimadata(task, oggiStr) {
-  const oggi = new Date(oggiStr + 'T00:00:00');
-  if (task.frequenza === 'settimanale') {
-    const next = new Date(oggi);
-    next.setDate(oggi.getDate() + ((task.giornoSettimana - oggi.getDay() + 7) % 7 || 7));
-    return formatoData(next);
+// La prossima data dopo oggi. Due mesi bastano per tutte le attività ricorrenti.
+function prossimaData(task, oggiStr) {
+  if (task.frequenza === 'specifica') return task.dataSpecifica > oggiStr ? task.dataSpecifica : null;
+  const d = new Date(oggiStr + 'T00:00:00');
+  for (let i = 0; i < 62; i++) {
+    d.setDate(d.getDate() + 1);
+    if (cadeIl(task, formatoData(d))) return formatoData(d);
   }
-  if (task.frequenza === 'mensile') {
-    let year = oggi.getFullYear();
-    let month = oggi.getMonth();
-    if (oggi.getDate() >= task.giornoMese) {
-      month += 1;
-      if (month > 11) { month = 0; year += 1; }
-    }
-    return `${year}-${String(month + 1).padStart(2, '0')}-${String(task.giornoMese).padStart(2, '0')}`;
-  }
-  if (task.frequenza === 'specifica') return task.dataSpecifica;
   return null;
 }
 
@@ -59,8 +50,6 @@ function Home() {
   const { attivita, toggleAttivita } = useAttivita();
   const oggi = new Date();
   const oggiStr = oggiLocale();
-  const giornoOggi = oggi.getDay();
-  const giornoMeseOggi = oggi.getDate();
   const meseKey = `${oggi.getFullYear()}-${String(oggi.getMonth() + 1).padStart(2, '0')}`;
 
   const coloreApp = utenteAttivo?.coloreApp || '#5C6BC0';
@@ -83,23 +72,14 @@ function Home() {
     [speseDelMese]
   );
 
-  const attivitaOggi = useMemo(() => attivita.filter(t => {
-    if (t.frequenza === 'giornaliera') return true;
-    if (t.frequenza === 'settimanale' && t.giornoSettimana === giornoOggi) return true;
-    if (t.frequenza === 'mensile' && t.giornoMese === giornoMeseOggi) return true;
-    if (t.frequenza === 'specifica' && t.dataSpecifica === oggiStr) return true;
-    return false;
-  }), [attivita, giornoOggi, giornoMeseOggi, oggiStr]);
+  const attivitaOggi = useMemo(() => attivita.filter(t => cadeIl(t, oggiStr)), [attivita, oggiStr]);
 
-  const prossimeAttivita = useMemo(() => attivita.filter(t => {
-    if (t.completato) return false;
-    if (t.frequenza === 'settimanale' && t.giornoSettimana !== giornoOggi) return true;
-    if (t.frequenza === 'mensile' && t.giornoMese !== giornoMeseOggi) return true;
-    if (t.frequenza === 'specifica' && t.dataSpecifica > oggiStr) return true;
-    return false;
-  })
-  .sort((a, b) => (prossimadata(a, oggiStr) || '').localeCompare(prossimadata(b, oggiStr) || ''))
-  .slice(0, 3), [attivita, giornoOggi, giornoMeseOggi, oggiStr]);
+  const prossimeAttivita = useMemo(() => attivita
+    .filter(t => !t.completato && t.frequenza !== 'giornaliera' && !cadeIl(t, oggiStr))
+    .map(task => ({ task, data: prossimaData(task, oggiStr) }))
+    .filter(({ data }) => data)
+    .sort((a, b) => a.data.localeCompare(b.data))
+    .slice(0, 3), [attivita, oggiStr]);
 
   const attivitaInRitardo = useMemo(
     () => attivita.filter(t =>
@@ -432,8 +412,7 @@ function Home() {
               <Typography variant="subtitle1" fontWeight={700}>📅 In arrivo</Typography>
               <ChevronRightRoundedIcon fontSize="small" sx={{ color: 'text.disabled' }} />
             </Box>
-            {prossimeAttivita.map((task, i) => {
-              const nextData = prossimadata(task, oggiStr);
+            {prossimeAttivita.map(({ task, data: nextData }, i) => {
               return (
                 <Box key={task.id}>
                   {i > 0 && <Divider sx={{ my: 1 }} />}
