@@ -11,7 +11,7 @@ function DialogEliminaUtente({ utente, onChiudi }) {
 
   return (
     <Dialog open={!!utente} onClose={onChiudi} fullWidth maxWidth="xs">
-      <DialogTitle fontWeight={700}>Elimina utente</DialogTitle>
+      <DialogTitle sx={{ fontWeight: 700 }}>Elimina utente</DialogTitle>
       <DialogContent>
         {bloccato ? (
           <Typography>Prima salda i conti con questa persona.</Typography>

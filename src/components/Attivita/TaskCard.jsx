@@ -99,9 +99,9 @@ function TaskCard({ task, onModifica, animIndex = 0 }) {
                 <AvatarUtente nome={task.assegnato} utenti={utenti} size={20} />
               )}
               <Typography
-                fontWeight={600}
                 noWrap
                 sx={{
+                  fontWeight: 600,
                   textDecoration: task.completato ? 'line-through' : 'none',
                   color: task.completato ? 'text.secondary' : 'text.primary',
                   /* font-size non è GPU-accelerated: la omettiamo dalla transition */
@@ -142,7 +142,7 @@ function TaskCard({ task, onModifica, animIndex = 0 }) {
 
             {/* "Fatto da" mini-testo quando completata */}
             {task.completato && task.completatoDa && (
-              <Typography variant="caption" color="success.main" fontWeight={600}>
+              <Typography variant="caption" sx={{ color: 'success.main', fontWeight: 600 }}>
                 ✓ {task.completatoDa}
               </Typography>
             )}

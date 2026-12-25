@@ -28,3 +28,5 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/).
   settimana, o in quel mese). Si spunta solo il periodo in corso.
 - 25/12 — Un'attività mensile del 31 nei mesi corti cade l'ultimo giorno. Quelle finite non compaiono
   più in Home.
+- 25/12 — Grassetti, margini, angoli dei pannelli e limiti dei campi tornano a funzionare: la nuova
+  versione di MUI li ignorava in tutta l'app. Le emoji composte non vengono tagliate.

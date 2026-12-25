@@ -47,10 +47,10 @@ class ErrorBoundary extends React.Component {
           gap: 2,
         }}>
           <Typography variant="h2">😕</Typography>
-          <Typography variant="h6" fontWeight={700}>
+          <Typography variant="h6" sx={{ fontWeight: 700 }}>
             Qualcosa è andato storto
           </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 320 }}>
+          <Typography variant="body2" sx={{ color: 'text.secondary', maxWidth: 320 }}>
             {this.state.errore.message}
           </Typography>
           <Button
@@ -69,7 +69,7 @@ class ErrorBoundary extends React.Component {
           >
             Reimposta dati app
           </Button>
-          <Typography variant="caption" color="text.disabled">
+          <Typography variant="caption" sx={{ color: 'text.disabled' }}>
             "Reimposta dati" cancella tutti i dati salvati e ricomincia da capo
           </Typography>
         </Box>

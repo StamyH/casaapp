@@ -176,12 +176,12 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
       anchor="bottom"
       open={aperto}
       onClose={handleChiudi}
-      PaperProps={{ sx: { borderRadius: '24px 24px 0 0', maxHeight: '92vh' } }}
+      slotProps={{ paper: { sx: { borderRadius: '24px 24px 0 0', maxHeight: '92vh' } } }}
     >
       <Box sx={{ p: 3, overflowY: 'auto' }}>
 
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-          <Typography variant="h6" fontWeight={700}>
+          <Typography variant="h6" sx={{ fontWeight: 700 }}>
             {spesaInModifica ? '✏️ Modifica spesa' : '💸 Nuova spesa'}
           </Typography>
           <IconButton onClick={handleChiudi} size="small"><CloseRoundedIcon /></IconButton>
@@ -194,7 +194,7 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
           onChange={e => { aggiorna('descrizione', e.target.value); setErrori(p => ({ ...p, descrizione: '' })); }}
           sx={{ mb: 2 }}
           placeholder="es. Spesa supermercato"
-          inputProps={{ maxLength: 100 }}
+          slotProps={{ htmlInput: { maxLength: 100 } }}
           error={!!errori.descrizione}
           helperText={errori.descrizione}
         />
@@ -207,7 +207,7 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
             value={form.importo}
             onChange={e => { aggiorna('importo', e.target.value); setErrori(p => ({ ...p, importo: '' })); }}
             placeholder="0.00"
-            inputProps={{ min: 0.01, step: 0.01 }}
+            slotProps={{ htmlInput: { min: 0.01, step: 0.01 } }}
             error={!!errori.importo}
             helperText={errori.importo}
           />
@@ -216,7 +216,7 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
             type="date"
             value={form.data}
             onChange={e => aggiorna('data', e.target.value)}
-            InputLabelProps={{ shrink: true }}
+            slotProps={{ inputLabel: { shrink: true } }}
             sx={{ minWidth: 150 }}
           />
         </Box>
@@ -251,7 +251,7 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
 
         {altriUtenti.length > 0 && (
           <Box sx={{ mb: 2 }}>
-            <Typography variant="caption" color="text.secondary" mb={1} display="block">
+            <Typography variant="caption" sx={{ color: 'text.secondary', mb: 1, display: 'block' }}>
               Dividi con
             </Typography>
             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
@@ -267,7 +267,7 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
               ))}
             </Box>
             {solaMia && (
-              <Typography variant="caption" color="text.secondary" mt={0.75} display="block">
+              <Typography variant="caption" sx={{ color: 'text.secondary', mt: 0.75, display: 'block' }}>
                 Spesa solo tua — non influisce sul bilancio condiviso
               </Typography>
             )}
@@ -276,17 +276,17 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
 
         <Divider sx={{ mb: 2 }} />
 
-        <Typography variant="subtitle2" fontWeight={600} mb={1}>Come dividere?</Typography>
+        <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>Come dividere?</Typography>
 
         {solaMia ? (
           <Box sx={{ p: 1.5, mb: 2, borderRadius: 2, bgcolor: 'action.hover' }}>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               Spesa solo tua — nessuna divisione
             </Typography>
           </Box>
         ) : multiSplit ? (
           <Box sx={{ p: 1.5, mb: 2, borderRadius: 2, bgcolor: 'action.hover' }}>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               Divisione equa tra {tuttiPartecipanti.length} persone
             </Typography>
           </Box>
@@ -324,7 +324,7 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
 
         {quote && (
           <Box sx={{ p: 2, borderRadius: 2, bgcolor: 'action.hover', mb: 2 }}>
-            <Typography variant="caption" color="text.secondary" display="block" mb={1}>
+            <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1 }}>
               Anteprima divisione
             </Typography>
             {tuttiPartecipanti.map(nome => (
@@ -352,8 +352,8 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
           }
           label={
             <Box>
-              <Typography variant="body2" fontWeight={600}>Spesa ricorrente</Typography>
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>Spesa ricorrente</Typography>
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                 Viene riproposta automaticamente ogni mese
               </Typography>
             </Box>
@@ -379,7 +379,7 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
 
         {confermaElimina && (
           <Box sx={{ mt: 2, p: 2, borderRadius: 2, bgcolor: 'error.light', display: 'flex', flexDirection: 'column', gap: 1 }}>
-            <Typography variant="body2" fontWeight={700} color="error.contrastText">
+            <Typography variant="body2" sx={{ fontWeight: 700, color: 'error.contrastText' }}>
               Sei sicuro di voler eliminare questa spesa?
             </Typography>
             <Box sx={{ display: 'flex', gap: 1 }}>
@@ -396,7 +396,7 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
     </Drawer>
 
     <Dialog open={confermaChiudi} onClose={() => setConfermaChiudi(false)} maxWidth="xs" fullWidth>
-      <DialogTitle fontWeight={700}>Modifiche non salvate</DialogTitle>
+      <DialogTitle sx={{ fontWeight: 700 }}>Modifiche non salvate</DialogTitle>
       <DialogContent>
         <Typography variant="body2">Hai modificato la spesa ma non hai salvato. Vuoi uscire senza salvare?</Typography>
       </DialogContent>

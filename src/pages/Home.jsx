@@ -104,10 +104,10 @@ function Home() {
     <Box sx={{ p: 2 }}>
 
       <Box sx={{ mb: 3, animationName: 'itemEnter', animationDuration: 'var(--dur-md)', animationTimingFunction: 'var(--spring-gentle)', animationFillMode: 'both' }}>
-        <Typography variant="h5" fontWeight={800}>
+        <Typography variant="h5" sx={{ fontWeight: 800 }}>
           👋 Ciao, {utenteAttivo?.nome}!
         </Typography>
-        <Typography variant="h6" fontWeight={600} color="text.secondary" textTransform="capitalize">
+        <Typography variant="h6" sx={{ fontWeight: 600, color: 'text.secondary', textTransform: 'capitalize' }}>
           {oggi.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })}
         </Typography>
       </Box>
@@ -130,12 +130,12 @@ function Home() {
           <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <Box>
-                <Typography variant="body2" fontWeight={700} color="error.dark">
+                <Typography variant="body2" sx={{ fontWeight: 700, color: 'error.dark' }}>
                   ⚠️ {attivitaInRitardo.length === 1
                     ? '1 attività in ritardo'
                     : `${attivitaInRitardo.length} attività in ritardo`}
                 </Typography>
-                <Typography variant="caption" color="error.dark" sx={{ opacity: 0.8 }}>
+                <Typography variant="caption" sx={{ color: 'error.dark', opacity: 0.8 }}>
                   Vai ad Attività per completarle o eliminarle
                 </Typography>
               </Box>
@@ -169,7 +169,7 @@ function Home() {
               <Typography variant="caption" sx={{ opacity: 0.8 }}>
                 📊 Bilancio
               </Typography>
-              <Typography variant="h6" fontWeight={700} mt={0.5}>
+              <Typography variant="h6" sx={{ fontWeight: 700, mt: 0.5 }}>
                 {inPari
                   ? 'Siete in pari! 🎉'
                   : `${bilancio.debitore} deve ${formattaImporto(bilancio.importoDebito)} a ${bilancio.creditore}`
@@ -203,13 +203,13 @@ function Home() {
                 '&:active': { transform: 'scale(0.96)' },
               }}
             >
-              <Typography variant="caption" color="text.secondary" display="block">
+              <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
                 💸 Speso questo mese
               </Typography>
-              <Typography variant="h6" fontWeight={800} mt={0.25}>
+              <Typography variant="h6" sx={{ fontWeight: 800, mt: 0.25 }}>
                 {formattaImporto(totaleDelMese)}
               </Typography>
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                 {speseDelMese.length} {speseDelMese.length === 1 ? 'spesa' : 'spese'}
               </Typography>
             </Box>
@@ -223,18 +223,16 @@ function Home() {
                 '&:active': { transform: 'scale(0.96)' },
               }}
             >
-              <Typography variant="caption" color="text.secondary" display="block">
+              <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
                 ✅ Attività oggi
               </Typography>
               <Typography
                 variant="h6"
-                fontWeight={800}
-                mt={0.25}
-                color={percCompletate === 100 ? 'success.main' : 'text.primary'}
+                sx={{ fontWeight: 800, mt: 0.25, color: percCompletate === 100 ? 'success.main' : 'text.primary' }}
               >
                 {percCompletate}%
               </Typography>
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                 {completateOggi}/{attivitaOggi.length} completate
               </Typography>
             </Box>
@@ -254,12 +252,11 @@ function Home() {
       }}>
         <CardContent sx={{ p: 2 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-            <Typography variant="subtitle2" fontWeight={700}>📅 Questa settimana</Typography>
+            <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>📅 Questa settimana</Typography>
             <Typography
               variant="caption"
               color="primary"
-              fontWeight={700}
-              sx={{ cursor: 'pointer' }}
+              sx={{ fontWeight: 700, cursor: 'pointer' }}
               onClick={() => navigate('/calendario')}
             >
               Vedi tutto →
@@ -291,17 +288,13 @@ function Home() {
                 >
                   <Typography
                     variant="caption"
-                    color={isOggi ? 'primary.contrastText' : 'text.secondary'}
-                    fontWeight={600}
-                    sx={{ lineHeight: 1.2, fontSize: '0.6rem' }}
+                    sx={{ color: isOggi ? 'primary.contrastText' : 'text.secondary', fontWeight: 600, lineHeight: 1.2, fontSize: '0.6rem' }}
                   >
                     {GIORNI_BREVI[d.getDay()]}
                   </Typography>
                   <Typography
                     variant="body2"
-                    fontWeight={isOggi ? 800 : 500}
-                    color={isOggi ? 'primary.contrastText' : 'text.primary'}
-                    sx={{ lineHeight: 1.4 }}
+                    sx={{ fontWeight: isOggi ? 800 : 500, color: isOggi ? 'primary.contrastText' : 'text.primary', lineHeight: 1.4 }}
                   >
                     {d.getDate()}
                   </Typography>
@@ -344,7 +337,7 @@ function Home() {
             }}
           >
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Typography variant="subtitle1" fontWeight={700}>☀️ Oggi</Typography>
+              <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>☀️ Oggi</Typography>
               <ChevronRightRoundedIcon fontSize="small" sx={{ color: 'text.disabled' }} />
             </Box>
             <Chip
@@ -355,7 +348,7 @@ function Home() {
           </Box>
 
           {attivitaOggi.length === 0 ? (
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               Nessuna attività per oggi 🎉
             </Typography>
           ) : (
@@ -372,8 +365,7 @@ function Home() {
                     />
                     <Typography
                       variant="body2"
-                      sx={{ textDecoration: task.completato ? 'line-through' : 'none' }}
-                      color={task.completato ? 'text.secondary' : 'text.primary'}
+                      sx={{ color: task.completato ? 'text.secondary' : 'text.primary', textDecoration: task.completato ? 'line-through' : 'none' }}
                     >
                       {task.titolo}
                     </Typography>
@@ -409,7 +401,7 @@ function Home() {
                 mb: 1.5, cursor: 'pointer',
               }}
             >
-              <Typography variant="subtitle1" fontWeight={700}>📅 In arrivo</Typography>
+              <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>📅 In arrivo</Typography>
               <ChevronRightRoundedIcon fontSize="small" sx={{ color: 'text.disabled' }} />
             </Box>
             {prossimeAttivita.map(({ task, data: nextData }, i) => {

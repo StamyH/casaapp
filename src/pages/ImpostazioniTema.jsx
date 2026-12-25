@@ -40,7 +40,7 @@ function ImpostazioniTema() {
     <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 3 }}>
 
       <Box>
-        <Typography variant="subtitle2" fontWeight={700} mb={1.5}>Modalità</Typography>
+        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5 }}>Modalità</Typography>
         <ToggleButtonGroup
           value={utenteAttivo.modalita}
           exclusive
@@ -60,8 +60,8 @@ function ImpostazioniTema() {
       </Box>
 
       <Box>
-        <Typography variant="subtitle2" fontWeight={700} mb={0.5}>Colore dell'app</Typography>
-        <Typography variant="caption" color="text.secondary" display="block" mb={2}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>Colore dell'app</Typography>
+        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 2 }}>
           Colore dei pulsanti e degli elementi principali
         </Typography>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
@@ -78,15 +78,15 @@ function ImpostazioniTema() {
       </Box>
 
       <Box>
-        <Typography variant="subtitle2" fontWeight={700} mb={0.5}>Colore del tuo avatar</Typography>
-        <Typography variant="caption" color="text.secondary" display="block" mb={2}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>Colore del tuo avatar</Typography>
+        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 2 }}>
           Come appari nei task e nelle spese condivise. I colori già usati da altri non sono disponibili.
         </Typography>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
           <Avatar sx={{ bgcolor: utenteAttivo.coloreAvatar, width: 40, height: 40, fontWeight: 700 }}>
             {utenteAttivo.nome?.[0]}
           </Avatar>
-          <Typography variant="body2" color="text.secondary">{utenteAttivo.nome}</Typography>
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>{utenteAttivo.nome}</Typography>
         </Box>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
           {COLORI_TEMA.map(colore => {

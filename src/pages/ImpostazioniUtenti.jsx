@@ -57,7 +57,7 @@ function ImpostazioniUtenti() {
 
   return (
     <Box sx={{ p: 2 }}>
-      <Typography variant="body2" color="text.secondary" mb={3}>
+      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 3 }}>
         Gestisci gli utenti della casa. Non puoi eliminare l'ultimo utente rimasto.
       </Typography>
 
@@ -69,7 +69,7 @@ function ImpostazioniUtenti() {
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                 <Avatar sx={{ bgcolor: u.coloreAvatar, fontWeight: 700 }}>{u.nome[0]}</Avatar>
                 <Box sx={{ flex: 1 }}>
-                  <Typography fontWeight={600}>{u.nome}</Typography>
+                  <Typography sx={{ fontWeight: 600 }}>{u.nome}</Typography>
                   {u.id === utenteAttivo?.id && (
                     <Typography variant="caption" color="primary">Sei tu</Typography>
                   )}
@@ -99,7 +99,7 @@ function ImpostazioniUtenti() {
 
       {utenti.length >= MAX_UTENTI ? (
         <Box sx={{ p: 2, borderRadius: 3, bgcolor: 'action.hover', textAlign: 'center' }}>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             Massimo {MAX_UTENTI} utenti raggiunto (uno per colore disponibile)
           </Typography>
         </Box>
@@ -117,7 +117,7 @@ function ImpostazioniUtenti() {
 
       {/* Dialog aggiungi */}
       <Dialog open={dialogAggiungi} onClose={() => { setDialogAggiungi(false); setErroreNome(''); }} fullWidth maxWidth="xs">
-        <DialogTitle fontWeight={700}>Nuovo utente</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>Nuovo utente</DialogTitle>
         <DialogContent>
           <TextField
             autoFocus fullWidth label="Nome"
@@ -137,7 +137,7 @@ function ImpostazioniUtenti() {
 
       {/* Dialog modifica nome */}
       <Dialog open={!!dialogModifica} onClose={() => { setDialogModifica(null); setErroreModifica(''); }} fullWidth maxWidth="xs">
-        <DialogTitle fontWeight={700}>Modifica nome</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>Modifica nome</DialogTitle>
         <DialogContent>
           <TextField
             autoFocus fullWidth label="Nome"

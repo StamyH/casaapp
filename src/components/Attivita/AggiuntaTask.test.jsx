@@ -25,4 +25,9 @@ describe('AggiuntaTask', () => {
     fireEvent.click(screen.getByText('Aggiungi attività'));
     expect(screen.getByText('Seleziona una data')).toBeInTheDocument();
   });
+
+  test('il titolo ha un limite di 80 caratteri', () => {
+    renderConContesti(<AggiuntaTask aperto={true} onChiudi={() => {}} />);
+    expect(screen.getByLabelText('Titolo attività')).toHaveAttribute('maxlength', '80');
+  });
 });

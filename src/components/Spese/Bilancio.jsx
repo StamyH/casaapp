@@ -153,11 +153,11 @@ function Bilancio() {
           {inPari ? (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <CheckCircleOutlineRoundedIcon />
-              <Typography variant="h6" fontWeight={700}>Siete in pari! 🎉</Typography>
+              <Typography variant="h6" sx={{ fontWeight: 700 }}>Siete in pari! 🎉</Typography>
             </Box>
           ) : bilancio.tuttiDebiti.length === 1 ? (
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
-              <Typography variant="h6" fontWeight={700}>
+              <Typography variant="h6" sx={{ fontWeight: 700 }}>
                 {bilancio.debitore} deve {formattaImporto(bilancio.importoDebito)} a {bilancio.creditore}
               </Typography>
               <BottoneSalda
@@ -169,7 +169,7 @@ function Bilancio() {
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
               {bilancio.tuttiDebiti.map((debito, i) => (
                 <Box key={i} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
-                  <Typography fontWeight={600} sx={{ fontSize: '0.95rem' }}>
+                  <Typography sx={{ fontWeight: 600, fontSize: '0.95rem' }}>
                     {debito.debitore} deve {formattaImporto(debito.importo)} a {debito.creditore}
                   </Typography>
                   <BottoneSalda disabled={filtroAttivo} onClick={() => setDialogSaldo(debito)} />
@@ -185,7 +185,7 @@ function Bilancio() {
             onClick={() => setQuotaAperta(p => !p)}
             sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', mb: quotaAperta ? 1 : 0, opacity: 0.85 }}
           >
-            <Typography variant="caption" fontWeight={600}>
+            <Typography variant="caption" sx={{ fontWeight: 600 }}>
               💰 Quote pagate ({utenti.length})
             </Typography>
             <IconButton size="small" sx={{ color: 'white', p: 0 }}>
@@ -197,7 +197,7 @@ function Bilancio() {
               {utenti.map(u => (
                 <Box key={u.id}>
                   <Typography variant="caption" sx={{ opacity: 0.8 }}>Pagato da {u.nome}</Typography>
-                  <Typography fontWeight={700}>{formattaImporto(pagatoDa[u.nome] || 0)}</Typography>
+                  <Typography sx={{ fontWeight: 700 }}>{formattaImporto(pagatoDa[u.nome] || 0)}</Typography>
                 </Box>
               ))}
             </Box>
@@ -209,7 +209,7 @@ function Bilancio() {
                 onClick={() => setStoricoAperto(p => !p)}
                 sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', opacity: 0.85 }}
               >
-                <Typography variant="caption" fontWeight={600}>
+                <Typography variant="caption" sx={{ fontWeight: 600 }}>
                   💳 Storico saldi ({storicoSaldi.length})
                 </Typography>
                 <IconButton size="small" sx={{ color: 'white', p: 0 }}>
@@ -224,7 +224,7 @@ function Bilancio() {
                         {s.pagatore} → {s.altroUtente || s.partecipanti?.find(p => p !== s.pagatore)}
                       </Typography>
                       <Box sx={{ textAlign: 'right' }}>
-                        <Typography variant="caption" fontWeight={700}>{formattaImporto(s.importo)}</Typography>
+                        <Typography variant="caption" sx={{ fontWeight: 700 }}>{formattaImporto(s.importo)}</Typography>
                         <Typography variant="caption" sx={{ opacity: 0.7, display: 'block', fontSize: '0.6rem' }}>
                           {formattaData(s.data)}
                         </Typography>
@@ -240,7 +240,7 @@ function Bilancio() {
 
       {/* Dialog selezione categorie */}
       <Dialog open={dialogCategorie} onClose={() => setDialogCategorie(false)} fullWidth maxWidth="xs">
-        <DialogTitle fontWeight={700}>Seleziona categorie</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>Seleziona categorie</DialogTitle>
         <DialogContent>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, pt: 1 }}>
             {categoriePresenti.map(cat => {
@@ -269,7 +269,7 @@ function Bilancio() {
       </Dialog>
 
       <Dialog open={!!dialogSaldo} onClose={() => setDialogSaldo(null)} fullWidth maxWidth="xs">
-        <DialogTitle fontWeight={700}>💳 Conferma saldo</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>💳 Conferma saldo</DialogTitle>
         <DialogContent>
           {dialogSaldo && (
             <>
@@ -278,7 +278,7 @@ function Bilancio() {
                 <strong>{formattaImporto(dialogSaldo.importo)}</strong>{' '}
                 a <strong>{dialogSaldo.creditore}</strong>.
               </Typography>
-              <Typography variant="body2" color="text.secondary" mt={1}>
+              <Typography variant="body2" sx={{ color: 'text.secondary', mt: 1 }}>
                 Verrà registrata una spesa di saldo e il bilancio tornerà a zero.
               </Typography>
             </>

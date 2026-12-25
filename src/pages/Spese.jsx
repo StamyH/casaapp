@@ -119,7 +119,7 @@ function Spese() {
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <FilterListRoundedIcon sx={{ fontSize: '1.1rem', color: filtriAttiviCount > 0 ? 'primary.main' : 'text.secondary' }} />
-          <Typography variant="body2" fontWeight={600} color={filtriAttiviCount > 0 ? 'primary.main' : 'text.primary'}>
+          <Typography variant="body2" sx={{ fontWeight: 600, color: filtriAttiviCount > 0 ? 'primary.main' : 'text.primary' }}>
             Filtri e ordinamento
           </Typography>
           {filtriAttiviCount > 0 && (
@@ -207,19 +207,19 @@ function Spese() {
       {/* Lista spese raggruppate per mese */}
       {Object.keys(spesePerMese).length === 0 ? (
         <Box sx={{ textAlign: 'center', mt: 6 }}>
-          <Typography fontSize="2.5rem">💸</Typography>
-          <Typography color="text.secondary" mt={1}>
+          <Typography sx={{ fontSize: '2.5rem' }}>💸</Typography>
+          <Typography sx={{ color: 'text.secondary', mt: 1 }}>
             {filtriAttiviCount > 0 ? 'Nessuna spesa trovata' : 'Nessuna spesa registrata'}
           </Typography>
         </Box>
       ) : (
         Object.entries(spesePerMese).map(([mese, speseDelMese]) => (
-          <Box key={mese} mb={3}>
+          <Box key={mese} sx={{ mb: 3 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-              <Typography variant="subtitle2" fontWeight={700} color="text.secondary" textTransform="capitalize">
+              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'capitalize' }}>
                 {mese}
               </Typography>
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                 {speseDelMese.length} {speseDelMese.length === 1 ? 'spesa' : 'spese'}
               </Typography>
             </Box>
@@ -263,14 +263,14 @@ function Spese() {
       />
 
       <Dialog open={dialogCSV} onClose={() => setDialogCSV(false)} fullWidth maxWidth="xs">
-        <DialogTitle fontWeight={700}>📥 Esporta CSV</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>📥 Esporta CSV</DialogTitle>
         <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 2 }}>
           <TextField
             label="Dal"
             type="date"
             value={periodoCSV.da}
             onChange={e => setPeriodoCSV(p => ({ ...p, da: e.target.value }))}
-            InputLabelProps={{ shrink: true }}
+            slotProps={{ inputLabel: { shrink: true } }}
             fullWidth size="small"
             helperText="Lascia vuoto per includere tutte le spese"
           />
@@ -279,7 +279,7 @@ function Spese() {
             type="date"
             value={periodoCSV.a}
             onChange={e => setPeriodoCSV(p => ({ ...p, a: e.target.value }))}
-            InputLabelProps={{ shrink: true }}
+            slotProps={{ inputLabel: { shrink: true } }}
             fullWidth size="small"
           />
         </DialogContent>

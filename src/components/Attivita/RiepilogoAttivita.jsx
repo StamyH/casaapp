@@ -78,16 +78,16 @@ function RiepilogoAttivita() {
         {/* Contenuto collassabile */}
         <Collapse in={espanso}>
           <Box>
-            <Box mt={1.5} mb={2}>
+            <Box sx={{ mt: 1.5, mb: 2 }}>
               {totaleOggi === 0 ? (
-                <Typography variant="h6" fontWeight={700}>Nessuna attività per oggi 🎉</Typography>
+                <Typography variant="h6" sx={{ fontWeight: 700 }}>Nessuna attività per oggi 🎉</Typography>
               ) : tuttoFatto ? (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <CheckCircleOutlineRoundedIcon />
-                  <Typography variant="h6" fontWeight={700}>Tutto fatto oggi! 🎉</Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 700 }}>Tutto fatto oggi! 🎉</Typography>
                 </Box>
               ) : (
-                <Typography variant="h6" fontWeight={700}>
+                <Typography variant="h6" sx={{ fontWeight: 700 }}>
                   {completateOggi}/{totaleOggi} attività completate
                 </Typography>
               )}
@@ -99,12 +99,12 @@ function RiepilogoAttivita() {
               {utenti.map(u => (
                 <Box key={u.id}>
                   <Typography variant="caption" sx={{ opacity: 0.8 }}>Completate da {u.nome}</Typography>
-                  <Typography fontWeight={700}>{perUtente[u.nome] ?? 0} oggi</Typography>
+                  <Typography sx={{ fontWeight: 700 }}>{perUtente[u.nome] ?? 0} oggi</Typography>
                 </Box>
               ))}
               <Box>
                 <Typography variant="caption" sx={{ opacity: 0.8 }}>Questa settimana</Typography>
-                <Typography fontWeight={700}>{totaleSettimana} totali</Typography>
+                <Typography sx={{ fontWeight: 700 }}>{totaleSettimana} totali</Typography>
               </Box>
             </Box>
           </Box>

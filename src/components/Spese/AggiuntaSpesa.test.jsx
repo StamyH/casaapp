@@ -25,4 +25,10 @@ describe('AggiuntaSpesa', () => {
     fireEvent.click(screen.getByText('Aggiungi spesa'));
     expect(onChiudi).toHaveBeenCalled();
   });
+
+  test('i campi hanno i loro limiti', () => {
+    renderConContesti(<AggiuntaSpesa aperto={true} onChiudi={() => {}} />);
+    expect(screen.getByLabelText('Descrizione')).toHaveAttribute('maxlength', '100');
+    expect(screen.getByLabelText('Importo (€)')).toHaveAttribute('min', '0.01');
+  });
 });

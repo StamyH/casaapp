@@ -41,12 +41,12 @@ function TaskList({ attivita, onModifica, mostraCompletate }) {
   return (
     <Box>
       {inRitardo.length > 0 && (
-        <Box mb={3}>
+        <Box sx={{ mb: 3 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-            <Typography variant="subtitle2" fontWeight={700} sx={{ color: '#EF5350' }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#EF5350' }}>
               ⚠️ In ritardo
             </Typography>
-            <Typography variant="caption" color="text.secondary">{inRitardo.length} attività</Typography>
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>{inRitardo.length} attività</Typography>
           </Box>
           {inRitardo.map(task => (
             <TaskCard key={task.id} task={task} onModifica={onModifica} animIndex={animIdx++} />
@@ -62,22 +62,22 @@ function TaskList({ attivita, onModifica, mostraCompletate }) {
         if (tasks.length === 0) return null;
 
         return (
-          <Box key={frequenza} mb={3}>
+          <Box key={frequenza} sx={{ mb: 3 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-              <Typography variant="subtitle2" fontWeight={700} sx={{ color: colore }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: colore }}>
                 {titolo}
                 {frequenza === 'giornaliera' && (
-                  <Typography component="span" variant="caption" color="text.secondary" fontWeight={400} ml={1}>
+                  <Typography component="span" variant="caption" sx={{ color: 'text.secondary', fontWeight: 400, ml: 1 }}>
                     — {new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}
                   </Typography>
                 )}
                 {frequenza === 'mensile' && (
-                  <Typography component="span" variant="caption" color="text.secondary" fontWeight={400} ml={1}>
+                  <Typography component="span" variant="caption" sx={{ color: 'text.secondary', fontWeight: 400, ml: 1 }}>
                     — {new Date().toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}
                   </Typography>
                 )}
               </Typography>
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                 {tasks.length} {tasks.length === 1 ? 'attività' : 'attività'}
               </Typography>
             </Box>
@@ -91,16 +91,16 @@ function TaskList({ attivita, onModifica, mostraCompletate }) {
 
       {/* Sezione completate — retraibile */}
       {attivitaComplete.length > 0 && (
-        <Box mb={3}>
+        <Box sx={{ mb: 3 }}>
           <Box
             onClick={() => setCompletateAperte(p => !p)}
             sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1, cursor: 'pointer' }}
           >
-            <Typography variant="subtitle2" fontWeight={700} color="success.main">
+            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'success.main' }}>
               ✅ Completate
             </Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-              <Typography variant="caption" color="text.secondary">{attivitaComplete.length}</Typography>
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>{attivitaComplete.length}</Typography>
               <IconButton size="small" sx={{ p: 0, color: 'text.secondary' }}>
                 {completateAperte ? <ExpandLessRoundedIcon fontSize="small" /> : <ExpandMoreRoundedIcon fontSize="small" />}
               </IconButton>
@@ -116,8 +116,8 @@ function TaskList({ attivita, onModifica, mostraCompletate }) {
 
       {attivitaFiltrate.filter(t => !t.completato).length === 0 && attivitaComplete.length === 0 && (
         <Box sx={{ textAlign: 'center', mt: 6 }}>
-          <Typography fontSize="2.5rem">✅</Typography>
-          <Typography color="text.secondary" mt={1}>Nessuna attività trovata</Typography>
+          <Typography sx={{ fontSize: '2.5rem' }}>✅</Typography>
+          <Typography sx={{ color: 'text.secondary', mt: 1 }}>Nessuna attività trovata</Typography>
         </Box>
       )}
     </Box>

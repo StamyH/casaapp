@@ -94,7 +94,7 @@ function Impostazioni() {
       >
         <CardContent sx={{ p: 2.5 }}>
           <Typography variant="caption" sx={{ opacity: 0.8 }}>Utente attivo</Typography>
-          <Typography variant="h6" fontWeight={700}>👤 {utenteAttivo?.nome}</Typography>
+          <Typography variant="h6" sx={{ fontWeight: 700 }}>👤 {utenteAttivo?.nome}</Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
             <Typography variant="caption" sx={{ opacity: 0.8 }}>{impostazioni.nomeCasa}</Typography>
             <IconButton size="small" onClick={() => navigate('/impostazioni/casa')} sx={{ color: 'rgba(255,255,255,0.7)', p: 0.25 }}>
@@ -121,7 +121,7 @@ function Impostazioni() {
                     </Box>
                   </ListItemIcon>
                   <ListItemText
-                    primary={<Typography fontWeight={600}>{voce.titolo}</Typography>}
+                    primary={<Typography sx={{ fontWeight: 600 }}>{voce.titolo}</Typography>}
                     secondary={voce.descrizione}
                   />
                   <ChevronRightRoundedIcon sx={{ color: 'text.disabled' }} />
@@ -135,8 +135,8 @@ function Impostazioni() {
       {/* Backup & Ripristino */}
       <Card elevation={0} sx={{ mt: 2, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
         <CardContent sx={{ p: 2.5 }}>
-          <Typography variant="subtitle2" fontWeight={700} mb={0.5}>💾 Backup & Ripristino</Typography>
-          <Typography variant="caption" color="text.secondary" display="block" mb={2}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>💾 Backup & Ripristino</Typography>
+          <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 2 }}>
             Esporta tutti i dati dell'app in un file JSON o ripristinali da un backup precedente.
           </Typography>
           {erroreImport && (
@@ -167,13 +167,13 @@ function Impostazioni() {
       </Card>
 
       <Dialog open={!!dialogRipristino} onClose={() => setDialogRipristino(null)} fullWidth maxWidth="xs">
-        <DialogTitle fontWeight={700}>⚠️ Conferma ripristino</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>⚠️ Conferma ripristino</DialogTitle>
         <DialogContent>
-          <Typography variant="body2" mb={1}>
+          <Typography variant="body2" sx={{ mb: 1 }}>
             Stai per sostituire <strong>tutti i dati</strong> dell'app con quelli del backup del{' '}
             <strong>{dialogRipristino?.esportato ? new Date(dialogRipristino.esportato).toLocaleDateString('it-IT') : '—'}</strong>.
           </Typography>
-          <Typography variant="body2" color="error.main">
+          <Typography variant="body2" sx={{ color: 'error.main' }}>
             I dati attuali andranno persi. L'app si ricaricherà automaticamente.
           </Typography>
         </DialogContent>

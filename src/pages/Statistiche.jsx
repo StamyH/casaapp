@@ -44,7 +44,7 @@ function TrendChip({ attuale, precedente, nomeMesePrec, inverti, assoluto, color
 function ColonnaGrafico({ chiave, label, valore, max, meseKey, coloreAttivo, coloreInattivo, formatLabel }) {
   return (
     <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5 }}>
-      <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ fontSize: '0.6rem' }}>
+      <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, fontSize: '0.6rem' }}>
         {valore > 0 ? formatLabel(valore) : ''}
       </Typography>
       <Box sx={{
@@ -55,7 +55,7 @@ function ColonnaGrafico({ chiave, label, valore, max, meseKey, coloreAttivo, col
         transition: 'height 0.4s ease',
         opacity: valore === 0 ? 0.3 : 1,
       }} />
-      <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.6rem' }}>{label}</Typography>
+      <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.6rem' }}>{label}</Typography>
     </Box>
   );
 }
@@ -190,7 +190,7 @@ function Statistiche() {
           onClick={() => { setAnnoDialog(dataRif.getFullYear()); setDialogAperto(true); }}
           sx={{ display: 'flex', alignItems: 'center', gap: 0.75, cursor: 'pointer', py: 1 }}
         >
-          <Typography variant="subtitle1" fontWeight={700} textTransform="capitalize">
+          <Typography variant="subtitle1" sx={{ fontWeight: 700, textTransform: 'capitalize' }}>
             {nomeMese}
           </Typography>
           <CalendarMonthRoundedIcon sx={{ fontSize: '1rem', color: 'text.secondary' }} />
@@ -207,7 +207,7 @@ function Statistiche() {
             <IconButton size="small" onClick={() => setAnnoDialog(p => p - 1)} disabled={annoDialog <= oggi.getFullYear() - 2}>
               <ChevronLeftRoundedIcon />
             </IconButton>
-            <Typography fontWeight={700}>{annoDialog}</Typography>
+            <Typography sx={{ fontWeight: 700 }}>{annoDialog}</Typography>
             <IconButton size="small" onClick={() => setAnnoDialog(p => p + 1)} disabled={annoDialog >= oggi.getFullYear()}>
               <ChevronRightRoundedIcon />
             </IconButton>
@@ -238,7 +238,7 @@ function Statistiche() {
                     '&:hover': { bgcolor: isSelezionato ? 'primary.dark' : 'action.selected' },
                   }}
                 >
-                  <Typography variant="body2" fontWeight={isSelezionato ? 700 : 400} color={isSelezionato ? 'primary.contrastText' : 'text.primary'}>
+                  <Typography variant="body2" sx={{ fontWeight: isSelezionato ? 700 : 400, color: isSelezionato ? 'primary.contrastText' : 'text.primary' }}>
                     {nome}
                   </Typography>
                 </Box>
@@ -252,18 +252,18 @@ function Statistiche() {
       <Card elevation={0} sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
         <CardContent sx={{ p: 2.5 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-            <Typography variant="subtitle1" fontWeight={700}>💰 Bilancio del mese</Typography>
+            <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>💰 Bilancio del mese</Typography>
             <TrendChip attuale={totaleDelMese} precedente={totalePrecedente} nomeMesePrec={nomeMesePrec} inverti />
           </Box>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1.5 }}>
-            <Typography variant="body2" color="text.secondary">Totale spese</Typography>
-            <Typography variant="body2" fontWeight={700}>{formattaImporto(totaleDelMese)}</Typography>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>Totale spese</Typography>
+            <Typography variant="body2" sx={{ fontWeight: 700 }}>{formattaImporto(totaleDelMese)}</Typography>
           </Box>
           <Divider sx={{ mb: 1.5 }} />
           {speseDelMese.length === 0 ? (
-            <Typography variant="body2" color="text.secondary">Nessuna spesa questo mese.</Typography>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>Nessuna spesa questo mese.</Typography>
           ) : inPari ? (
-            <Typography variant="body2" fontWeight={600} color="success.main">Siete in pari 🎉</Typography>
+            <Typography variant="body2" sx={{ fontWeight: 600, color: 'success.main' }}>Siete in pari 🎉</Typography>
           ) : (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
               <Avatar sx={{ bgcolor: getColoreUtente(bilancio.debitore), width: 28, height: 28, fontSize: '0.75rem', fontWeight: 700 }}>
@@ -281,19 +281,19 @@ function Statistiche() {
       {categorieSorted.length > 0 && (
         <Card elevation={0} sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
           <CardContent sx={{ p: 2.5 }}>
-            <Typography variant="subtitle1" fontWeight={700} mb={2}>🗂️ Per categoria</Typography>
+            <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>🗂️ Per categoria</Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
               {categorieSorted.map(([nome, totale]) => {
                 const perc = totaleDelMese > 0 ? Math.round((totale / totaleDelMese) * 100) : 0;
                 return (
                   <Box key={nome}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Typography variant="body2" fontWeight={600}>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
                         {getIconaCategoria(nome)} {nome.charAt(0).toUpperCase() + nome.slice(1)}
                       </Typography>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Typography variant="caption" color="text.secondary">{perc}%</Typography>
-                        <Typography variant="body2" fontWeight={700}>{formattaImporto(totale)}</Typography>
+                        <Typography variant="caption" sx={{ color: 'text.secondary' }}>{perc}%</Typography>
+                        <Typography variant="body2" sx={{ fontWeight: 700 }}>{formattaImporto(totale)}</Typography>
                       </Box>
                     </Box>
                     <Barra valore={totale} massimo={maxCat} colore="primary.main" />
@@ -309,7 +309,7 @@ function Statistiche() {
       {utenti.length > 0 && totaleDelMese > 0 && (
         <Card elevation={0} sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
           <CardContent sx={{ p: 2.5 }}>
-            <Typography variant="subtitle1" fontWeight={700} mb={2}>💳 Pagamenti</Typography>
+            <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>💳 Pagamenti</Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               {utenti.map(u => (
                 <Box key={u.id}>
@@ -319,13 +319,13 @@ function Statistiche() {
                         {u.nome[0]}
                       </Avatar>
                       <Box>
-                        <Typography variant="body2" fontWeight={600}>{u.nome}</Typography>
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography variant="body2" sx={{ fontWeight: 600 }}>{u.nome}</Typography>
+                        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                           quota {formattaImporto(quotaPerUtente[u.nome] || 0)}
                         </Typography>
                       </Box>
                     </Box>
-                    <Typography variant="body2" fontWeight={700}>
+                    <Typography variant="body2" sx={{ fontWeight: 700 }}>
                       {formattaImporto(pagatoDa[u.nome] || 0)}
                     </Typography>
                   </Box>
@@ -341,7 +341,7 @@ function Statistiche() {
       <Card elevation={0} sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
         <CardContent sx={{ p: 2.5 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-            <Typography variant="subtitle1" fontWeight={700}>✅ Attività completate</Typography>
+            <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>✅ Attività completate</Typography>
             <TrendChip assoluto coloreNegativo="default"
               attuale={totaleCompletamentiMese}
               precedente={totaleCompletamentiPrec}
@@ -350,7 +350,7 @@ function Statistiche() {
           </Box>
 
           {totaleCompletamentiMese === 0 ? (
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               Nessuna attività completata {meseOffset === 0 ? 'questo mese' : 'in questo periodo'}.
             </Typography>
           ) : (
@@ -362,7 +362,7 @@ function Statistiche() {
                       <Avatar sx={{ bgcolor: u.coloreAvatar, width: 28, height: 28, fontSize: '0.75rem', fontWeight: 700 }}>
                         {u.nome[0]}
                       </Avatar>
-                      <Typography variant="body2" fontWeight={600}>{u.nome}</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>{u.nome}</Typography>
                     </Box>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                       <TrendChip assoluto coloreNegativo="default" attuale={completamenti} precedente={precedente} nomeMesePrec={nomeMesePrec} />
@@ -381,19 +381,19 @@ function Statistiche() {
       {taskConTasso.length > 0 && (
         <Card elevation={0} sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
           <CardContent sx={{ p: 2.5 }}>
-            <Typography variant="subtitle1" fontWeight={700} mb={0.5}>📉 Attività più trascurate</Typography>
-            <Typography variant="caption" color="text.secondary" display="block" mb={2}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 0.5 }}>📉 Attività più trascurate</Typography>
+            <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 2 }}>
               Tasso di completamento rispetto alle attese
             </Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
               {taskConTasso.map(({ task, attesi, effettivi, tasso }) => (
                 <Box key={task.id}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Typography variant="body2" fontWeight={600} sx={{ flex: 1, mr: 1 }} noWrap>
+                    <Typography variant="body2" sx={{ fontWeight: 600, flex: 1, mr: 1 }} noWrap>
                       {task.titolo}
                     </Typography>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexShrink: 0 }}>
-                      <Typography variant="caption" color="text.secondary">
+                      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                         {effettivi}/{attesi}
                       </Typography>
                       <Chip
@@ -420,9 +420,9 @@ function Statistiche() {
       {/* Andamento ultimi 6 mesi */}
       <Card elevation={0} sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
         <CardContent sx={{ p: 2.5 }}>
-          <Typography variant="subtitle1" fontWeight={700} mb={2}>📈 Andamento ultimi 6 mesi</Typography>
+          <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>📈 Andamento ultimi 6 mesi</Typography>
 
-          <Typography variant="caption" color="text.secondary" fontWeight={600} display="block" mb={1}>
+          <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, display: 'block', mb: 1 }}>
             Attività completate
           </Typography>
           <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-end', mb: 2.5 }}>
@@ -437,7 +437,7 @@ function Statistiche() {
 
           <Divider sx={{ mb: 2 }} />
 
-          <Typography variant="caption" color="text.secondary" fontWeight={600} display="block" mb={1}>
+          <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, display: 'block', mb: 1 }}>
             Spese totali
           </Typography>
           <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-end' }}>

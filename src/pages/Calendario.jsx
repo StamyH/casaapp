@@ -95,7 +95,7 @@ function Calendario() {
         <IconButton onClick={prevMese} size="small">
           <ChevronLeftRoundedIcon />
         </IconButton>
-        <Typography variant="subtitle1" fontWeight={700} textTransform="capitalize">
+        <Typography variant="subtitle1" sx={{ fontWeight: 700, textTransform: 'capitalize' }}>
           {nomeMese}
         </Typography>
         <IconButton onClick={nextMese} size="small">
@@ -106,7 +106,7 @@ function Calendario() {
       {/* Intestazioni giorni */}
       <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', mb: 0.5 }}>
         {intestazioniGiorni.map(g => (
-          <Typography key={g} variant="caption" color="text.secondary" fontWeight={700} textAlign="center" sx={{ fontSize: '0.65rem' }}>
+          <Typography key={g} variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, textAlign: 'center', fontSize: '0.65rem' }}>
             {g}
           </Typography>
         ))}
@@ -162,8 +162,8 @@ function Calendario() {
             >
               <Typography
                 variant="caption"
-                fontWeight={isOggi || isSel ? 800 : 400}
                 sx={{
+                  fontWeight: isOggi || isSel ? 800 : 400,
                   color: isSel ? 'primary.contrastText' : isOggi ? 'primary.main' : 'text.primary',
                   fontSize: '0.75rem',
                   lineHeight: 1.2,
@@ -198,7 +198,7 @@ function Calendario() {
 
       {/* Attività del giorno selezionato */}
       <Box sx={{ mb: 1.5 }}>
-        <Typography variant="subtitle1" fontWeight={700} textTransform="capitalize" mb={0.75}>
+        <Typography variant="subtitle1" sx={{ fontWeight: 700, textTransform: 'capitalize', mb: 0.75 }}>
           {new Date(dataSelezionata + 'T00:00:00').toLocaleDateString('it-IT', {
             weekday: 'long', day: 'numeric', month: 'long',
           })}
@@ -225,10 +225,10 @@ function Calendario() {
                     width: 10, height: 10, borderRadius: '50%', flexShrink: 0,
                     bgcolor: u.coloreAvatar,
                   }} />
-                  <Typography variant="caption" fontWeight={700} color={tuttiCompletati ? 'success.dark' : 'text.primary'}>
+                  <Typography variant="caption" sx={{ fontWeight: 700, color: tuttiCompletati ? 'success.dark' : 'text.primary' }}>
                     {u.nome}
                   </Typography>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                     {completati}/{taskUtente.length}
                   </Typography>
                 </Box>
@@ -240,8 +240,8 @@ function Calendario() {
 
       {attivitaGiorno.length === 0 ? (
         <Box sx={{ textAlign: 'center', py: 4 }}>
-          <Typography fontSize="2rem">🎉</Typography>
-          <Typography variant="body2" color="text.secondary" mt={1}>
+          <Typography sx={{ fontSize: '2rem' }}>🎉</Typography>
+          <Typography variant="body2" sx={{ color: 'text.secondary', mt: 1 }}>
             Nessuna attività per questo giorno
           </Typography>
         </Box>
@@ -270,13 +270,12 @@ function Calendario() {
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Typography
                   variant="body2"
-                  fontWeight={600}
                   noWrap
-                  sx={{ textDecoration: fatta(task, dataSelezionata) ? 'line-through' : 'none' }}
+                  sx={{ fontWeight: 600, textDecoration: fatta(task, dataSelezionata) ? 'line-through' : 'none' }}
                 >
                   {task.titolo}
                 </Typography>
-                <Typography variant="caption" color="text.secondary">
+                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                   {task.frequenza === 'giornaliera' ? 'Ogni giorno' :
                    task.frequenza === 'settimanale' ? 'Settimanale' :
                    task.frequenza === 'mensile' ? 'Mensile' : '📌 Una tantum'}

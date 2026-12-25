@@ -42,7 +42,7 @@ function ImpostazioniProfilo() {
       </Box>
 
       <Box>
-        <Typography variant="subtitle2" fontWeight={700} mb={1}>Nome</Typography>
+        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>Nome</Typography>
         <TextField
           fullWidth
           size="small"
@@ -51,15 +51,17 @@ function ImpostazioniProfilo() {
           error={!!errore}
           helperText={errore}
           onKeyDown={e => e.key === 'Enter' && nomeCambiato && salva()}
-          inputProps={{ maxLength: MAX_NOME }}
-          InputProps={{
-            endAdornment: (
-              <InputAdornment position="end">
-                <Typography variant="caption" color={nome.length >= MAX_NOME ? 'error' : 'text.disabled'}>
-                  {nome.length}/{MAX_NOME}
-                </Typography>
-              </InputAdornment>
-            ),
+          slotProps={{
+            htmlInput: { maxLength: MAX_NOME },
+            input: {
+              endAdornment: (
+                <InputAdornment position="end">
+                  <Typography variant="caption" sx={{ color: nome.length >= MAX_NOME ? 'error.main' : 'text.disabled' }}>
+                    {nome.length}/{MAX_NOME}
+                  </Typography>
+                </InputAdornment>
+              ),
+            },
           }}
         />
         <Button
@@ -72,7 +74,7 @@ function ImpostazioniProfilo() {
         </Button>
       </Box>
 
-      <Typography variant="caption" color="text.secondary">
+      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         Per cambiare il colore del tuo avatar vai su Tema.
       </Typography>
 

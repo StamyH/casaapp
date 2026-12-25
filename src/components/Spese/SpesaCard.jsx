@@ -49,13 +49,13 @@ function SpesaCard({ spesa, onModifica, animIndex = 0 }) {
               <HandshakeRoundedIcon sx={{ color: 'success.dark' }} />
             </Box>
             <Box sx={{ flex: 1 }}>
-              <Typography fontWeight={600} color="success.dark">Saldo debito</Typography>
-              <Typography variant="caption" color="text.secondary">
+              <Typography sx={{ fontWeight: 600, color: 'success.dark' }}>Saldo debito</Typography>
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                 {spesa.pagatore} → {spesa.altroUtente} · {formattaData(spesa.data)}
               </Typography>
             </Box>
-            <Typography fontWeight={700} color="success.dark">{formattaImporto(spesa.importo)}</Typography>
-            <IconButton size="small" onClick={() => onModifica(spesa)} sx={{ color: 'text.disabled', flexShrink: 0 }}>
+            <Typography sx={{ fontWeight: 700, color: 'success.dark' }}>{formattaImporto(spesa.importo)}</Typography>
+            <IconButton size="small" aria-label={`Modifica ${spesa.descrizione}`} onClick={() => onModifica(spesa)} sx={{ color: 'text.disabled', flexShrink: 0 }}>
               <EditRoundedIcon fontSize="small" />
             </IconButton>
           </Box>
@@ -94,22 +94,22 @@ function SpesaCard({ spesa, onModifica, animIndex = 0 }) {
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}>
-                <Typography fontWeight={600} noWrap>{spesa.descrizione}</Typography>
+                <Typography noWrap sx={{ fontWeight: 600 }}>{spesa.descrizione}</Typography>
                 {spesa.ricorrente && (
                   <RepeatRoundedIcon sx={{ fontSize: '0.9rem', color: 'text.disabled', flexShrink: 0 }} />
                 )}
               </Box>
-              <Typography fontWeight={700} color="text.primary" ml={1} flexShrink={0}>
+              <Typography sx={{ fontWeight: 700, color: 'text.primary', ml: 1, flexShrink: 0 }}>
                 {formattaImporto(spesa.importo)}
               </Typography>
             </Box>
 
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                 Pagato da <strong>{spesa.pagatore}</strong>
               </Typography>
-              <Typography variant="caption" color="text.secondary">·</Typography>
-              <Typography variant="caption" color="text.secondary">{formattaData(spesa.data)}</Typography>
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>·</Typography>
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>{formattaData(spesa.data)}</Typography>
             </Box>
 
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1, flexWrap: 'wrap' }}>
@@ -119,7 +119,7 @@ function SpesaCard({ spesa, onModifica, animIndex = 0 }) {
                 sx={{ bgcolor: `${colore}15`, color: colore, fontWeight: 600 }}
               />
               {quote && (
-                <Typography variant="caption" color="text.secondary">
+                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                   {spesa.pagatore}: {formattaImporto(quote[spesa.pagatore] || 0)}
                   {altroUtente && ` · ${altroUtente}: ${formattaImporto(quote[altroUtente] || 0)}`}
                 </Typography>
@@ -127,7 +127,7 @@ function SpesaCard({ spesa, onModifica, animIndex = 0 }) {
             </Box>
           </Box>
 
-          <IconButton size="small" onClick={() => onModifica(spesa)} sx={{ color: 'primary.main', flexShrink: 0 }}>
+          <IconButton size="small" aria-label={`Modifica ${spesa.descrizione}`} onClick={() => onModifica(spesa)} sx={{ color: 'primary.main', flexShrink: 0 }}>
             <EditRoundedIcon fontSize="small" />
           </IconButton>
         </Box>

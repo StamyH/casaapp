@@ -35,7 +35,7 @@ function ImpostazioniCategorie() {
 
   return (
     <Box sx={{ p: 2 }}>
-      <Typography variant="body2" color="text.secondary" mb={3}>
+      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 3 }}>
         Aggiungi o rimuovi categorie usando la X. Deve rimanere almeno una categoria.
       </Typography>
 
@@ -58,7 +58,7 @@ function ImpostazioniCategorie() {
           value={icona}
           onChange={e => setIcona(e.target.value)}
           placeholder="🛒"
-          inputProps={{ maxLength: 4, style: { fontSize: '1.4rem', textAlign: 'center', width: 40, padding: '6px 4px' } }}
+          slotProps={{ htmlInput: { maxLength: 16, style: { fontSize: '1.4rem', textAlign: 'center', width: 40, padding: '6px 4px' } } }}
           sx={{ width: 76, flexShrink: 0 }}
         />
         <TextField

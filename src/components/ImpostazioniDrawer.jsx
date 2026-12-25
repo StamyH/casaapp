@@ -42,7 +42,7 @@ function Pallino({ valore, nome, selezionato, onClick }) {
 
 function SezioneLabel({ testo }) {
   return (
-    <Typography variant="overline" color="text.secondary" fontWeight={700} sx={{ display: 'block', mb: 1.5, letterSpacing: 1 }}>
+    <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 700, display: 'block', mb: 1.5, letterSpacing: 1 }}>
       {testo}
     </Typography>
   );
@@ -51,14 +51,14 @@ function SezioneLabel({ testo }) {
 function DialogNomeUtente({ titolo, aperto, onChiudi, valore, onChange, onSubmit, labelBottone, errore }) {
   return (
     <Dialog open={aperto} onClose={onChiudi} fullWidth maxWidth="xs">
-      <DialogTitle fontWeight={700}>{titolo}</DialogTitle>
+      <DialogTitle sx={{ fontWeight: 700 }}>{titolo}</DialogTitle>
       <DialogContent>
         <TextField
           autoFocus fullWidth label="Nome"
           value={valore}
           onChange={e => { if (e.target.value.length <= MAX_NOME) onChange(e.target.value); }}
           onKeyDown={e => e.key === 'Enter' && onSubmit()}
-          inputProps={{ maxLength: MAX_NOME }}
+          slotProps={{ htmlInput: { maxLength: MAX_NOME } }}
           error={!!errore}
           helperText={errore || `${valore.length}/${MAX_NOME}`}
           sx={{ mt: 1 }}
@@ -173,7 +173,7 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
         anchor="right"
         open={aperto}
         onClose={onChiudi}
-        PaperProps={{ sx: { width: { xs: '100%', sm: 360 }, maxWidth: '100vw' } }}
+        slotProps={{ paper: { sx: { width: { xs: '100%', sm: 360 }, maxWidth: '100vw' } } }}
       >
         <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
 
@@ -183,7 +183,7 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
             px: 2, py: 1.5, borderBottom: '1px solid', borderColor: 'divider',
             flexShrink: 0,
           }}>
-            <Typography variant="subtitle1" fontWeight={700}>Impostazioni</Typography>
+            <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Impostazioni</Typography>
             <IconButton onClick={onChiudi} size="small">
               <CloseRoundedIcon />
             </IconButton>
@@ -197,7 +197,7 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
               <Avatar sx={{ width: 72, height: 72, bgcolor: utenteAttivo.coloreAvatar, fontSize: '1.8rem', fontWeight: 700 }}>
                 {utenteAttivo.nome?.[0]}
               </Avatar>
-              <Typography variant="h6" fontWeight={700}>{utenteAttivo.nome}</Typography>
+              <Typography variant="h6" sx={{ fontWeight: 700 }}>{utenteAttivo.nome}</Typography>
               <Box sx={{ display: 'flex', gap: 1 }}>
                 <Button size="small" variant="outlined" startIcon={<SwapHorizRoundedIcon />} onClick={cambiaUtente} sx={{ borderRadius: 3 }}>
                   Cambia
@@ -213,7 +213,7 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
             {/* Tema */}
             <Box>
               <SezioneLabel testo="Tema" />
-              <Typography variant="caption" color="text.secondary" display="block" mb={1}>Modalità</Typography>
+              <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1 }}>Modalità</Typography>
               <ToggleButtonGroup
                 value={utenteAttivo.modalita}
                 exclusive
@@ -233,7 +233,7 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
                 </ToggleButton>
               </ToggleButtonGroup>
 
-              <Typography variant="caption" color="text.secondary" display="block" mb={1}>Colore app</Typography>
+              <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1 }}>Colore app</Typography>
               <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, mb: 2.5 }}>
                 {COLORI_TEMA.map(c => (
                   <Pallino key={c.valore} valore={c.valore} nome={c.nome}
@@ -243,7 +243,7 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
                 ))}
               </Box>
 
-              <Typography variant="caption" color="text.secondary" display="block" mb={1}>Colore avatar</Typography>
+              <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1 }}>Colore avatar</Typography>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
                 <Avatar sx={{ bgcolor: utenteAttivo.coloreAvatar, width: 28, height: 28, fontSize: '0.8rem', fontWeight: 700 }}>
                   {utenteAttivo.nome?.[0]}
@@ -284,7 +284,7 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
                 </Button>
               </Box>
 
-              <Typography variant="caption" color="text.secondary" display="block" mb={1}>Primo giorno della settimana</Typography>
+              <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1 }}>Primo giorno della settimana</Typography>
               <ToggleButtonGroup
                 value={impostazioni.primoGiornoSettimana}
                 exclusive
@@ -309,7 +309,7 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
                       {u.nome[0]}
                     </Avatar>
                     <Box sx={{ flex: 1 }}>
-                      <Typography variant="body2" fontWeight={600}>{u.nome}</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>{u.nome}</Typography>
                       {u.id === utenteAttivo?.id && (
                         <Typography variant="caption" color="primary">Sei tu</Typography>
                       )}
@@ -353,7 +353,7 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
                 ))}
               </Box>
 
-              <Typography variant="caption" color="text.secondary" display="block" mb={1}>Icona</Typography>
+              <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1 }}>Icona</Typography>
               <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mb: 1 }}>
                 {EMOJI.map(e => (
                   <Box
@@ -387,7 +387,7 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
                       : [...val];
                     setIcona(segs[segs.length - 1] || '📦');
                   }}
-                  inputProps={{ style: { fontSize: '1.3rem', textAlign: 'center' } }}
+                  slotProps={{ htmlInput: { style: { fontSize: '1.3rem', textAlign: 'center' } } }}
                   sx={{ width: 140 }}
                 />
                 <Box sx={{
@@ -460,9 +460,9 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
       <DialogEliminaUtente utente={confermaElimina} onChiudi={() => setConfermaElimina(null)} />
 
       <Dialog open={!!dialogEliminaCategoria} onClose={() => setDialogEliminaCategoria(null)} fullWidth maxWidth="xs">
-        <DialogTitle fontWeight={700}>Elimina categoria</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>Elimina categoria</DialogTitle>
         <DialogContent>
-          <Typography mb={2}>
+          <Typography sx={{ mb: 2 }}>
             Le spese in <strong>{dialogEliminaCategoria?.icona} {dialogEliminaCategoria?.nome}</strong> verranno spostate in:
           </Typography>
           <TextField

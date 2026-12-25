@@ -20,7 +20,7 @@ function ImpostazioniCasa() {
 
   return (
     <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
         Questo nome appare nella schermata di benvenuto e nelle impostazioni.
       </Typography>
       <TextField

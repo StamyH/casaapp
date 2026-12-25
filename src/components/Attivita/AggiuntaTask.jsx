@@ -130,12 +130,12 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
       anchor="bottom"
       open={aperto}
       onClose={handleChiudi}
-      PaperProps={{ sx: { borderRadius: '24px 24px 0 0', maxHeight: '92vh' } }}
+      slotProps={{ paper: { sx: { borderRadius: '24px 24px 0 0', maxHeight: '92vh' } } }}
     >
       <Box sx={{ p: 3, overflowY: 'auto' }}>
 
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-          <Typography variant="h6" fontWeight={700}>
+          <Typography variant="h6" sx={{ fontWeight: 700 }}>
             {attivitaInModifica ? '✏️ Modifica attività' : '✅ Nuova attività'}
           </Typography>
           <IconButton onClick={handleChiudi} size="small"><CloseRoundedIcon /></IconButton>
@@ -148,12 +148,12 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
           onChange={e => { aggiorna('titolo', e.target.value); setErrori(p => ({ ...p, titolo: '' })); }}
           sx={{ mb: 2 }}
           placeholder="es. Portare la spazzatura"
-          inputProps={{ maxLength: 80 }}
+          slotProps={{ htmlInput: { maxLength: 80 } }}
           error={!!errori.titolo}
           helperText={errori.titolo}
         />
 
-        <Typography variant="subtitle2" fontWeight={600} mb={1}>Priorità</Typography>
+        <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>Priorità</Typography>
         <ToggleButtonGroup
           value={form.priorita}
           exclusive
@@ -170,7 +170,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
 
         <Divider sx={{ mb: 2 }} />
 
-        <Typography variant="subtitle2" fontWeight={600} mb={1}>Frequenza</Typography>
+        <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>Frequenza</Typography>
         <ToggleButtonGroup
           value={form.frequenza}
           exclusive
@@ -187,7 +187,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
 
         {form.frequenza === 'settimanale' && (
           <Box sx={{ mb: 2 }}>
-            <Typography variant="caption" color="text.secondary" mb={1} display="block">Quale giorno?</Typography>
+            <Typography variant="caption" sx={{ color: 'text.secondary', mb: 1, display: 'block' }}>Quale giorno?</Typography>
             <ToggleButtonGroup
               value={form.giornoSettimana}
               exclusive
@@ -205,24 +205,24 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
 
         {form.frequenza === 'mensile' && (
           <Box sx={{ mb: 2 }}>
-            <Typography variant="caption" color="text.secondary" mb={1} display="block">Quale giorno del mese?</Typography>
+            <Typography variant="caption" sx={{ color: 'text.secondary', mb: 1, display: 'block' }}>Quale giorno del mese?</Typography>
             <TextField
               type="number" fullWidth size="small"
               value={form.giornoMese}
               onChange={e => aggiorna('giornoMese', Math.min(31, Math.max(1, parseInt(e.target.value) || 1)))}
-              inputProps={{ min: 1, max: 31 }}
+              slotProps={{ htmlInput: { min: 1, max: 31 } }}
             />
           </Box>
         )}
 
         {form.frequenza === 'specifica' && (
           <Box sx={{ mb: 2 }}>
-            <Typography variant="caption" color="text.secondary" mb={1} display="block">Seleziona la data</Typography>
+            <Typography variant="caption" sx={{ color: 'text.secondary', mb: 1, display: 'block' }}>Seleziona la data</Typography>
             <TextField
               type="date" fullWidth size="small"
               value={form.dataSpecifica}
               onChange={e => { aggiorna('dataSpecifica', e.target.value); setErrori(p => ({ ...p, dataSpecifica: '' })); }}
-              inputProps={{ min: oggiLocale() }}
+              slotProps={{ htmlInput: { min: oggiLocale() } }}
               error={!!errori.dataSpecifica}
               helperText={errori.dataSpecifica}
             />
@@ -231,21 +231,21 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
 
         {ricorrente && (
           <Box sx={{ mb: 2 }}>
-            <Typography variant="caption" color="text.secondary" mb={1} display="block">
+            <Typography variant="caption" sx={{ color: 'text.secondary', mb: 1, display: 'block' }}>
               Data di fine (opzionale) — l'attività smette di comparire dopo questa data
             </Typography>
             <TextField
               type="date" fullWidth size="small"
               value={form.dataFine}
               onChange={e => aggiorna('dataFine', e.target.value)}
-              inputProps={{ min: oggiLocale() }}
+              slotProps={{ htmlInput: { min: oggiLocale() } }}
             />
           </Box>
         )}
 
         <Divider sx={{ mb: 2 }} />
 
-        <Typography variant="subtitle2" fontWeight={600} mb={1}>Assegna a</Typography>
+        <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>Assegna a</Typography>
         <ToggleButtonGroup
           value={form.assegnato}
           exclusive
@@ -276,7 +276,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
 
         {confermaElimina && (
           <Box sx={{ mt: 2, p: 2, borderRadius: 2, bgcolor: 'error.light', display: 'flex', flexDirection: 'column', gap: 1 }}>
-            <Typography variant="body2" fontWeight={700} color="error.contrastText">
+            <Typography variant="body2" sx={{ fontWeight: 700, color: 'error.contrastText' }}>
               Sei sicuro di voler eliminare questa attività?
             </Typography>
             <Box sx={{ display: 'flex', gap: 1 }}>
@@ -293,7 +293,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
     </Drawer>
 
     <Dialog open={confermaChiudi} onClose={() => setConfermaChiudi(false)} maxWidth="xs" fullWidth>
-      <DialogTitle fontWeight={700}>Modifiche non salvate</DialogTitle>
+      <DialogTitle sx={{ fontWeight: 700 }}>Modifiche non salvate</DialogTitle>
       <DialogContent>
         <Typography variant="body2">Hai modificato l'attività ma non hai salvato. Vuoi uscire senza salvare?</Typography>
       </DialogContent>

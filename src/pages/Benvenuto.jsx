@@ -53,8 +53,8 @@ function Benvenuto() {
         animationTimingFunction: 'var(--spring-gentle)',
         animationFillMode: 'both',
       }}>
-        <Typography variant="h3" fontWeight={800} mb={1}>🏠</Typography>
-        <Typography variant="h5" fontWeight={700}>{impostazioni.nomeCasa}</Typography>
+        <Typography variant="h3" sx={{ fontWeight: 800, mb: 1 }}>🏠</Typography>
+        <Typography variant="h5" sx={{ fontWeight: 700 }}>{impostazioni.nomeCasa}</Typography>
         <Typography variant="body1" sx={{ opacity: 0.8, mt: 1 }}>Chi sei?</Typography>
       </Box>
 
@@ -90,7 +90,7 @@ function Benvenuto() {
             <Avatar sx={{ width: 64, height: 64, fontSize: '1.8rem', bgcolor: u.coloreAvatar }}>
               {u.nome[0]}
             </Avatar>
-            <Typography fontWeight={700} fontSize='1.1rem'>{u.nome}</Typography>
+            <Typography sx={{ fontWeight: 700, fontSize: '1.1rem' }}>{u.nome}</Typography>
           </Button>
         ))}
 
@@ -120,13 +120,13 @@ function Benvenuto() {
             }}
           >
             <AddRoundedIcon sx={{ fontSize: 32 }} />
-            <Typography variant="caption" fontWeight={600}>Nuovo utente</Typography>
+            <Typography variant="caption" sx={{ fontWeight: 600 }}>Nuovo utente</Typography>
           </IconButton>
         )}
       </Box>
 
       <Dialog open={dialogAperto} onClose={chiudiDialog} fullWidth maxWidth="xs">
-        <DialogTitle fontWeight={700}>Nuovo utente</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>Nuovo utente</DialogTitle>
         <DialogContent>
           <TextField
             autoFocus

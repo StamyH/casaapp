@@ -93,7 +93,7 @@ function Attivita() {
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <FilterListRoundedIcon sx={{ fontSize: '1.1rem', color: filtriAttiviCount > 0 ? 'primary.main' : 'text.secondary' }} />
-          <Typography variant="body2" fontWeight={600} color={filtriAttiviCount > 0 ? 'primary.main' : 'text.primary'}>
+          <Typography variant="body2" sx={{ fontWeight: 600, color: filtriAttiviCount > 0 ? 'primary.main' : 'text.primary' }}>
             Filtri e ordinamento
           </Typography>
           {filtriAttiviCount > 0 && (
@@ -209,11 +209,11 @@ function Attivita() {
             onClick={() => setStoricoAperto(p => !p)}
             sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', mb: 1 }}
           >
-            <Typography variant="subtitle2" fontWeight={700} color="text.secondary">
+            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.secondary' }}>
               📋 Storico completamenti
             </Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-              <Typography variant="caption" color="text.secondary">{storicoCompletamenti.length}</Typography>
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>{storicoCompletamenti.length}</Typography>
               {storicoAperto ? <ExpandLessRoundedIcon sx={{ color: 'text.secondary', fontSize: '1.1rem' }} /> : <ExpandMoreRoundedIcon sx={{ color: 'text.secondary', fontSize: '1.1rem' }} />}
             </Box>
           </Box>
@@ -222,10 +222,10 @@ function Attivita() {
               {[...storicoCompletamenti].reverse().slice(0, 20).map(s => (
                 <Box key={s.id} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 1.25, borderRadius: 2, bgcolor: 'action.hover' }}>
                   <Box>
-                    <Typography variant="body2" fontWeight={600}>{s.taskTitolo}</Typography>
-                    <Typography variant="caption" color="text.secondary">👤 {s.completatoDa}</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 600 }}>{s.taskTitolo}</Typography>
+                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>👤 {s.completatoDa}</Typography>
                   </Box>
-                  <Typography variant="caption" color="text.secondary">{formattaData(s.data)}</Typography>
+                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>{formattaData(s.data)}</Typography>
                 </Box>
               ))}
             </Box>
