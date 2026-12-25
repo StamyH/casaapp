@@ -101,6 +101,13 @@ function TaskCard({ task, onModifica, animIndex = 0 }) {
             {/* Info aggiuntiva: chips solo quando non completata */}
             {!task.completato && (
               <Box sx={{ display: 'flex', gap: 1, mt: 0.5, flexWrap: 'wrap', alignItems: 'center' }}>
+                {task.aTurno && (
+                  <Chip
+                    label={`🔄 tocca a ${persona(task.assegnatoId).nome}`}
+                    size="small"
+                    sx={{ fontSize: '0.7rem' }}
+                  />
+                )}
                 {task.frequenza === 'settimanale' && task.giornoSettimana !== null && (
                   <Chip
                     label={`ogni ${['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'][task.giornoSettimana]}`}

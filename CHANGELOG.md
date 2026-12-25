@@ -9,6 +9,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/).
 
 - 25/12 — Lista della spesa, dalla Home. Per ora è su ogni telefono: diventa condivisa con la sincronizzazione.
 - 25/12 — "Annulla" dopo aver eliminato una spesa o un'attività, saldato un debito o tolto le voci prese.
+- 25/12 — Attività "A turno": ogni volta che è fatta passa alla persona dopo.
+- 25/12 — Budget mensile per categoria, con quanto resta nelle Statistiche.
 
 ### Corretto
 

@@ -39,7 +39,11 @@ const COMUNI: Controlli = {
   casaapp_utenti: utenti,
   casaapp_utente: testo,
   casaapp_lista: elenco((v) => testo(v.id) && testo(v.nome) && typeof v.presa === 'boolean'),
-  casaapp_impostazioni: (v) => !!v && elenco((c) => testo(c.nome))((v as Oggetto).categorie),
+  casaapp_impostazioni: (v) =>
+    !!v &&
+    elenco((c) => testo(c.nome) && (c.budget === undefined || Number.isInteger(c.budget)))(
+      (v as Oggetto).categorie,
+    ),
   casaapp_ultima_espansione_ricorrenti: testo,
 };
 
@@ -70,7 +74,13 @@ const CONTROLLI: Record<number, Controlli> = {
         testi(s.partecipantiId) &&
         (s.partecipantiId as string[]).length > 0,
     ),
-    casaapp_attivita: elenco((a) => attivita(a) && testo(a.id) && testoONullo(a.assegnatoId)),
+    casaapp_attivita: elenco(
+      (a) =>
+        attivita(a) &&
+        testo(a.id) &&
+        testoONullo(a.assegnatoId) &&
+        [undefined, true, false].includes(a.aTurno as boolean),
+    ),
     casaapp_storico_attivita: elenco(
       (c) => testo(c.id) && testo(c.taskId) && testoONullo(c.utenteId) && data(c.data),
     ),

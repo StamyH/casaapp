@@ -108,6 +108,16 @@ export const completamentoDel = (task: Attivita, storico: Completamento[], dataS
     (c) => c.taskId === task.id && periodo(task.frequenza, c.data) === periodo(task.frequenza, dataStr),
   );
 
+// A chi tocca: la persona dopo l'ultima che l'ha fatta. Nel periodo già fatto resta chi l'ha fatta
+export const diTurno = (task: Attivita, storico: Completamento[], utenti: Utente[], oggi: string) => {
+  const fatte = storico.filter((c) => c.taskId === task.id);
+  const adesso = completamentoDel(task, storico, oggi);
+  if (adesso && utenti.some((u) => u.id === adesso.utenteId)) return adesso.utenteId;
+  const ultima = fatte.filter((c) => c !== adesso).at(-1);
+  const posto = utenti.findIndex((u) => u.id === ultima?.utenteId);
+  return utenti[(posto + 1) % utenti.length]?.id ?? null;
+};
+
 // Le attività di una data, senza quelle a data specifica scadute e non fatte
 export const getAttivitaPerData = (attivita: AttivitaDiOggi[], dataStr: string) => {
   const oggi = oggiLocale();

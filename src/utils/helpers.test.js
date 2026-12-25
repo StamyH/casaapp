@@ -4,6 +4,7 @@ import {
   calcolaDebiti,
   calcolaQuote,
   completamentoDel,
+  diTurno,
   formattaData,
   formattaImporto,
   getAttivitaPerData,
@@ -187,4 +188,26 @@ test('un’attività a data specifica scaduta si vede solo se fatta', () => {
   expect(getAttivitaPerData([{ ...task, completato: true }], '2020-01-01')).toHaveLength(1);
   expect(calcolaAttesi(task, 2020, 0, '2026-12-25')).toBe(1);
   expect(calcolaAttesi(task, 2020, 1, '2026-12-25')).toBe(0);
+});
+
+describe('diTurno', () => {
+  const task = { id: 't', frequenza: 'giornaliera', aTurno: true };
+  const fatta = (utenteId, data) => ({ taskId: 't', utenteId, data });
+  const tocca = (storico, persone = PERSONE) => diTurno(task, storico, persone, '2026-12-25');
+
+  test('parte dalla prima persona e poi va avanti, ricominciando dall’ultima', () => {
+    expect(tocca([])).toBe('a');
+    expect(tocca([fatta('a', '2026-12-24')])).toBe('b');
+    expect(tocca([fatta('a', '2026-12-23'), fatta('c', '2026-12-24')])).toBe('a');
+  });
+
+  test('se nessuno la fa resta alla stessa persona, e il giorno in cui è fatta mostra chi l’ha fatta', () => {
+    expect(tocca([fatta('a', '2026-12-01')])).toBe('b');
+    expect(tocca([fatta('a', '2026-12-24'), fatta('c', '2026-12-25')])).toBe('c');
+  });
+
+  test('chi non c’è più non blocca il turno', () => {
+    expect(tocca([fatta('andata via', '2026-12-24')])).toBe('a');
+    expect(tocca([], [])).toBe(null);
+  });
 });

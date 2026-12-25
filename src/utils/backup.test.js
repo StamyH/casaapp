@@ -104,6 +104,8 @@ test.each([
   ['attività senza assegnato', file({ casaapp_attivita: [{ ...TASK, assegnato: undefined }] })],
   ['frequenza sconosciuta', file({ casaapp_attivita: [{ ...TASK, frequenza: 'annuale' }] })],
   ['voce della lista senza nome', file({ casaapp_lista: [{ id: '1', presa: true }] })],
+  ['budget non numerico', file({ casaapp_impostazioni: { categorie: [{ nome: 'spesa', budget: 'x' }] } })],
+  ['turno non valido', file({ casaapp_attivita: [{ ...TASK_2, aTurno: 'sì' }] }, 2)],
   ['elemento nullo', file({ casaapp_attivita: [null] })],
   ['categorie non elenco', file({ casaapp_impostazioni: { categorie: 'spesa' } })],
   ['reset non testo', file({ casaapp_ultimo_reset: 5 })],

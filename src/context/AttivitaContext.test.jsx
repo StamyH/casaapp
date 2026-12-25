@@ -1,5 +1,13 @@
+import React from 'react';
 import { renderHook, act } from '@testing-library/react';
+import { AppProvider } from './AppContext';
 import { AttivitaProvider, useAttivita } from './AttivitaContext';
+
+const wrapper = ({ children }) => (
+  <AppProvider>
+    <AttivitaProvider>{children}</AttivitaProvider>
+  </AppProvider>
+);
 
 describe('AttivitaContext', () => {
   const ATTIVITA = ['a', 'b'].map((id) => ({
@@ -8,12 +16,15 @@ describe('AttivitaContext', () => {
     frequenza: 'giornaliera',
     assegnatoId: 'u_a',
   }));
-  beforeEach(() => localStorage.setItem('casaapp_attivita', JSON.stringify(ATTIVITA)));
+  beforeEach(() => {
+    localStorage.setItem('casaapp_versione', '2');
+    localStorage.setItem('casaapp_attivita', JSON.stringify(ATTIVITA));
+  });
   afterEach(() => localStorage.clear());
 
   test('la prima volta non ci sono attività', () => {
     localStorage.clear();
-    const { result } = renderHook(() => useAttivita(), { wrapper: AttivitaProvider });
+    const { result } = renderHook(() => useAttivita(), { wrapper });
     expect(result.current.attivita).toEqual([]);
   });
 
@@ -26,7 +37,7 @@ describe('AttivitaContext', () => {
   });
 
   test('aggiungiAttivita aggiunge con completato false e id', () => {
-    const { result } = renderHook(() => useAttivita(), { wrapper: AttivitaProvider });
+    const { result } = renderHook(() => useAttivita(), { wrapper });
     const iniziali = result.current.attivita.length;
 
     act(() => {
@@ -47,7 +58,7 @@ describe('AttivitaContext', () => {
   });
 
   test('toggleAttivita inverte il completato', () => {
-    const { result } = renderHook(() => useAttivita(), { wrapper: AttivitaProvider });
+    const { result } = renderHook(() => useAttivita(), { wrapper });
     const id = result.current.attivita[0].id;
     const iniziale = result.current.attivita[0].completato;
 
@@ -59,7 +70,7 @@ describe('AttivitaContext', () => {
   });
 
   test('toggleAttivita due volte ripristina il valore originale', () => {
-    const { result } = renderHook(() => useAttivita(), { wrapper: AttivitaProvider });
+    const { result } = renderHook(() => useAttivita(), { wrapper });
     const id = result.current.attivita[0].id;
     const iniziale = result.current.attivita[0].completato;
 
@@ -74,7 +85,7 @@ describe('AttivitaContext', () => {
   });
 
   test('eliminaAttivita rimuove l attività corretta', () => {
-    const { result } = renderHook(() => useAttivita(), { wrapper: AttivitaProvider });
+    const { result } = renderHook(() => useAttivita(), { wrapper });
     const id = result.current.attivita[0].id;
     const iniziali = result.current.attivita.length;
 
@@ -93,7 +104,7 @@ describe('AttivitaContext', () => {
       'casaapp_attivita',
       JSON.stringify(frequenze.map((f) => ({ id: f, titolo: f, frequenza: f, assegnatoId: null }))),
     );
-    const { result } = renderHook(() => useAttivita(), { wrapper: AttivitaProvider });
+    const { result } = renderHook(() => useAttivita(), { wrapper });
     const fatte = () => result.current.attivita.filter((a) => a.completato).map((a) => a.id);
     frequenze.forEach((f) => act(() => result.current.toggleAttivita(f, 'u_a')));
     expect(fatte()).toEqual(frequenze);
@@ -111,7 +122,7 @@ describe('AttivitaContext', () => {
   });
 
   test('chi spunta resta nello storico, e lo stato non si salva due volte', () => {
-    const { result } = renderHook(() => useAttivita(), { wrapper: AttivitaProvider });
+    const { result } = renderHook(() => useAttivita(), { wrapper });
     act(() => result.current.toggleAttivita('a', 'u_b'));
     act(() => result.current.modificaAttivita('b', { titolo: 'Vetri' }));
     expect(result.current.attivita[0]).toMatchObject({ completato: true, completatoDaId: 'u_b' });

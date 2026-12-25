@@ -44,6 +44,7 @@ const PRIORITA = [
 ];
 
 const TUTTI = 'tutti';
+const A_TURNO = 'turno';
 
 function AggiuntaTask({ aperto, onChiudi, attivitaInModifica }) {
   const { aggiungiAttivita, modificaAttivita, eliminaAttivita } = useAttivita();
@@ -57,6 +58,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica }) {
   const assegnazioni = [
     ...utenti.map((u) => ({ value: u.id, label: `👤 ${u.nome}` })),
     { value: TUTTI, label: '👥 Tutti' },
+    ...(utenti.length > 1 ? [{ value: A_TURNO, label: '🔄 A turno' }] : []),
   ];
 
   const formIniziale = () => ({
@@ -85,7 +87,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica }) {
         giornoMese: attivitaInModifica.giornoMese ?? 1,
         dataSpecifica: attivitaInModifica.dataSpecifica ?? '',
         dataFine: attivitaInModifica.dataFine ?? '',
-        assegnato: attivitaInModifica.assegnatoId ?? TUTTI,
+        assegnato: attivitaInModifica.aTurno ? A_TURNO : (attivitaInModifica.assegnatoId ?? TUTTI),
         priorita: attivitaInModifica.priorita ?? 'media',
       });
     } else {
@@ -131,7 +133,8 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica }) {
       giornoMese: form.frequenza === 'mensile' ? form.giornoMese : null,
       dataSpecifica: form.frequenza === 'specifica' ? form.dataSpecifica : null,
       dataFine: ricorrente && form.dataFine ? form.dataFine : null,
-      assegnatoId: form.assegnato === TUTTI ? null : form.assegnato,
+      assegnatoId: [TUTTI, A_TURNO].includes(form.assegnato) ? null : form.assegnato,
+      aTurno: form.assegnato === A_TURNO,
       priorita: form.priorita,
     };
 
@@ -310,7 +313,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica }) {
             exclusive
             onChange={(e, val) => val && aggiorna('assegnato', val)}
             fullWidth
-            sx={{ mb: 3, flexWrap: 'wrap' }}
+            sx={{ mb: 1, flexWrap: 'wrap' }}
           >
             {assegnazioni.map((a) => (
               <ToggleButton key={a.value} value={a.value} sx={{ fontSize: '0.75rem', py: 1 }}>
@@ -318,6 +321,9 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica }) {
               </ToggleButton>
             ))}
           </ToggleButtonGroup>
+          <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 2 }}>
+            {form.assegnato === A_TURNO && 'Ogni volta che è fatta passa alla persona dopo.'}
+          </Typography>
 
           <Button
             fullWidth

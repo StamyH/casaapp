@@ -371,6 +371,7 @@ function Statistiche() {
             </Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
               {categorieSorted.map(([nome, totale]) => {
+                const budget = impostazioni.categorie.find((c) => c.nome === nome)?.budget;
                 const perc = totaleDelMese > 0 ? Math.round((totale / totaleDelMese) * 100) : 0;
                 return (
                   <Box key={nome}>
@@ -387,7 +388,21 @@ function Statistiche() {
                         </Typography>
                       </Box>
                     </Box>
-                    <Barra valore={totale} massimo={maxCat} colore="primary.main" />
+                    <Barra
+                      valore={Math.min(totale, budget ?? totale)}
+                      massimo={budget ?? maxCat}
+                      colore={budget && totale > budget ? 'error.main' : 'primary.main'}
+                    />
+                    {budget && (
+                      <Typography
+                        variant="caption"
+                        sx={{ color: totale > budget ? 'error.main' : 'text.secondary' }}
+                      >
+                        {totale > budget
+                          ? `⚠️ ${formattaImporto(totale - budget)} oltre il budget di ${formattaImporto(budget)}`
+                          : `Restano ${formattaImporto(budget - totale)} su ${formattaImporto(budget)}`}
+                      </Typography>
+                    )}
                   </Box>
                 );
               })}

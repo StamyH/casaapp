@@ -38,10 +38,11 @@ export type Attivita = {
   dataSpecifica?: string | null;
   dataFine?: string | null;
   assegnatoId: string | null; // null = tutti
+  aTurno?: boolean; // passa alla persona dopo ogni volta che è fatta
   priorita?: 'alta' | 'media' | 'bassa';
 };
 
-// Con lo stato di oggi, ricavato dallo storico
+// Con lo stato di oggi, ricavato dallo storico. A turno, assegnatoId è chi tocca adesso
 export type AttivitaDiOggi = Attivita & { completato: boolean; completatoDaId: string | null };
 
 export type Completamento = {

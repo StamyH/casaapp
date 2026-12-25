@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Box, TextField, Typography, IconButton } from '@mui/material';
+import { Box, TextField, Typography, IconButton, InputAdornment } from '@mui/material';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import { useImpostazioni } from '../context/ImpostazioniContext';
 import { useSpese } from '../context/SpeseContext';
-import ChipRimovibile from '../components/ChipRimovibile';
+import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
 
 function ImpostazioniCategorie() {
   const { impostazioni, aggiornaImpostazioni } = useImpostazioni();
@@ -29,6 +29,15 @@ function ImpostazioniCategorie() {
     setErrore('');
   };
 
+  const cambiaBudget = (cat, euro) => {
+    const budget = Math.round(parseFloat(euro) * 100);
+    aggiornaImpostazioni({
+      categorie: impostazioni.categorie.map((c) =>
+        c.nome === cat.nome ? { ...c, budget: budget > 0 ? budget : undefined } : c,
+      ),
+    });
+  };
+
   const elimina = (cat) => {
     if (impostazioni.categorie.length <= 1) return;
     const rimanenti = impostazioni.categorie.filter((c) => c.nome !== cat.nome);
@@ -39,17 +48,45 @@ function ImpostazioniCategorie() {
   return (
     <Box sx={{ p: 2 }}>
       <Typography variant="body2" sx={{ color: 'text.secondary', mb: 3 }}>
-        Aggiungi o rimuovi categorie usando la X. Deve rimanere almeno una categoria.
+        Il budget è quanto vuoi spendere al massimo ogni mese: lo segui nelle Statistiche. Deve rimanere
+        almeno una categoria.
       </Typography>
 
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 3 }}>
-        {impostazioni.categorie.map((cat) => (
-          <ChipRimovibile
-            key={cat.nome}
-            label={`${cat.icona} ${cat.nome.charAt(0).toUpperCase() + cat.nome.slice(1)}`}
-            onRimuovi={impostazioni.categorie.length > 1 ? () => elimina(cat) : undefined}
-          />
-        ))}
+      <Box component="ul" sx={{ m: 0, mb: 3, p: 0, listStyle: 'none' }}>
+        {impostazioni.categorie.map((cat) => {
+          const nome = cat.nome.charAt(0).toUpperCase() + cat.nome.slice(1);
+          return (
+            <Box component="li" key={cat.nome} sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+              <Typography sx={{ flex: 1, minWidth: 0, fontWeight: 600, overflowWrap: 'anywhere' }}>
+                {cat.icona} {nome}
+              </Typography>
+              <TextField
+                type="number"
+                size="small"
+                defaultValue={cat.budget ? cat.budget / 100 : ''}
+                onBlur={(e) => cambiaBudget(cat, e.target.value)}
+                placeholder="Budget"
+                slotProps={{
+                  htmlInput: {
+                    min: 1,
+                    step: 1,
+                    inputMode: 'decimal',
+                    'aria-label': `Budget al mese per ${nome}`,
+                  },
+                  input: { endAdornment: <InputAdornment position="end">€</InputAdornment> },
+                }}
+                sx={{ width: 130 }}
+              />
+              <IconButton
+                aria-label={`Rimuovi ${nome}`}
+                disabled={impostazioni.categorie.length <= 1}
+                onClick={() => elimina(cat)}
+              >
+                <DeleteRoundedIcon fontSize="small" />
+              </IconButton>
+            </Box>
+          );
+        })}
       </Box>
 
       <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start' }}>

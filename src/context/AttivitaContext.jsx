@@ -1,10 +1,12 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { completamentoDel, oggiLocale } from '../utils/helpers';
+import { completamentoDel, diTurno, oggiLocale } from '../utils/helpers';
+import { useApp } from './AppContext';
 
 const AttivitaContext = createContext();
 
 export function AttivitaProvider({ children }) {
+  const { utenti } = useApp();
   const [salvate, setSalvate] = useLocalStorage('casaapp_attivita', () => []);
   const [storicoCompletamenti, setStorico] = useLocalStorage('casaapp_storico_attivita', () => []);
 
@@ -23,9 +25,14 @@ export function AttivitaProvider({ children }) {
     () =>
       salvate.map((a) => {
         const fatta = completamentoDel(a, storicoCompletamenti, oggi);
-        return { ...a, completato: !!fatta, completatoDaId: fatta?.utenteId ?? null };
+        return {
+          ...a,
+          ...(a.aTurno && { assegnatoId: diTurno(a, storicoCompletamenti, utenti, oggi) }),
+          completato: !!fatta,
+          completatoDaId: fatta?.utenteId ?? null,
+        };
       }),
-    [salvate, storicoCompletamenti, oggi],
+    [salvate, storicoCompletamenti, utenti, oggi],
   );
 
   const aggiungiAttivita = (nuova) => setSalvate((prev) => [...prev, { ...nuova, id: crypto.randomUUID() }]);
