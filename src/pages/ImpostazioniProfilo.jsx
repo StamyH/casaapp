@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Box, Typography, Avatar, TextField, Button, InputAdornment } from '@mui/material';
+import { Box, Typography, TextField, Button, InputAdornment } from '@mui/material';
 import { useApp } from '../context/AppContext';
 import { NOME_DOPPIO } from '../utils/helpers';
+import AvatarPersona from '../components/AvatarPersona';
 
 const MAX_NOME = 20;
 
@@ -28,17 +29,7 @@ function ImpostazioniProfilo() {
   return (
     <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 3 }}>
       <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-        <Avatar
-          sx={{
-            width: 80,
-            height: 80,
-            bgcolor: utenteAttivo?.coloreAvatar,
-            fontSize: '2rem',
-            fontWeight: 700,
-          }}
-        >
-          {nome.trim()[0] || utenteAttivo?.nome?.[0]}
-        </Avatar>
+        <AvatarPersona persona={utenteAttivo} size={80} />
       </Box>
 
       <Box>
@@ -57,13 +48,13 @@ function ImpostazioniProfilo() {
           helperText={errore}
           onKeyDown={(e) => e.key === 'Enter' && nomeCambiato && salva()}
           slotProps={{
-            htmlInput: { maxLength: MAX_NOME },
+            htmlInput: { maxLength: MAX_NOME, 'aria-label': 'Nome' },
             input: {
               endAdornment: (
                 <InputAdornment position="end">
                   <Typography
                     variant="caption"
-                    sx={{ color: nome.length >= MAX_NOME ? 'error.main' : 'text.disabled' }}
+                    sx={{ color: nome.length >= MAX_NOME ? 'error.main' : 'text.secondary' }}
                   >
                     {nome.length}/{MAX_NOME}
                   </Typography>

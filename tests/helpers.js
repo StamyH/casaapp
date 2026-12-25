@@ -72,4 +72,4 @@ const ROVINATI = { casaapp_versione: '2', casaapp_spese: [{ ...spesaSalvata, par
 
 const leggi = (page, chiave) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), chiave);
 
-module.exports = { test, expect, leggi, spesa, spesaSalvata, ROVINATI };
+module.exports = { persona, test, expect, leggi, spesa, spesaSalvata, ROVINATI };

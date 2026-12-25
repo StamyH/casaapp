@@ -2,15 +2,14 @@ import React, { useState, useEffect } from 'react';
 import {
   Drawer,
   Box,
+  ButtonBase,
   Typography,
-  Avatar,
   Button,
   Divider,
   ToggleButton,
   ToggleButtonGroup,
   IconButton,
   TextField,
-  Chip,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -33,7 +32,10 @@ import DialogEliminaUtente from './DialogEliminaUtente';
 import { useApp, MAX_UTENTI } from '../context/AppContext';
 import { useImpostazioni } from '../context/ImpostazioniContext';
 import { useSpese } from '../context/SpeseContext';
-import { COLORI_TEMA, NOME_DOPPIO } from '../utils/helpers';
+import { NOME_DOPPIO } from '../utils/helpers';
+import AvatarPersona from './AvatarPersona';
+import SelettoreColore from './SelettoreColore';
+import ChipRimovibile from './ChipRimovibile';
 
 const EMOJI = [
   '🛒',
@@ -59,35 +61,11 @@ const EMOJI = [
 ];
 const MAX_NOME = 20;
 
-function Pallino({ valore, nome, selezionato, onClick }) {
-  return (
-    <Box
-      onClick={onClick}
-      sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, cursor: 'pointer' }}
-    >
-      <Box
-        sx={{
-          width: 36,
-          height: 36,
-          borderRadius: '50%',
-          bgcolor: valore,
-          border: '3px solid',
-          borderColor: selezionato ? 'text.primary' : 'transparent',
-          transition: 'all 0.15s ease',
-          '&:hover': { transform: 'scale(1.1)' },
-        }}
-      />
-      <Typography variant="caption" sx={{ fontSize: '0.6rem' }}>
-        {nome}
-      </Typography>
-    </Box>
-  );
-}
-
 function SezioneLabel({ testo }) {
   return (
     <Typography
       variant="overline"
+      component="h3"
       sx={{ color: 'text.secondary', fontWeight: 700, display: 'block', mb: 1.5, letterSpacing: 1 }}
     >
       {testo}
@@ -222,7 +200,9 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
         anchor="right"
         open={aperto}
         onClose={onChiudi}
-        slotProps={{ paper: { sx: { width: { xs: '100%', sm: 360 }, maxWidth: '100vw' } } }}
+        slotProps={{
+          paper: { 'aria-label': 'Impostazioni', sx: { width: { xs: '100%', sm: 360 }, maxWidth: '100vw' } },
+        }}
       >
         <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
           {/* Header fisso */}
@@ -241,7 +221,7 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
             <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
               Impostazioni
             </Typography>
-            <IconButton onClick={onChiudi} size="small">
+            <IconButton aria-label="Chiudi" onClick={onChiudi} size="small">
               <CloseRoundedIcon />
             </IconButton>
           </Box>
@@ -250,17 +230,7 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
             <Box sx={{ p: 2, pt: 2, display: 'flex', flexDirection: 'column', gap: 3 }}>
               {/* Header utente */}
               <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5, py: 1 }}>
-                <Avatar
-                  sx={{
-                    width: 72,
-                    height: 72,
-                    bgcolor: utenteAttivo.coloreAvatar,
-                    fontSize: '1.8rem',
-                    fontWeight: 700,
-                  }}
-                >
-                  {utenteAttivo.nome?.[0]}
-                </Avatar>
+                <AvatarPersona persona={utenteAttivo} size={72} />
                 <Typography variant="h6" sx={{ fontWeight: 700 }}>
                   {utenteAttivo.nome}
                 </Typography>
@@ -297,6 +267,7 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
                 </Typography>
                 <ToggleButtonGroup
                   value={utenteAttivo.modalita}
+                  aria-label="Modalità"
                   exclusive
                   onChange={(e, val) => val && modificaUtente(utenteAttivo.id, { modalita: val })}
                   fullWidth
@@ -317,51 +288,29 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
                 <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1 }}>
                   Colore app
                 </Typography>
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, mb: 2.5 }}>
-                  {COLORI_TEMA.map((c) => (
-                    <Pallino
-                      key={c.valore}
-                      valore={c.valore}
-                      nome={c.nome}
-                      selezionato={utenteAttivo.coloreApp === c.valore}
-                      onClick={() =>
-                        modificaUtente(utenteAttivo.id, {
-                          coloreApp: c.valore,
-                          coloreSecondario: c.secondario,
-                        })
-                      }
-                    />
-                  ))}
+                <Box sx={{ mb: 2.5 }}>
+                  <SelettoreColore
+                    titolo="Colore app"
+                    scelto={utenteAttivo.coloreApp}
+                    onScegli={(c) =>
+                      modificaUtente(utenteAttivo.id, { coloreApp: c.valore, coloreSecondario: c.secondario })
+                    }
+                  />
                 </Box>
 
                 <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1 }}>
                   Colore avatar
                 </Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-                  <Avatar
-                    sx={{
-                      bgcolor: utenteAttivo.coloreAvatar,
-                      width: 28,
-                      height: 28,
-                      fontSize: '0.8rem',
-                      fontWeight: 700,
-                    }}
-                  >
-                    {utenteAttivo.nome?.[0]}
-                  </Avatar>
+                  <AvatarPersona persona={utenteAttivo} size={28} />
                   <Typography variant="caption">{utenteAttivo.nome}</Typography>
                 </Box>
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
-                  {COLORI_TEMA.map((c) => (
-                    <Pallino
-                      key={c.valore}
-                      valore={c.valore}
-                      nome={c.nome}
-                      selezionato={utenteAttivo.coloreAvatar === c.valore}
-                      onClick={() => modificaUtente(utenteAttivo.id, { coloreAvatar: c.valore })}
-                    />
-                  ))}
-                </Box>
+                <SelettoreColore
+                  titolo="Colore avatar"
+                  scelto={utenteAttivo.coloreAvatar}
+                  occupati={utenti.filter((u) => u.id !== utenteAttivo.id).map((u) => u.coloreAvatar)}
+                  onScegli={(c) => modificaUtente(utenteAttivo.id, { coloreAvatar: c.valore })}
+                />
               </Box>
 
               <Divider />
@@ -393,6 +342,7 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
                 </Typography>
                 <ToggleButtonGroup
                   value={impostazioni.primoGiornoSettimana}
+                  aria-label="Primo giorno della settimana"
                   exclusive
                   onChange={(e, val) => val !== null && aggiornaImpostazioni({ primoGiornoSettimana: val })}
                   fullWidth
@@ -411,17 +361,7 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 1.5 }}>
                   {utenti.map((u) => (
                     <Box key={u.id} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                      <Avatar
-                        sx={{
-                          bgcolor: u.coloreAvatar,
-                          width: 36,
-                          height: 36,
-                          fontSize: '0.9rem',
-                          fontWeight: 700,
-                        }}
-                      >
-                        {u.nome[0]}
-                      </Avatar>
+                      <AvatarPersona persona={u} size={36} />
                       <Box sx={{ flex: 1 }}>
                         <Typography variant="body2" sx={{ fontWeight: 600 }}>
                           {u.nome}
@@ -477,12 +417,10 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
                 <SezioneLabel testo="Categorie spese" />
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 2 }}>
                   {impostazioni.categorie.map((cat) => (
-                    <Chip
+                    <ChipRimovibile
                       key={cat.nome}
                       label={`${cat.icona} ${cat.nome.charAt(0).toUpperCase() + cat.nome.slice(1)}`}
-                      onDelete={impostazioni.categorie.length > 1 ? () => eliminaCategoria(cat) : undefined}
-                      size="small"
-                      sx={{ fontWeight: 600 }}
+                      onRimuovi={impostazioni.categorie.length > 1 ? () => eliminaCategoria(cat) : undefined}
                     />
                   ))}
                 </Box>
@@ -492,26 +430,27 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
                 </Typography>
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mb: 1 }}>
                   {EMOJI.map((e) => (
-                    <Box
+                    <ButtonBase
+                      aria-label={`Icona ${e}`}
+                      aria-pressed={icona === e}
                       key={e}
                       onClick={() => setIcona(e)}
                       sx={{
-                        width: 34,
-                        height: 34,
+                        width: 44,
+                        height: 44,
                         borderRadius: 1.5,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: '1.1rem',
-                        cursor: 'pointer',
                         border: '2px solid',
                         borderColor: icona === e ? 'primary.main' : 'transparent',
-                        bgcolor: icona === e ? 'primary.light' : 'action.hover',
+                        bgcolor: icona === e ? 'action.selected' : 'action.hover',
                         transition: 'all 0.1s ease',
                       }}
                     >
                       {e}
-                    </Box>
+                    </ButtonBase>
                   ))}
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
@@ -546,7 +485,7 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
                       fontSize: '1.4rem',
                       border: '2px solid',
                       borderColor: 'primary.main',
-                      bgcolor: 'primary.light',
+                      bgcolor: 'action.selected',
                     }}
                   >
                     {icona}
@@ -570,11 +509,12 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
                   />
                   <IconButton
                     color="primary"
+                    aria-label="Aggiungi categoria"
                     onClick={aggiungiCategoria}
                     disabled={!nuovaCategoria.trim()}
                     sx={{
                       bgcolor: 'primary.main',
-                      color: 'white',
+                      color: 'primary.contrastText',
                       borderRadius: 2,
                       '&:hover': { bgcolor: 'primary.dark' },
                       alignSelf: 'flex-start',

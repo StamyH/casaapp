@@ -73,6 +73,13 @@ test('una categoria personale "saldo" resta una spesa normale', () => {
   ]);
 });
 
+test('un colore non valido si scarta', () => {
+  const [persona] = converti({
+    casaapp_utenti: [{ id: 'u_a', nome: 'Anna', coloreAvatar: 'url(//x)', coloreApp: '#5C6BC0' }],
+  }).casaapp_utenti;
+  expect(persona).toEqual({ id: 'u_a', nome: 'Anna', coloreApp: '#5C6BC0' });
+});
+
 test('chi manca dall’elenco torna come eliminato, o come persona se non c’era nessuno', () => {
   const spesa = { ...base, partecipanti: ['Anna', 'Carla'] };
   expect(converteSpese([spesa]).casaapp_utenti[2]).toMatchObject({ nome: 'Carla', eliminato: true });

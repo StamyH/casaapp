@@ -1,10 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import {
   Box,
+  ButtonBase,
   Typography,
   Card,
   CardContent,
-  Avatar,
   Chip,
   Divider,
   IconButton,
@@ -29,6 +29,7 @@ import {
   oggiLocale,
   formatoData,
 } from '../utils/helpers';
+import AvatarPersona from '../components/AvatarPersona';
 
 function chiaveMese(anno, mese) {
   return `${anno}-${String(mese + 1).padStart(2, '0')}`;
@@ -206,22 +207,33 @@ function Statistiche() {
           px: 1,
         }}
       >
-        <IconButton onClick={() => setMeseOffset((p) => p - 1)} disabled={meseOffset <= -24}>
+        <IconButton
+          aria-label="Mese precedente"
+          onClick={() => setMeseOffset((p) => p - 1)}
+          disabled={meseOffset <= -24}
+        >
           <ChevronLeftRoundedIcon />
         </IconButton>
-        <Box
+        <ButtonBase
           onClick={() => {
             setAnnoDialog(dataRif.getFullYear());
             setDialogAperto(true);
           }}
-          sx={{ display: 'flex', alignItems: 'center', gap: 0.75, cursor: 'pointer', py: 1 }}
+          sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minHeight: 44, borderRadius: 2, px: 1 }}
         >
           <Typography variant="subtitle1" sx={{ fontWeight: 700, textTransform: 'capitalize' }}>
             {nomeMese}
           </Typography>
-          <CalendarMonthRoundedIcon sx={{ fontSize: '1rem', color: 'text.secondary' }} />
-        </Box>
-        <IconButton onClick={() => setMeseOffset((p) => p + 1)} disabled={meseOffset >= 0}>
+          <CalendarMonthRoundedIcon
+            titleAccess="scegli il mese"
+            sx={{ fontSize: '1rem', color: 'text.secondary' }}
+          />
+        </ButtonBase>
+        <IconButton
+          aria-label="Mese successivo"
+          onClick={() => setMeseOffset((p) => p + 1)}
+          disabled={meseOffset >= 0}
+        >
           <ChevronRightRoundedIcon />
         </IconButton>
       </Box>
@@ -232,6 +244,7 @@ function Statistiche() {
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <IconButton
               size="small"
+              aria-label="Anno precedente"
               onClick={() => setAnnoDialog((p) => p - 1)}
               disabled={annoDialog <= oggi.getFullYear() - 2}
             >
@@ -240,6 +253,7 @@ function Statistiche() {
             <Typography sx={{ fontWeight: 700 }}>{annoDialog}</Typography>
             <IconButton
               size="small"
+              aria-label="Anno successivo"
               onClick={() => setAnnoDialog((p) => p + 1)}
               disabled={annoDialog >= oggi.getFullYear()}
             >
@@ -263,7 +277,8 @@ function Statistiche() {
               }
               const diffMesi = (annoDialog - oggi.getFullYear()) * 12 + (idx - oggi.getMonth());
               return (
-                <Box
+                <ButtonBase
+                  aria-pressed={isSelezionato}
                   key={idx}
                   onClick={() => {
                     setMeseOffset(diffMesi);
@@ -271,9 +286,8 @@ function Statistiche() {
                   }}
                   sx={{
                     p: 1,
-                    textAlign: 'center',
+                    minHeight: 44,
                     borderRadius: 2,
-                    cursor: 'pointer',
                     bgcolor: isSelezionato ? 'primary.main' : 'action.hover',
                     '&:hover': { bgcolor: isSelezionato ? 'primary.dark' : 'action.selected' },
                   }}
@@ -287,7 +301,7 @@ function Statistiche() {
                   >
                     {nome}
                   </Typography>
-                </Box>
+                </ButtonBase>
               );
             })}
           </Box>
@@ -332,17 +346,7 @@ function Statistiche() {
                   key={d.debitoreId + d.creditoreId}
                   sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}
                 >
-                  <Avatar
-                    sx={{
-                      bgcolor: persona(d.debitoreId).coloreAvatar,
-                      width: 28,
-                      height: 28,
-                      fontSize: '0.75rem',
-                      fontWeight: 700,
-                    }}
-                  >
-                    {persona(d.debitoreId).nome[0]}
-                  </Avatar>
+                  <AvatarPersona persona={persona(d.debitoreId)} size={28} />
                   <Typography variant="body2">
                     Quota di <strong>{persona(d.debitoreId).nome}</strong> per{' '}
                     <strong>{persona(d.creditoreId).nome}</strong>:{' '}
@@ -404,17 +408,7 @@ function Statistiche() {
                 <Box key={u.id}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Avatar
-                        sx={{
-                          bgcolor: u.coloreAvatar,
-                          width: 28,
-                          height: 28,
-                          fontSize: '0.75rem',
-                          fontWeight: 700,
-                        }}
-                      >
-                        {u.nome[0]}
-                      </Avatar>
+                      <AvatarPersona persona={u} size={28} />
                       <Box>
                         <Typography variant="body2" sx={{ fontWeight: 600 }}>
                           {u.nome}
@@ -462,17 +456,7 @@ function Statistiche() {
                 <Box key={u.id}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Avatar
-                        sx={{
-                          bgcolor: u.coloreAvatar,
-                          width: 28,
-                          height: 28,
-                          fontSize: '0.75rem',
-                          fontWeight: 700,
-                        }}
-                      >
-                        {u.nome[0]}
-                      </Avatar>
+                      <AvatarPersona persona={u} size={28} />
                       <Typography variant="body2" sx={{ fontWeight: 600 }}>
                         {u.nome}
                       </Typography>
@@ -531,6 +515,7 @@ function Statistiche() {
                   </Box>
                   <LinearProgress
                     variant="determinate"
+                    aria-label={task.titolo}
                     value={tasso}
                     color={tasso >= 80 ? 'success' : tasso >= 50 ? 'warning' : 'error'}
                     sx={{ mt: 0.75, height: 6, borderRadius: 3, bgcolor: 'action.hover' }}

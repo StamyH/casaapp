@@ -12,12 +12,15 @@ test('i dati non lasciano il telefono: nessuna richiesta ad altri siti', async (
     (r) =>
       new URL(r.url()).host !== 'localhost:4801' && !r.url().startsWith('data:') && esterne.push(r.url()),
   );
-  page.on('console', (m) => m.type() === 'error' && errori.push(m.text()));
+  // Cambiare pagina in fretta interrompe il service worker: lo prova installazione.spec.js
+  page.on(
+    'console',
+    (m) => m.type() === 'error' && !m.text().includes('service worker') && errori.push(m.text()),
+  );
   await apri({ casaapp_spese: [spesa()] });
   for (const pagina of PAGINE) {
     await page.goto(pagina);
     await expect(page.getByRole('banner')).toBeVisible();
-    await page.waitForLoadState('networkidle'); // cambiare pagina prima interrompe il service worker
   }
   expect(esterne).toEqual([]);
   // GitHub Pages risponde 404 ai link diretti e poi apre la pagina

@@ -7,14 +7,12 @@ import { useAttivita } from '../../context/AttivitaContext';
 import { useApp } from '../../context/AppContext';
 import { useImpostazioni } from '../../context/ImpostazioniContext';
 import { cadeIl, oggiLocale } from '../../utils/helpers';
+import { sfumatura } from '../../tema';
 
 function RiepilogoAttivita() {
   const { attivita, storicoCompletamenti } = useAttivita();
   const { utenteAttivo, utenti } = useApp();
   const { impostazioni } = useImpostazioni();
-
-  const coloreApp = utenteAttivo?.coloreApp || '#5C6BC0';
-  const coloreSecondario = utenteAttivo?.coloreSecondario || '#26A69A';
 
   const oggi = new Date();
   const oggiStr = oggiLocale();
@@ -52,7 +50,7 @@ function RiepilogoAttivita() {
       sx={{
         mb: 3,
         borderRadius: 3,
-        background: `linear-gradient(135deg, ${coloreApp} 0%, ${coloreSecondario} 100%)`,
+        background: sfumatura(utenteAttivo?.coloreApp, utenteAttivo?.coloreSecondario),
         color: 'white',
       }}
     >
@@ -64,7 +62,6 @@ function RiepilogoAttivita() {
             <Typography
               variant="subtitle2"
               sx={{
-                opacity: tuttoFatto && !espanso ? 1 : 0.8,
                 textTransform: 'capitalize',
                 fontWeight: tuttoFatto && !espanso ? 700 : 400,
               }}
@@ -75,8 +72,10 @@ function RiepilogoAttivita() {
           {tuttoFatto && (
             <IconButton
               size="small"
+              aria-label="Dettagli di oggi"
+              aria-expanded={espanso}
               onClick={() => setEspanso((p) => !p)}
-              sx={{ color: 'rgba(255,255,255,0.8)', p: 0.5 }}
+              sx={{ color: 'white' }}
             >
               {espanso ? (
                 <ExpandLessRoundedIcon fontSize="small" />
@@ -114,16 +113,12 @@ function RiepilogoAttivita() {
             <Box sx={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
               {utenti.map((u) => (
                 <Box key={u.id}>
-                  <Typography variant="caption" sx={{ opacity: 0.8 }}>
-                    Completate da {u.nome}
-                  </Typography>
+                  <Typography variant="caption">Completate da {u.nome}</Typography>
                   <Typography sx={{ fontWeight: 700 }}>{fatteDa(u.id)} oggi</Typography>
                 </Box>
               ))}
               <Box>
-                <Typography variant="caption" sx={{ opacity: 0.8 }}>
-                  Questa settimana
-                </Typography>
+                <Typography variant="caption">Questa settimana</Typography>
                 <Typography sx={{ fontWeight: 700 }}>{totaleSettimana} totali</Typography>
               </Box>
             </Box>

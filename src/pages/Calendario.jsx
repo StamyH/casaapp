@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Box, Typography, IconButton, Divider, Checkbox, Fab } from '@mui/material';
+import { Box, ButtonBase, Typography, IconButton, Divider, Checkbox, Fab } from '@mui/material';
 import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
@@ -9,6 +9,7 @@ import { useApp } from '../context/AppContext';
 import { useImpostazioni } from '../context/ImpostazioniContext';
 import { completamentoDel, getAttivitaPerData, oggiLocale, periodo } from '../utils/helpers';
 import AggiuntaTask from '../components/Attivita/AggiuntaTask';
+import { COLORE_NEUTRO } from '../tema';
 
 const NOMI_GIORNI = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
 
@@ -90,13 +91,13 @@ function Calendario() {
           mb: 1.5,
         }}
       >
-        <IconButton onClick={prevMese} size="small">
+        <IconButton aria-label="Mese precedente" onClick={prevMese} size="small">
           <ChevronLeftRoundedIcon />
         </IconButton>
         <Typography variant="subtitle1" sx={{ fontWeight: 700, textTransform: 'capitalize' }}>
           {nomeMese}
         </Typography>
-        <IconButton onClick={nextMese} size="small">
+        <IconButton aria-label="Mese successivo" onClick={nextMese} size="small">
           <ChevronRightRoundedIcon />
         </IconButton>
       </Box>
@@ -107,7 +108,7 @@ function Calendario() {
           <Typography
             key={g}
             variant="caption"
-            sx={{ color: 'text.secondary', fontWeight: 700, textAlign: 'center', fontSize: '0.65rem' }}
+            sx={{ color: 'text.secondary', fontWeight: 700, textAlign: 'center', fontSize: '0.7rem' }}
           >
             {g}
           </Typography>
@@ -117,7 +118,7 @@ function Calendario() {
       {/* Griglia giorni — compatta */}
       <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '2px', mb: 2 }}>
         {giorni.map((data, i) => {
-          if (!data) return <Box key={`e-${i}`} sx={{ height: 40 }} />;
+          if (!data) return <Box key={`e-${i}`} sx={{ height: 44 }} />;
 
           const tasksDelGiorno = getAttivitaPerData(attivita, data);
           const isOggi = data === oggi;
@@ -149,11 +150,13 @@ function Calendario() {
           ).slice(0, 3);
 
           return (
-            <Box
+            <ButtonBase
               key={data}
+              aria-pressed={isSel}
+              aria-label={`${new Date(data + 'T00:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}, ${tasksDelGiorno.length} attività`}
               onClick={() => setDataSelezionata(data)}
               sx={{
-                height: 40,
+                height: 44,
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
@@ -196,7 +199,7 @@ function Calendario() {
                   ))}
                 </Box>
               )}
-            </Box>
+            </ButtonBase>
           );
         })}
       </Box>
@@ -269,29 +272,27 @@ function Calendario() {
           {attivitaGiorno.map((task) => (
             <Box
               key={task.id}
-              onClick={() => apriModifica(task)}
               sx={{
                 display: 'flex',
                 alignItems: 'center',
                 gap: 1,
                 p: 1.5,
                 borderRadius: 2,
-                cursor: 'pointer',
                 bgcolor: 'action.hover',
-                opacity: fatta(task, dataSelezionata) ? 0.6 : 1,
-                '&:hover': { bgcolor: 'action.selected' },
               }}
             >
               <Checkbox
                 checked={fatta(task, dataSelezionata)}
                 disabled={periodo(task.frequenza, dataSelezionata) !== periodo(task.frequenza, oggi)}
                 slotProps={{ input: { 'aria-label': task.titolo } }}
-                onClick={(e) => e.stopPropagation()}
                 onChange={() => toggleAttivita(task.id, utenteAttivo?.id)}
                 size="small"
                 sx={{ p: 0.5, '&.Mui-checked': { color: 'success.main' } }}
               />
-              <Box sx={{ flex: 1, minWidth: 0 }}>
+              <ButtonBase
+                onClick={() => apriModifica(task)}
+                sx={{ flex: 1, minWidth: 0, minHeight: 44, display: 'block', textAlign: 'left' }}
+              >
                 <Typography
                   variant="body2"
                   noWrap
@@ -311,14 +312,14 @@ function Calendario() {
                         ? 'Mensile'
                         : '📌 Una tantum'}
                 </Typography>
-              </Box>
+              </ButtonBase>
               <Box
                 sx={{
                   width: 10,
                   height: 10,
                   borderRadius: '50%',
                   flexShrink: 0,
-                  bgcolor: task.assegnatoId ? persona(task.assegnatoId).coloreAvatar : 'text.disabled',
+                  bgcolor: task.assegnatoId ? persona(task.assegnatoId).coloreAvatar : COLORE_NEUTRO,
                 }}
               />
             </Box>
@@ -327,6 +328,7 @@ function Calendario() {
       )}
 
       <Fab
+        aria-label="Aggiungi attività"
         color="primary"
         size="medium"
         onClick={apriNuova}

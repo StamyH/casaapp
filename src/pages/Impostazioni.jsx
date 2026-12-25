@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   Box,
   Typography,
@@ -33,6 +33,7 @@ import { useApp } from '../context/AppContext';
 import { useImpostazioni } from '../context/ImpostazioniContext';
 import { creaBackup, leggiBackup, ripristinaBackup } from '../utils/backup';
 import { oggiLocale } from '../utils/helpers';
+import { leggibile, sfumatura } from '../tema';
 
 const VOCI = [
   {
@@ -82,7 +83,6 @@ const VOCI = [
 function Impostazioni() {
   const { utenteAttivo } = useApp();
   const { impostazioni } = useImpostazioni();
-  const navigate = useNavigate();
   const inputRef = useRef(null);
   const [dialogRipristino, setDialogRipristino] = useState(null);
   const [erroreImport, setErroreImport] = useState('');
@@ -128,9 +128,6 @@ function Impostazioni() {
     window.location.reload();
   };
 
-  const coloreApp = utenteAttivo?.coloreApp || '#5C6BC0';
-  const coloreSecondario = utenteAttivo?.coloreSecondario || '#26A69A';
-
   return (
     <Box sx={{ p: 2 }}>
       <Card
@@ -138,25 +135,23 @@ function Impostazioni() {
         sx={{
           mb: 3,
           borderRadius: 3,
-          background: `linear-gradient(135deg, ${coloreApp} 0%, ${coloreSecondario} 100%)`,
+          background: sfumatura(utenteAttivo?.coloreApp, utenteAttivo?.coloreSecondario),
           color: 'white',
         }}
       >
         <CardContent sx={{ p: 2.5 }}>
-          <Typography variant="caption" sx={{ opacity: 0.8 }}>
-            Utente attivo
-          </Typography>
+          <Typography variant="caption">Utente attivo</Typography>
           <Typography variant="h6" sx={{ fontWeight: 700 }}>
             👤 {utenteAttivo?.nome}
           </Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <Typography variant="caption" sx={{ opacity: 0.8 }}>
-              {impostazioni.nomeCasa}
-            </Typography>
+            <Typography variant="caption">{impostazioni.nomeCasa}</Typography>
             <IconButton
               size="small"
-              onClick={() => navigate('/impostazioni/casa')}
-              sx={{ color: 'rgba(255,255,255,0.7)', p: 0.25 }}
+              aria-label="Modifica il nome della casa"
+              component={Link}
+              to="/impostazioni/casa"
+              sx={{ color: 'white' }}
             >
               <EditRoundedIcon sx={{ fontSize: 14 }} />
             </IconButton>
@@ -168,9 +163,9 @@ function Impostazioni() {
         <List disablePadding>
           {VOCI.map((voce, i) => (
             <React.Fragment key={voce.path}>
-              {i > 0 && <Divider />}
+              {i > 0 && <Divider component="li" aria-hidden />}
               <ListItem disablePadding>
-                <ListItemButton onClick={() => navigate(voce.path)} sx={{ py: 1.5, px: 2 }}>
+                <ListItemButton component={Link} to={voce.path} sx={{ py: 1.5, px: 2 }}>
                   <ListItemIcon sx={{ minWidth: 44 }}>
                     <Box
                       sx={{
@@ -181,7 +176,7 @@ function Impostazioni() {
                         alignItems: 'center',
                         justifyContent: 'center',
                         bgcolor: `${voce.colore}20`,
-                        color: voce.colore,
+                        color: (t) => leggibile(voce.colore, t.palette.mode),
                       }}
                     >
                       {voce.icona}
@@ -191,7 +186,7 @@ function Impostazioni() {
                     primary={<Typography sx={{ fontWeight: 600 }}>{voce.titolo}</Typography>}
                     secondary={voce.descrizione}
                   />
-                  <ChevronRightRoundedIcon sx={{ color: 'text.disabled' }} />
+                  <ChevronRightRoundedIcon sx={{ color: 'text.secondary' }} />
                 </ListItemButton>
               </ListItem>
             </React.Fragment>

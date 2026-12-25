@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Box, TextField, Typography, Chip, IconButton } from '@mui/material';
+import { Box, TextField, Typography, IconButton } from '@mui/material';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import { useImpostazioni } from '../context/ImpostazioniContext';
 import { useSpese } from '../context/SpeseContext';
+import ChipRimovibile from '../components/ChipRimovibile';
 
 function ImpostazioniCategorie() {
   const { impostazioni, aggiornaImpostazioni } = useImpostazioni();
@@ -43,11 +44,10 @@ function ImpostazioniCategorie() {
 
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 3 }}>
         {impostazioni.categorie.map((cat) => (
-          <Chip
+          <ChipRimovibile
             key={cat.nome}
             label={`${cat.icona} ${cat.nome.charAt(0).toUpperCase() + cat.nome.slice(1)}`}
-            onDelete={impostazioni.categorie.length > 1 ? () => elimina(cat) : undefined}
-            sx={{ fontWeight: 600 }}
+            onRimuovi={impostazioni.categorie.length > 1 ? () => elimina(cat) : undefined}
           />
         ))}
       </Box>
@@ -84,11 +84,12 @@ function ImpostazioniCategorie() {
         />
         <IconButton
           color="primary"
+          aria-label="Aggiungi categoria"
           onClick={aggiungi}
           disabled={!nuovaCategoria.trim()}
           sx={{
             bgcolor: 'primary.main',
-            color: 'white',
+            color: 'primary.contrastText',
             borderRadius: 2,
             '&:hover': { bgcolor: 'primary.dark' },
             mt: 0.25,

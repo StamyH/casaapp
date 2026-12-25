@@ -18,8 +18,8 @@ test('un’emoji composta non viene tagliata', async ({ page, apri }) => {
   await apri({}, 'impostazioni/categorie');
   await page.getByLabel('Emoji').pressSequentially('👨‍👩‍👧');
   await expect(page.getByLabel('Emoji')).toHaveValue('👨‍👩‍👧');
-  await page.getByLabel(/categoria/i).fill('famiglia');
-  await page.getByLabel(/categoria/i).press('Enter');
+  await page.getByRole('textbox', { name: 'Nuova categoria' }).fill('famiglia');
+  await page.getByRole('textbox', { name: 'Nuova categoria' }).press('Enter');
   await expect
     .poll(async () => (await leggi(page, 'casaapp_impostazioni')).categorie.at(-1))
     .toEqual({ nome: 'famiglia', icona: '👨‍👩‍👧' });

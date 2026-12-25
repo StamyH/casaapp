@@ -44,6 +44,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/).
 
 ### Modificato
 
+- 25/12 — Accessibilità WCAG 2.2 AA: ogni pulsante ha un nome per VoiceOver, i colori si leggono sempre
+  (anche arancione e azzurro, in chiaro e in scuro), niente da toccare sotto i 44 px.
+- 25/12 — La barra in basso e le schede della Home sono link veri.
+- 25/12 — Nel menu laterale i colori già presi da altri non si possono scegliere, come nella pagina Tema.
+- 25/12 — I dati sono legati alle persone e non ai nomi, e gli importi sono in centesimi. La conversione è
+  automatica al primo avvio; i dati di prima restano in una copia sul telefono.
 - 25/12 — Vite e Vitest al posto di Create React App; TypeScript per la logica; ESLint e Prettier.
 - 25/12 — Ogni pull request passa anche da Lighthouse, controllo delle librerie e prove su Safari simulato.
 - 25/12 — Statistiche mostra le quote delle spese del mese, senza i saldi: per i debiti si guarda la Home.

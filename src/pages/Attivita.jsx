@@ -6,7 +6,6 @@ import {
   Typography,
   MenuItem,
   TextField,
-  Collapse,
   Button,
   Chip,
   Switch,
@@ -15,14 +14,13 @@ import {
 } from '@mui/material';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import FilterListRoundedIcon from '@mui/icons-material/FilterListRounded';
-import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
-import ExpandLessRoundedIcon from '@mui/icons-material/ExpandLessRounded';
 import { useAttivita } from '../context/AttivitaContext';
 import { useApp } from '../context/AppContext';
 import { formattaData } from '../utils/helpers';
 import TaskList from '../components/Attivita/TaskList';
 import AggiuntaTask from '../components/Attivita/AggiuntaTask';
 import RiepilogoAttivita from '../components/Attivita/RiepilogoAttivita';
+import Apribile from '../components/Apribile';
 
 const ORDINAMENTI = [
   { value: 'priorita', label: 'Priorità' },
@@ -90,58 +88,47 @@ function Attivita() {
       <RiepilogoAttivita />
 
       {/* Banner filtri */}
-      <Box
-        onClick={() => setFiltriAperti((p) => !p)}
+      <Apribile
+        aperto={filtriAperti}
+        onCambia={() => setFiltriAperti((p) => !p)}
+        titolo={
+          <>
+            <FilterListRoundedIcon
+              sx={{ fontSize: '1.1rem', color: filtriAttiviCount > 0 ? 'primary.main' : 'text.secondary' }}
+            />
+            <Typography
+              variant="body2"
+              sx={{ fontWeight: 600, color: filtriAttiviCount > 0 ? 'primary.main' : 'text.primary' }}
+            >
+              Filtri e ordinamento
+            </Typography>
+            {filtriAttiviCount > 0 && (
+              <Chip
+                label={`${filtriAttiviCount} attivo${filtriAttiviCount > 1 ? 'i' : ''}`}
+                size="small"
+                color="primary"
+                sx={{ height: 20, fontSize: '0.65rem' }}
+              />
+            )}
+            {filtriModificati && (
+              <Chip
+                label="non applicato"
+                size="small"
+                color="warning"
+                sx={{ height: 20, fontSize: '0.65rem' }}
+              />
+            )}
+          </>
+        }
         sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
           p: 1.5,
           mb: 1.5,
           borderRadius: 3,
           border: '1px solid',
           borderColor: filtriAttiviCount > 0 ? 'primary.main' : 'divider',
-          cursor: 'pointer',
-          bgcolor: filtriAttiviCount > 0 ? 'primary.light' : 'background.paper',
-          transition: 'background-color 220ms var(--ease-out), border-color 220ms var(--ease-out)',
+          bgcolor: filtriAttiviCount > 0 ? 'action.selected' : 'background.paper',
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <FilterListRoundedIcon
-            sx={{ fontSize: '1.1rem', color: filtriAttiviCount > 0 ? 'primary.main' : 'text.secondary' }}
-          />
-          <Typography
-            variant="body2"
-            sx={{ fontWeight: 600, color: filtriAttiviCount > 0 ? 'primary.main' : 'text.primary' }}
-          >
-            Filtri e ordinamento
-          </Typography>
-          {filtriAttiviCount > 0 && (
-            <Chip
-              label={`${filtriAttiviCount} attivo${filtriAttiviCount > 1 ? 'i' : ''}`}
-              size="small"
-              color="primary"
-              sx={{ height: 20, fontSize: '0.65rem' }}
-            />
-          )}
-          {filtriModificati && (
-            <Chip
-              label="non applicato"
-              size="small"
-              color="warning"
-              sx={{ height: 20, fontSize: '0.65rem' }}
-            />
-          )}
-        </Box>
-        {filtriAperti ? (
-          <ExpandLessRoundedIcon sx={{ color: 'text.secondary' }} />
-        ) : (
-          <ExpandMoreRoundedIcon sx={{ color: 'text.secondary' }} />
-        )}
-      </Box>
-
-      {/* Pannello filtri */}
-      <Collapse in={filtriAperti}>
         <Box
           sx={{
             p: 2,
@@ -255,7 +242,7 @@ function Attivita() {
             </Button>
           </Box>
         </Box>
-      </Collapse>
+      </Apribile>
 
       <TaskList
         attivita={attivitaElaborate}
@@ -265,31 +252,19 @@ function Attivita() {
 
       {storicoCompletamenti.length > 0 && (
         <Box sx={{ mt: 3 }}>
-          <Box
-            onClick={() => setStoricoAperto((p) => !p)}
-            sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              cursor: 'pointer',
-              mb: 1,
-            }}
-          >
-            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.secondary' }}>
-              📋 Storico completamenti
-            </Typography>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                {storicoCompletamenti.length}
+          <Apribile
+            aperto={storicoAperto}
+            onCambia={() => setStoricoAperto((p) => !p)}
+            titolo={
+              <Typography
+                variant="subtitle2"
+                component="span"
+                sx={{ fontWeight: 700, color: 'text.secondary' }}
+              >
+                📋 Storico completamenti ({storicoCompletamenti.length})
               </Typography>
-              {storicoAperto ? (
-                <ExpandLessRoundedIcon sx={{ color: 'text.secondary', fontSize: '1.1rem' }} />
-              ) : (
-                <ExpandMoreRoundedIcon sx={{ color: 'text.secondary', fontSize: '1.1rem' }} />
-              )}
-            </Box>
-          </Box>
-          <Collapse in={storicoAperto}>
+            }
+          >
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
               {[...storicoCompletamenti]
                 .reverse()
@@ -320,11 +295,12 @@ function Attivita() {
                   </Box>
                 ))}
             </Box>
-          </Collapse>
+          </Apribile>
         </Box>
       )}
 
       <Fab
+        aria-label="Aggiungi attività"
         color="primary"
         onClick={() => setApriForm(true)}
         sx={{

@@ -4,7 +4,6 @@ import {
   Typography,
   Card,
   CardContent,
-  Avatar,
   IconButton,
   TextField,
   Button,
@@ -20,6 +19,7 @@ import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import DialogEliminaUtente from '../components/DialogEliminaUtente';
 import { useApp, MAX_UTENTI } from '../context/AppContext';
 import { NOME_DOPPIO } from '../utils/helpers';
+import AvatarPersona from '../components/AvatarPersona';
 
 function ImpostazioniUtenti() {
   const { utenti, utenteAttivo, aggiungiUtente, modificaUtente } = useApp();
@@ -69,7 +69,7 @@ function ImpostazioniUtenti() {
             {i > 0 && <Divider />}
             <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                <Avatar sx={{ bgcolor: u.coloreAvatar, fontWeight: 700 }}>{u.nome[0]}</Avatar>
+                <AvatarPersona persona={u} />
                 <Box sx={{ flex: 1 }}>
                   <Typography sx={{ fontWeight: 600 }}>{u.nome}</Typography>
                   {u.id === utenteAttivo?.id && (

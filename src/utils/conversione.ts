@@ -11,7 +11,12 @@ const testo = (v: unknown) => (typeof v === 'string' ? v : '');
 
 // Dal formato 1 (nomi, euro, "completato") al formato 2 (id, centesimi, spunte con la data)
 export function converti(dati: Dati): Dati {
-  const persone = oggetti(dati.casaapp_utenti).map((u) => ({ ...u })) as Utente[];
+  // Un colore che non è un colore farebbe cadere la grafica: si torna a quello di partenza
+  const colore = ([campo, v]: [string, unknown]) =>
+    !campo.startsWith('colore') || /^#[0-9a-f]{6}$/i.test(String(v));
+  const persone = oggetti(dati.casaapp_utenti).map((u) =>
+    Object.fromEntries(Object.entries(u).filter(colore)),
+  ) as Utente[];
   const nessuna = persone.length === 0;
 
   const idDi = (nome: string) => {

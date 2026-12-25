@@ -12,10 +12,7 @@ module.exports = defineConfig({
     locale: 'it-IT',
     timezoneId: 'Europe/Rome',
   },
-  projects: [
-    { name: 'Chrome' },
-    { name: 'iPhone', use: devices['iPhone 15'] },
-  ],
+  projects: [{ name: 'Chrome' }, { name: 'iPhone', use: devices['iPhone 15'] }],
   webServer: {
     command: 'npm run build && node tests/server.mjs',
     url: 'http://localhost:4801/casaapp/',

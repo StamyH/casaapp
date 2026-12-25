@@ -11,26 +11,25 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  Collapse,
-  IconButton,
   ToggleButton,
   ToggleButtonGroup,
 } from '@mui/material';
 import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
-import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
-import ExpandLessRoundedIcon from '@mui/icons-material/ExpandLessRounded';
 import { formattaImporto, calcolaDebiti, formattaData, isSaldo, oggiLocale } from '../../utils/helpers';
 import { useSpese } from '../../context/SpeseContext';
 import { useApp } from '../../context/AppContext';
 import { useImpostazioni } from '../../context/ImpostazioniContext';
+import { sfumatura } from '../../tema';
+import Apribile from '../Apribile';
+import ChipRimovibile from '../ChipRimovibile';
 
 const STILE_SALDA = {
-  bgcolor: 'rgba(255,255,255,0.25)',
+  bgcolor: 'rgba(0,0,0,0.2)',
   color: 'white',
   fontWeight: 700,
   borderRadius: 3,
-  '&:hover': { bgcolor: 'rgba(255,255,255,0.35)' },
-  '&.Mui-disabled': { bgcolor: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.4)' },
+  '&:hover': { bgcolor: 'rgba(0,0,0,0.3)' },
+  '&.Mui-disabled': { bgcolor: 'rgba(0,0,0,0.1)', color: 'rgba(255,255,255,0.6)' },
 };
 
 function BottoneSalda({ onClick, disabled }) {
@@ -51,9 +50,6 @@ function Bilancio() {
   const [dialogCategorie, setDialogCategorie] = useState(false);
   const [storicoAperto, setStoricoAperto] = useState(false);
   const [quotaAperta, setQuotaAperta] = useState(false);
-
-  const coloreApp = utenteAttivo?.coloreApp || '#5C6BC0';
-  const coloreSecondario = utenteAttivo?.coloreSecondario || '#26A69A';
 
   const categoriePresenti = [...new Set(spese.filter((s) => !isSaldo(s)).map((s) => s.categoria))];
   const speseFiltrate = useMemo(
@@ -103,12 +99,12 @@ function Bilancio() {
         sx={{
           mb: 3,
           borderRadius: 3,
-          background: `linear-gradient(135deg, ${coloreApp} 0%, ${coloreSecondario} 100%)`,
+          background: sfumatura(utenteAttivo?.coloreApp, utenteAttivo?.coloreSecondario),
           color: 'white',
         }}
       >
         <CardContent sx={{ p: 3 }}>
-          <Typography variant="subtitle2" sx={{ opacity: 0.8, mb: 1.5 }}>
+          <Typography variant="subtitle2" sx={{ mb: 1.5 }}>
             📊 Bilancio
           </Typography>
 
@@ -117,18 +113,19 @@ function Bilancio() {
             <ToggleButtonGroup
               value={modalitaFiltro}
               exclusive
+              aria-label="Categorie nel bilancio"
               onChange={(e, val) => {
                 if (val) setModalitaFiltro(val);
               }}
               size="small"
               sx={{
                 '& .MuiToggleButton-root': {
-                  color: 'rgba(255,255,255,0.7)',
-                  borderColor: 'rgba(255,255,255,0.3)',
+                  color: 'white',
+                  borderColor: 'rgba(255,255,255,0.4)',
                   fontSize: '0.75rem',
                   py: 0.5,
-                  '&.Mui-selected': { bgcolor: 'rgba(255,255,255,0.25)', color: 'white', fontWeight: 700 },
-                  '&:hover': { bgcolor: 'rgba(255,255,255,0.15)' },
+                  '&.Mui-selected': { bgcolor: 'rgba(0,0,0,0.25)', color: 'white', fontWeight: 700 },
+                  '&:hover': { bgcolor: 'rgba(0,0,0,0.15)' },
                 },
               }}
             >
@@ -149,17 +146,14 @@ function Bilancio() {
           {filtroAttivo && (
             <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', mb: 2 }}>
               {categorieSelezionate.map((cat) => (
-                <Chip
+                <ChipRimovibile
                   key={cat}
                   label={`${iconaCategoria(cat)} ${cat}`}
-                  size="small"
-                  onDelete={() => setCategorieSelezionate((prev) => prev.filter((c) => c !== cat))}
+                  onRimuovi={() => setCategorieSelezionate((prev) => prev.filter((c) => c !== cat))}
                   sx={{
-                    bgcolor: 'rgba(255,255,255,0.2)',
+                    bgcolor: 'rgba(0,0,0,0.2)',
                     color: 'white',
-                    fontWeight: 600,
-                    fontSize: '0.7rem',
-                    '& .MuiChip-deleteIcon': { color: 'rgba(255,255,255,0.7)' },
+                    '& .MuiIconButton-root': { color: 'white' },
                   }}
                 />
               ))}
@@ -167,7 +161,7 @@ function Bilancio() {
           )}
 
           {filtroAttivo && !inPari && (
-            <Typography variant="caption" sx={{ opacity: 0.75, display: 'block', mb: 1 }}>
+            <Typography variant="caption" sx={{ display: 'block', mb: 1 }}>
               Rimuovi il filtro categoria per poter saldare il debito totale
             </Typography>
           )}
@@ -205,29 +199,15 @@ function Bilancio() {
           <Divider sx={{ borderColor: 'rgba(255,255,255,0.2)', my: 2 }} />
 
           {/* Quote pagate — retraibile */}
-          <Box
-            onClick={() => setQuotaAperta((p) => !p)}
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              cursor: 'pointer',
-              mb: quotaAperta ? 1 : 0,
-              opacity: 0.85,
-            }}
+          <Apribile
+            titolo={
+              <Typography variant="caption" sx={{ fontWeight: 600 }}>
+                💰 Quote pagate ({utenti.length})
+              </Typography>
+            }
+            aperto={quotaAperta}
+            onCambia={() => setQuotaAperta((p) => !p)}
           >
-            <Typography variant="caption" sx={{ fontWeight: 600 }}>
-              💰 Quote pagate ({utenti.length})
-            </Typography>
-            <IconButton size="small" sx={{ color: 'white', p: 0 }}>
-              {quotaAperta ? (
-                <ExpandLessRoundedIcon fontSize="small" />
-              ) : (
-                <ExpandMoreRoundedIcon fontSize="small" />
-              )}
-            </IconButton>
-          </Box>
-          <Collapse in={quotaAperta}>
             <Box
               sx={{
                 display: 'flex',
@@ -246,32 +226,19 @@ function Bilancio() {
                 </Box>
               ))}
             </Box>
-          </Collapse>
+          </Apribile>
 
           {storicoSaldi.length > 0 && (
             <>
-              <Box
-                onClick={() => setStoricoAperto((p) => !p)}
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  cursor: 'pointer',
-                  opacity: 0.85,
-                }}
+              <Apribile
+                titolo={
+                  <Typography variant="caption" sx={{ fontWeight: 600 }}>
+                    💳 Storico saldi ({storicoSaldi.length})
+                  </Typography>
+                }
+                aperto={storicoAperto}
+                onCambia={() => setStoricoAperto((p) => !p)}
               >
-                <Typography variant="caption" sx={{ fontWeight: 600 }}>
-                  💳 Storico saldi ({storicoSaldi.length})
-                </Typography>
-                <IconButton size="small" sx={{ color: 'white', p: 0 }}>
-                  {storicoAperto ? (
-                    <ExpandLessRoundedIcon fontSize="small" />
-                  ) : (
-                    <ExpandMoreRoundedIcon fontSize="small" />
-                  )}
-                </IconButton>
-              </Box>
-              <Collapse in={storicoAperto}>
                 <Box sx={{ mt: 1, display: 'flex', flexDirection: 'column', gap: 0.75 }}>
                   {storicoSaldi.map((s) => (
                     <Box
@@ -286,17 +253,14 @@ function Bilancio() {
                         <Typography variant="caption" sx={{ fontWeight: 700 }}>
                           {formattaImporto(s.centesimi)}
                         </Typography>
-                        <Typography
-                          variant="caption"
-                          sx={{ opacity: 0.7, display: 'block', fontSize: '0.6rem' }}
-                        >
+                        <Typography variant="caption" sx={{ display: 'block', fontSize: '0.6rem' }}>
                           {formattaData(s.data)}
                         </Typography>
                       </Box>
                     </Box>
                   ))}
                 </Box>
-              </Collapse>
+              </Apribile>
             </>
           )}
         </CardContent>
@@ -312,6 +276,7 @@ function Bilancio() {
               return (
                 <Chip
                   key={cat}
+                  aria-pressed={selezionata}
                   label={`${iconaCategoria(cat)} ${cat.charAt(0).toUpperCase() + cat.slice(1)}`}
                   onClick={() =>
                     setCategorieSelezionate((prev) =>

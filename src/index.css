@@ -31,6 +31,12 @@ h6 {
   user-select: text;
 }
 
+/* I link hanno lo stile dell'elemento, non quello del browser */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
 /* Rimuove il flash blu al tap su iOS */
 * {
   -webkit-tap-highlight-color: transparent;

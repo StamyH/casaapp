@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { AppBar, Toolbar, Typography, Avatar, IconButton, Box } from '@mui/material';
+import { AppBar, Toolbar, Typography, IconButton, Box } from '@mui/material';
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import { useApp } from '../../context/AppContext';
 import ImpostazioniDrawer from '../ImpostazioniDrawer';
+import AvatarPersona from '../AvatarPersona';
 
 const TITOLI = {
   '/': 'Home',
@@ -17,6 +18,7 @@ const TITOLI = {
   '/impostazioni/utenti': 'Utenti',
   '/impostazioni/categorie': 'Categorie spese',
   '/impostazioni/casa': 'La tua casa',
+  '/impostazioni/backend': 'Sincronizzazione',
 };
 
 function Navbar() {
@@ -45,13 +47,19 @@ function Navbar() {
         <Toolbar sx={{ justifyContent: 'space-between' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             {isSottoPagina && (
-              <IconButton onClick={() => navigate(-1)} size="small" sx={{ color: 'text.primary' }}>
+              <IconButton
+                aria-label="Indietro"
+                onClick={() => navigate(-1)}
+                size="small"
+                sx={{ color: 'text.primary' }}
+              >
                 <ArrowBackRoundedIcon />
               </IconButton>
             )}
             <Typography
               key={titolo}
               variant="h6"
+              component="h1"
               sx={{
                 fontWeight: 700,
                 color: 'text.primary',
@@ -69,19 +77,15 @@ function Navbar() {
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               {utenteAttivo?.nome}
             </Typography>
-            <IconButton onClick={() => setDrawerAperto(true)} size="small">
-              <Avatar
-                sx={{
-                  width: 34,
-                  height: 34,
-                  bgcolor: utenteAttivo?.coloreAvatar,
-                  fontSize: '0.9rem',
-                  fontWeight: 700,
-                }}
+            {utenteAttivo && (
+              <IconButton
+                aria-label={`Menu di ${utenteAttivo.nome}`}
+                onClick={() => setDrawerAperto(true)}
+                size="small"
               >
-                {utenteAttivo?.nome?.[0]}
-              </Avatar>
-            </IconButton>
+                <AvatarPersona persona={utenteAttivo} size={34} />
+              </IconButton>
+            )}
           </Box>
         </Toolbar>
       </AppBar>

@@ -152,14 +152,16 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
         anchor="bottom"
         open={aperto}
         onClose={handleChiudi}
-        slotProps={{ paper: { sx: { borderRadius: '24px 24px 0 0', maxHeight: '92vh' } } }}
+        slotProps={{
+          paper: { 'aria-label': 'Spesa', sx: { borderRadius: '24px 24px 0 0', maxHeight: '92vh' } },
+        }}
       >
         <Box sx={{ p: 3, overflowY: 'auto' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
             <Typography variant="h6" sx={{ fontWeight: 700 }}>
               {spesaInModifica ? '✏️ Modifica spesa' : '💸 Nuova spesa'}
             </Typography>
-            <IconButton onClick={handleChiudi} size="small">
+            <IconButton aria-label="Chiudi" onClick={handleChiudi} size="small">
               <CloseRoundedIcon />
             </IconButton>
           </Box>
@@ -244,6 +246,7 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
                   <Chip
                     key={u.id}
                     label={persona(u.id).nome}
+                    aria-pressed={form.altriId.includes(u.id)}
                     onClick={() => togglePartecipante(u.id)}
                     color={form.altriId.includes(u.id) ? 'primary' : 'default'}
                     variant={form.altriId.includes(u.id) ? 'filled' : 'outlined'}
@@ -280,6 +283,7 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
           ) : (
             <ToggleButtonGroup
               value={form.divisione}
+              aria-label="Come dividere"
               exclusive
               onChange={(e, val) => val && aggiorna('divisione', val)}
               fullWidth
@@ -304,6 +308,7 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
                 </Typography>
               </Box>
               <Slider
+                aria-label={`Parte di ${persona(form.pagatoreId).nome}`}
                 value={form.percentuale}
                 onChange={(e, val) => aggiorna('percentuale', val)}
                 min={0}
@@ -392,7 +397,7 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
                 gap: 1,
               }}
             >
-              <Typography variant="body2" sx={{ fontWeight: 700, color: 'error.contrastText' }}>
+              <Typography variant="body2" sx={{ fontWeight: 700, color: 'error.dark' }}>
                 Sei sicuro di voler eliminare questa spesa?
               </Typography>
               <Box sx={{ display: 'flex', gap: 1 }}>
@@ -400,7 +405,7 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
                   fullWidth
                   variant="outlined"
                   onClick={() => setConfermaElimina(false)}
-                  sx={{ borderColor: 'error.contrastText', color: 'error.contrastText' }}
+                  sx={{ borderColor: 'error.dark', color: 'error.dark' }}
                 >
                   Annulla
                 </Button>

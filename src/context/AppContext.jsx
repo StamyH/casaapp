@@ -1,10 +1,11 @@
 import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { aggiornaDati } from '../utils/backup';
+import { COLORE_NEUTRO, COLORI_TEMA } from '../tema';
 
 export const AppContext = createContext();
 
-const COLORI_DEFAULT = ['#5C6BC0', '#26A69A', '#FF7043', '#EC407A', '#AB47BC', '#42A5F5'];
+const COLORI_DEFAULT = COLORI_TEMA.map((c) => c.valore);
 
 // Numero massimo di utenti = numero di colori disponibili
 export const MAX_UTENTI = COLORI_DEFAULT.length;
@@ -30,7 +31,7 @@ export function AppProvider({ children }) {
     const p = persone.find((x) => x.id === id);
     return {
       nome: p ? `${p.nome}${p.eliminato ? ' (eliminato)' : ''}` : 'Sconosciuto',
-      coloreAvatar: p?.coloreAvatar ?? '#90A4AE',
+      coloreAvatar: p?.coloreAvatar ?? COLORE_NEUTRO,
     };
   };
 

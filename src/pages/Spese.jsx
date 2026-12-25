@@ -8,7 +8,6 @@ import {
   TextField,
   IconButton,
   Tooltip,
-  Collapse,
   Button,
   Chip,
   Dialog,
@@ -20,8 +19,6 @@ import {
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import DownloadRoundedIcon from '@mui/icons-material/DownloadRounded';
 import FilterListRoundedIcon from '@mui/icons-material/FilterListRounded';
-import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
-import ExpandLessRoundedIcon from '@mui/icons-material/ExpandLessRounded';
 import { useSpese } from '../context/SpeseContext';
 import { useApp } from '../context/AppContext';
 import { useImpostazioni } from '../context/ImpostazioniContext';
@@ -29,6 +26,7 @@ import SpesaCard from '../components/Spese/SpesaCard';
 import Bilancio from '../components/Spese/Bilancio';
 import AggiuntaSpesa from '../components/Spese/AggiuntaSpesa';
 import { raggruppaPerMese } from '../utils/helpers';
+import Apribile from '../components/Apribile';
 
 const ORDINAMENTI = [
   { value: 'data_desc', label: 'Data (recenti)' },
@@ -136,58 +134,47 @@ function Spese() {
       <Bilancio />
 
       {/* Banner filtri */}
-      <Box
-        onClick={() => setFiltriAperti((p) => !p)}
+      <Apribile
+        aperto={filtriAperti}
+        onCambia={() => setFiltriAperti((p) => !p)}
+        titolo={
+          <>
+            <FilterListRoundedIcon
+              sx={{ fontSize: '1.1rem', color: filtriAttiviCount > 0 ? 'primary.main' : 'text.secondary' }}
+            />
+            <Typography
+              variant="body2"
+              sx={{ fontWeight: 600, color: filtriAttiviCount > 0 ? 'primary.main' : 'text.primary' }}
+            >
+              Filtri e ordinamento
+            </Typography>
+            {filtriAttiviCount > 0 && (
+              <Chip
+                label={`${filtriAttiviCount} attivo${filtriAttiviCount > 1 ? 'i' : ''}`}
+                size="small"
+                color="primary"
+                sx={{ height: 20, fontSize: '0.65rem' }}
+              />
+            )}
+            {filtriModificati && (
+              <Chip
+                label="non applicato"
+                size="small"
+                color="warning"
+                sx={{ height: 20, fontSize: '0.65rem' }}
+              />
+            )}
+          </>
+        }
         sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
           p: 1.5,
           mb: 1.5,
           borderRadius: 3,
           border: '1px solid',
           borderColor: filtriAttiviCount > 0 ? 'primary.main' : 'divider',
-          cursor: 'pointer',
-          bgcolor: filtriAttiviCount > 0 ? 'primary.light' : 'background.paper',
-          transition: 'background-color 220ms var(--ease-out), border-color 220ms var(--ease-out)',
+          bgcolor: filtriAttiviCount > 0 ? 'action.selected' : 'background.paper',
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <FilterListRoundedIcon
-            sx={{ fontSize: '1.1rem', color: filtriAttiviCount > 0 ? 'primary.main' : 'text.secondary' }}
-          />
-          <Typography
-            variant="body2"
-            sx={{ fontWeight: 600, color: filtriAttiviCount > 0 ? 'primary.main' : 'text.primary' }}
-          >
-            Filtri e ordinamento
-          </Typography>
-          {filtriAttiviCount > 0 && (
-            <Chip
-              label={`${filtriAttiviCount} attivo${filtriAttiviCount > 1 ? 'i' : ''}`}
-              size="small"
-              color="primary"
-              sx={{ height: 20, fontSize: '0.65rem' }}
-            />
-          )}
-          {filtriModificati && (
-            <Chip
-              label="non applicato"
-              size="small"
-              color="warning"
-              sx={{ height: 20, fontSize: '0.65rem' }}
-            />
-          )}
-        </Box>
-        {filtriAperti ? (
-          <ExpandLessRoundedIcon sx={{ color: 'text.secondary' }} />
-        ) : (
-          <ExpandMoreRoundedIcon sx={{ color: 'text.secondary' }} />
-        )}
-      </Box>
-
-      {/* Pannello filtri */}
-      <Collapse in={filtriAperti}>
         <Box
           sx={{
             p: 2,
@@ -274,6 +261,7 @@ function Spese() {
             </Button>
             <Tooltip title="Esporta CSV">
               <IconButton
+                aria-label="Esporta CSV"
                 onClick={() => setDialogCSV(true)}
                 size="small"
                 sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2 }}
@@ -283,7 +271,7 @@ function Spese() {
             </Tooltip>
           </Box>
         </Box>
-      </Collapse>
+      </Apribile>
 
       {/* Lista spese raggruppate per mese */}
       {Object.keys(spesePerMese).length === 0 ? (
@@ -315,6 +303,7 @@ function Spese() {
       )}
 
       <Fab
+        aria-label="Aggiungi spesa"
         color="primary"
         onClick={() => setApriForm(true)}
         sx={{

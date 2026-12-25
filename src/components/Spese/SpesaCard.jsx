@@ -6,18 +6,7 @@ import HandshakeRoundedIcon from '@mui/icons-material/HandshakeRounded';
 import { formattaImporto, formattaData, calcolaQuote, isSaldo } from '../../utils/helpers';
 import { useApp } from '../../context/AppContext';
 import { useImpostazioni } from '../../context/ImpostazioniContext';
-
-const PALETTE = [
-  '#66BB6A',
-  '#FFA726',
-  '#5C6BC0',
-  '#78909C',
-  '#EC407A',
-  '#26A69A',
-  '#FF7043',
-  '#AB47BC',
-  '#42A5F5',
-];
+import { COLORI_CATEGORIE, leggibile } from '../../tema';
 
 const DIVISIONE_LABEL = {
   metà: 'Metà/Metà',
@@ -31,7 +20,7 @@ function SpesaCard({ spesa, onModifica, animIndex = 0 }) {
   const { impostazioni } = useImpostazioni();
   const idx = impostazioni.categorie.findIndex((c) => c.nome === spesa.categoria);
   const catObj = impostazioni.categorie[idx] || { nome: spesa.categoria, icona: '📦' };
-  const colore = PALETTE[idx >= 0 ? idx % PALETTE.length : PALETTE.length - 1];
+  const colore = COLORI_CATEGORIE[idx >= 0 ? idx % COLORI_CATEGORIE.length : COLORI_CATEGORIE.length - 1];
 
   const altriId = spesa.partecipantiId.filter((id) => id !== spesa.pagatoreId);
   const quote = calcolaQuote(spesa);
@@ -45,7 +34,6 @@ function SpesaCard({ spesa, onModifica, animIndex = 0 }) {
           borderRadius: 3,
           border: '1px dashed',
           borderColor: 'success.main',
-          opacity: 0.8,
           animationName: 'itemEnter',
           animationDuration: 'var(--dur-md)',
           animationTimingFunction: 'var(--spring-gentle)',
@@ -83,7 +71,7 @@ function SpesaCard({ spesa, onModifica, animIndex = 0 }) {
               size="small"
               aria-label={`Modifica ${spesa.descrizione}`}
               onClick={() => onModifica(spesa)}
-              sx={{ color: 'text.disabled', flexShrink: 0 }}
+              sx={{ color: 'text.secondary', flexShrink: 0 }}
             >
               <EditRoundedIcon fontSize="small" />
             </IconButton>
@@ -136,7 +124,10 @@ function SpesaCard({ spesa, onModifica, animIndex = 0 }) {
                   {spesa.descrizione}
                 </Typography>
                 {spesa.ricorrente && (
-                  <RepeatRoundedIcon sx={{ fontSize: '0.9rem', color: 'text.disabled', flexShrink: 0 }} />
+                  <RepeatRoundedIcon
+                    titleAccess="Ricorrente"
+                    sx={{ fontSize: '0.9rem', color: 'text.secondary', flexShrink: 0 }}
+                  />
                 )}
               </Box>
               <Typography sx={{ fontWeight: 700, color: 'text.primary', ml: 1, flexShrink: 0 }}>
@@ -160,7 +151,11 @@ function SpesaCard({ spesa, onModifica, animIndex = 0 }) {
               <Chip
                 label={altriId.length > 1 ? 'Parti uguali' : DIVISIONE_LABEL[spesa.divisione] || 'Metà/Metà'}
                 size="small"
-                sx={{ bgcolor: `${colore}15`, color: colore, fontWeight: 600 }}
+                sx={{
+                  bgcolor: `${colore}15`,
+                  color: (t) => leggibile(colore, t.palette.mode),
+                  fontWeight: 600,
+                }}
               />
               {altriId.length > 0 && (
                 <Typography variant="caption" sx={{ color: 'text.secondary' }}>

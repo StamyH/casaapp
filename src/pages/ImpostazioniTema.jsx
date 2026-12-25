@@ -1,33 +1,11 @@
 import React from 'react';
-import { Box, Typography, ToggleButton, ToggleButtonGroup, Avatar } from '@mui/material';
+import { Box, Typography, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import LightModeRoundedIcon from '@mui/icons-material/LightModeRounded';
 import DarkModeRoundedIcon from '@mui/icons-material/DarkModeRounded';
 import SettingsBrightnessRoundedIcon from '@mui/icons-material/SettingsBrightnessRounded';
 import { useApp } from '../context/AppContext';
-import { COLORI_TEMA } from '../utils/helpers';
-
-function SelettoreColore({ valore, nome, selezionato, onClick }) {
-  return (
-    <Box
-      onClick={onClick}
-      sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, cursor: 'pointer' }}
-    >
-      <Box
-        sx={{
-          width: 48,
-          height: 48,
-          borderRadius: '50%',
-          bgcolor: valore,
-          border: selezionato ? '3px solid' : '3px solid transparent',
-          borderColor: selezionato ? 'text.primary' : 'transparent',
-          transition: 'all 0.2s ease',
-          '&:hover': { transform: 'scale(1.1)' },
-        }}
-      />
-      <Typography variant="caption">{nome}</Typography>
-    </Box>
-  );
-}
+import SelettoreColore from '../components/SelettoreColore';
+import AvatarPersona from '../components/AvatarPersona';
 
 function ImpostazioniTema() {
   const { utenteAttivo, utenti, modificaUtente } = useApp();
@@ -47,6 +25,7 @@ function ImpostazioniTema() {
         </Typography>
         <ToggleButtonGroup
           value={utenteAttivo.modalita}
+          aria-label="Modalità"
           exclusive
           onChange={(e, val) => val && aggiorna({ modalita: val })}
           fullWidth
@@ -70,17 +49,11 @@ function ImpostazioniTema() {
         <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 2 }}>
           Colore dei pulsanti e degli elementi principali
         </Typography>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
-          {COLORI_TEMA.map((colore) => (
-            <SelettoreColore
-              key={colore.valore}
-              valore={colore.valore}
-              nome={colore.nome}
-              selezionato={utenteAttivo.coloreApp === colore.valore}
-              onClick={() => aggiorna({ coloreApp: colore.valore, coloreSecondario: colore.secondario })}
-            />
-          ))}
-        </Box>
+        <SelettoreColore
+          titolo="Colore dell'app"
+          scelto={utenteAttivo.coloreApp}
+          onScegli={(c) => aggiorna({ coloreApp: c.valore, coloreSecondario: c.secondario })}
+        />
       </Box>
 
       <Box>
@@ -91,48 +64,17 @@ function ImpostazioniTema() {
           Come appari nei task e nelle spese condivise. I colori già usati da altri non sono disponibili.
         </Typography>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
-          <Avatar sx={{ bgcolor: utenteAttivo.coloreAvatar, width: 40, height: 40, fontWeight: 700 }}>
-            {utenteAttivo.nome?.[0]}
-          </Avatar>
+          <AvatarPersona persona={utenteAttivo} size={40} />
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             {utenteAttivo.nome}
           </Typography>
         </Box>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
-          {COLORI_TEMA.map((colore) => {
-            const usatoDaAltro = coloriAvatarAltri.includes(colore.valore);
-            const selezionato = utenteAttivo.coloreAvatar === colore.valore;
-            return (
-              <Box key={colore.valore} sx={{ position: 'relative' }}>
-                <SelettoreColore
-                  valore={colore.valore}
-                  nome={usatoDaAltro && !selezionato ? '🔒' : colore.nome}
-                  selezionato={selezionato}
-                  onClick={() => !usatoDaAltro && aggiorna({ coloreAvatar: colore.valore })}
-                />
-                {usatoDaAltro && !selezionato && (
-                  <Box
-                    sx={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      bottom: 14,
-                      borderRadius: '50%',
-                      bgcolor: 'rgba(0,0,0,0.35)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      pointerEvents: 'none',
-                    }}
-                  >
-                    <Typography sx={{ fontSize: '0.9rem' }}>🔒</Typography>
-                  </Box>
-                )}
-              </Box>
-            );
-          })}
-        </Box>
+        <SelettoreColore
+          titolo="Colore del tuo avatar"
+          scelto={utenteAttivo.coloreAvatar}
+          occupati={coloriAvatarAltri}
+          onScegli={(c) => aggiorna({ coloreAvatar: c.valore })}
+        />
       </Box>
     </Box>
   );

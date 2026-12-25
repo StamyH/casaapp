@@ -37,6 +37,7 @@ class ErrorBoundary extends React.Component {
     if (this.state.errore) {
       return (
         <Box
+          component="main"
           sx={{
             display: 'flex',
             flexDirection: 'column',
@@ -48,8 +49,10 @@ class ErrorBoundary extends React.Component {
             gap: 2,
           }}
         >
-          <Typography variant="h2">😕</Typography>
-          <Typography variant="h6" sx={{ fontWeight: 700 }}>
+          <Typography variant="h2" component="div" aria-hidden>
+            😕
+          </Typography>
+          <Typography variant="h6" component="h1" sx={{ fontWeight: 700 }}>
             Qualcosa è andato storto
           </Typography>
           <Typography variant="body2" sx={{ color: 'text.secondary', maxWidth: 320 }}>
@@ -67,7 +70,7 @@ class ErrorBoundary extends React.Component {
           >
             Reimposta dati app
           </Button>
-          <Typography variant="caption" sx={{ color: 'text.disabled' }}>
+          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
             "Reimposta dati" cancella tutti i dati salvati e ricomincia da capo
           </Typography>
         </Box>

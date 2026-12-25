@@ -4,48 +4,13 @@ import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import { useApp } from '../../context/AppContext';
 import { useAttivita } from '../../context/AttivitaContext';
 import { oggiLocale } from '../../utils/helpers';
-
-const FREQUENZE = {
-  giornaliera: { icona: '☀️', colore: '#FF7043' },
-  settimanale: { icona: '📅', colore: '#5C6BC0' },
-  mensile: { icona: '🗓️', colore: '#26A69A' },
-  specifica: { icona: '📌', colore: '#AB47BC' },
-};
-
-const PRIORITA = {
-  alta: { colore: '#EF5350', label: 'Alta' },
-  media: { colore: '#FFA726', label: 'Media' },
-  bassa: { colore: '#90A4AE', label: 'Bassa' },
-};
-
-function AvatarUtente({ id, size }) {
-  const { nome, coloreAvatar } = useApp().persona(id);
-  return (
-    <Box
-      sx={{
-        width: size,
-        height: size,
-        borderRadius: '50%',
-        bgcolor: coloreAvatar,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        fontSize: size * 0.4,
-        fontWeight: 700,
-        color: 'white',
-        flexShrink: 0,
-      }}
-    >
-      {nome[0]}
-    </Box>
-  );
-}
+import AvatarPersona from '../AvatarPersona';
+import { COLORI_FREQUENZA, COLORI_PRIORITA, leggibile } from '../../tema';
 
 function TaskCard({ task, onModifica, animIndex = 0 }) {
   const { utenteAttivo, utenti, persona } = useApp();
   const { toggleAttivita } = useAttivita();
-  const frequenza = FREQUENZE[task.frequenza] || FREQUENZE.giornaliera;
-  const priorita = task.priorita ? PRIORITA[task.priorita] : null;
+  const priorita = COLORI_PRIORITA[task.priorita];
   const inRitardo =
     task.frequenza === 'specifica' &&
     task.dataSpecifica &&
@@ -73,14 +38,12 @@ function TaskCard({ task, onModifica, animIndex = 0 }) {
         border: '1px solid',
         borderColor: inRitardo ? 'error.light' : task.completato ? 'success.light' : 'divider',
         borderLeft: inRitardo
-          ? '4px solid #EF5350'
+          ? `4px solid ${COLORI_PRIORITA.alta}`
           : priorita && !task.completato
-            ? `4px solid ${priorita.colore}`
+            ? `4px solid ${priorita}`
             : undefined,
-        opacity: task.completato ? 0.6 : 1,
         transform: task.completato ? 'scale(0.98)' : 'scale(1)',
-        /* Solo transform e opacity: GPU-accelerated, 60fps garantiti */
-        transition: 'opacity 350ms var(--spring-gentle), transform 380ms var(--spring)',
+        transition: 'transform 380ms var(--spring)',
         '&:hover': { boxShadow: task.completato ? 0 : 2 },
         animationName: 'itemEnter',
         animationDuration: 'var(--dur-md)',
@@ -95,9 +58,10 @@ function TaskCard({ task, onModifica, animIndex = 0 }) {
           <Checkbox
             ref={checkboxRef}
             checked={task.completato}
+            slotProps={{ input: { 'aria-label': task.titolo } }}
             onChange={handleToggle}
             sx={{
-              color: frequenza.colore,
+              color: (t) => leggibile(COLORI_FREQUENZA[task.frequenza], t.palette.mode),
               '&.Mui-checked': { color: 'success.main' },
               p: 0.5,
               flexShrink: 0,
@@ -111,11 +75,11 @@ function TaskCard({ task, onModifica, animIndex = 0 }) {
               {!task.assegnatoId ? (
                 <Box sx={{ display: 'flex', gap: '2px', flexShrink: 0 }}>
                   {utenti.map((u) => (
-                    <AvatarUtente key={u.id} id={u.id} size={18} />
+                    <AvatarPersona key={u.id} persona={u} size={18} parlante />
                   ))}
                 </Box>
               ) : (
-                <AvatarUtente id={task.assegnatoId} size={20} />
+                <AvatarPersona persona={persona(task.assegnatoId)} size={20} parlante />
               )}
               <Typography
                 noWrap
@@ -130,9 +94,7 @@ function TaskCard({ task, onModifica, animIndex = 0 }) {
                 {task.titolo}
               </Typography>
               {priorita && task.priorita === 'alta' && !task.completato && (
-                <Box
-                  sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: priorita.colore, flexShrink: 0 }}
-                />
+                <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: priorita, flexShrink: 0 }} />
               )}
             </Box>
 
@@ -163,7 +125,7 @@ function TaskCard({ task, onModifica, animIndex = 0 }) {
                     size="small"
                     sx={{
                       fontSize: '0.7rem',
-                      ...(inRitardo && { bgcolor: 'error.light', color: 'error.contrastText' }),
+                      ...(inRitardo && { bgcolor: 'error.light', color: 'error.dark' }),
                     }}
                   />
                 )}
@@ -190,6 +152,7 @@ function TaskCard({ task, onModifica, animIndex = 0 }) {
 
           <IconButton
             size="small"
+            aria-label={`Modifica ${task.titolo}`}
             onClick={() => onModifica(task)}
             sx={{ color: 'primary.main', flexShrink: 0 }}
           >

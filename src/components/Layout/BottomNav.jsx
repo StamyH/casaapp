@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Box, Paper, Typography } from '@mui/material';
 import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
 import ReceiptRoundedIcon from '@mui/icons-material/ReceiptRounded';
@@ -16,12 +16,13 @@ const TABS = [
 ];
 
 function BottomNav() {
-  const navigate = useNavigate();
   const location = useLocation();
-  const tabAttivo = TABS.map((t) => t.path).findLast((p) => location.pathname.startsWith(p));
+  const tabAttivo = location.pathname;
 
   return (
     <Paper
+      component="nav"
+      aria-label="Pagine"
       elevation={0}
       sx={{
         position: 'fixed',
@@ -41,7 +42,9 @@ function BottomNav() {
           return (
             <Box
               key={path}
-              onClick={() => navigate(path)}
+              component={Link}
+              to={path}
+              aria-current={isAttivo ? 'page' : undefined}
               sx={{
                 flex: 1,
                 display: 'flex',
@@ -65,7 +68,7 @@ function BottomNav() {
                 className="tab-icon-wrap"
                 sx={{
                   display: 'flex',
-                  color: isAttivo ? 'primary.main' : 'text.disabled',
+                  color: isAttivo ? 'primary.main' : 'text.secondary',
                   transition: 'transform 380ms var(--spring), color 220ms var(--ease-out)',
                   transform: isAttivo ? 'scale(1.18) translateY(-2px)' : 'scale(1) translateY(0)',
                   willChange: 'transform',
@@ -78,10 +81,10 @@ function BottomNav() {
               <Typography
                 variant="caption"
                 sx={{
-                  fontSize: '0.58rem',
+                  fontSize: '0.65rem',
                   lineHeight: 1,
                   fontWeight: isAttivo ? 700 : 400,
-                  color: isAttivo ? 'primary.main' : 'text.disabled',
+                  color: isAttivo ? 'primary.main' : 'text.secondary',
                   transition: 'color 220ms var(--ease-out)',
                   userSelect: 'none',
                 }}

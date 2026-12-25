@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Box, Typography, Card, CardContent, Chip, Divider, Checkbox } from '@mui/material';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { useSpese } from '../context/SpeseContext';
 import { useAttivita } from '../context/AttivitaContext';
@@ -15,6 +15,9 @@ import {
   getAttivitaPerData,
 } from '../utils/helpers';
 import { useImpostazioni } from '../context/ImpostazioniContext';
+import { sfumatura } from '../tema';
+import AvatarPersona from '../components/AvatarPersona';
+import { visuallyHidden } from '@mui/utils';
 
 const GIORNI_BREVI = ['D', 'L', 'M', 'M', 'G', 'V', 'S'];
 
@@ -51,7 +54,6 @@ function getSettimana(dataStr, primoGiorno = 1) {
 }
 
 function Home() {
-  const navigate = useNavigate();
   const { utenteAttivo, utenti, persone, persona } = useApp();
   const { impostazioni } = useImpostazioni();
   const { spese } = useSpese();
@@ -59,9 +61,6 @@ function Home() {
   const oggi = new Date();
   const oggiStr = oggiLocale();
   const meseKey = `${oggi.getFullYear()}-${String(oggi.getMonth() + 1).padStart(2, '0')}`;
-
-  const coloreApp = utenteAttivo?.coloreApp || '#5C6BC0';
-  const coloreSecondario = utenteAttivo?.coloreSecondario || '#26A69A';
 
   const settimana = useMemo(
     () => getSettimana(oggiStr, impostazioni.primoGiornoSettimana),
@@ -116,6 +115,7 @@ function Home() {
         </Typography>
         <Typography
           variant="h6"
+          component="p"
           sx={{ fontWeight: 600, color: 'text.secondary', textTransform: 'capitalize' }}
         >
           {oggi.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })}
@@ -126,11 +126,11 @@ function Home() {
       {attivitaInRitardo.length > 0 && (
         <Card
           elevation={0}
-          onClick={() => navigate('/attivita')}
+          component={Link}
+          to="/attivita"
           sx={{
             mb: 2,
             borderRadius: 3,
-            cursor: 'pointer',
             border: '1px solid',
             borderColor: 'error.light',
             bgcolor: 'error.light',
@@ -149,11 +149,11 @@ function Home() {
                     ? '1 attività in ritardo'
                     : `${attivitaInRitardo.length} attività in ritardo`}
                 </Typography>
-                <Typography variant="caption" sx={{ color: 'error.dark', opacity: 0.8 }}>
+                <Typography variant="caption" sx={{ color: 'error.dark' }}>
                   Vai ad Attività per completarle o eliminarle
                 </Typography>
               </Box>
-              <ChevronRightRoundedIcon sx={{ color: 'error.dark', opacity: 0.7 }} />
+              <ChevronRightRoundedIcon sx={{ color: 'error.dark' }} />
             </Box>
           </CardContent>
         </Card>
@@ -162,12 +162,12 @@ function Home() {
       {/* Bilancio — cliccabile → /spese */}
       <Card
         elevation={0}
-        onClick={() => navigate('/spese')}
+        component={Link}
+        to="/spese"
         sx={{
           mb: 2,
           borderRadius: 3,
-          cursor: 'pointer',
-          background: `linear-gradient(135deg, ${coloreApp} 0%, ${coloreSecondario} 100%)`,
+          background: sfumatura(utenteAttivo?.coloreApp, utenteAttivo?.coloreSecondario),
           color: 'white',
           transition: 'transform 380ms var(--spring), opacity 250ms var(--ease-out)',
           animationName: 'welcomeCard',
@@ -182,11 +182,9 @@ function Home() {
         <CardContent sx={{ p: 2.5 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <Box>
-              <Typography variant="caption" sx={{ opacity: 0.8 }}>
-                📊 Bilancio
-              </Typography>
+              <Typography variant="caption">📊 Bilancio</Typography>
               {inPari && (
-                <Typography variant="h6" sx={{ fontWeight: 700, mt: 0.5 }}>
+                <Typography variant="h6" component="p" sx={{ fontWeight: 700, mt: 0.5 }}>
                   Siete in pari! 🎉
                 </Typography>
               )}
@@ -194,6 +192,7 @@ function Home() {
                 <Typography
                   key={d.debitoreId + d.creditoreId}
                   variant={debiti.length > 1 ? 'subtitle1' : 'h6'}
+                  component="p"
                   sx={{ fontWeight: 700, mt: 0.5 }}
                 >
                   {persona(d.debitoreId).nome} deve {formattaImporto(d.centesimi)} a{' '}
@@ -201,7 +200,7 @@ function Home() {
                 </Typography>
               ))}
             </Box>
-            <ChevronRightRoundedIcon sx={{ opacity: 0.7, mt: 0.5 }} />
+            <ChevronRightRoundedIcon sx={{ mt: 0.5 }} />
           </Box>
         </CardContent>
       </Card>
@@ -225,11 +224,11 @@ function Home() {
         <CardContent sx={{ p: 2 }}>
           <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
             <Box
-              onClick={() => navigate('/spese')}
+              component={Link}
+              to="/spese"
               sx={{
                 p: 1.5,
                 borderRadius: 2,
-                cursor: 'pointer',
                 bgcolor: 'action.hover',
                 transition: 'transform 300ms var(--spring), background-color 220ms var(--ease-out)',
                 '&:hover': { bgcolor: 'action.selected' },
@@ -239,7 +238,7 @@ function Home() {
               <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
                 💸 Speso questo mese
               </Typography>
-              <Typography variant="h6" sx={{ fontWeight: 800, mt: 0.25 }}>
+              <Typography variant="h6" component="p" sx={{ fontWeight: 800, mt: 0.25 }}>
                 {formattaImporto(totaleDelMese)}
               </Typography>
               <Typography variant="caption" sx={{ color: 'text.secondary' }}>
@@ -247,11 +246,11 @@ function Home() {
               </Typography>
             </Box>
             <Box
-              onClick={() => navigate('/attivita')}
+              component={Link}
+              to="/attivita"
               sx={{
                 p: 1.5,
                 borderRadius: 2,
-                cursor: 'pointer',
                 bgcolor: 'action.hover',
                 transition: 'transform 300ms var(--spring), background-color 220ms var(--ease-out)',
                 '&:hover': { bgcolor: 'action.selected' },
@@ -263,6 +262,7 @@ function Home() {
               </Typography>
               <Typography
                 variant="h6"
+                component="p"
                 sx={{
                   fontWeight: 800,
                   mt: 0.25,
@@ -303,13 +303,14 @@ function Home() {
             <Typography
               variant="caption"
               color="primary"
-              sx={{ fontWeight: 700, cursor: 'pointer' }}
-              onClick={() => navigate('/calendario')}
+              sx={{ fontWeight: 700, display: 'flex', alignItems: 'center', minHeight: 44 }}
+              component={Link}
+              to="/calendario"
             >
               Vedi tutto →
             </Typography>
           </Box>
-          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 0.5 }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '2px' }}>
             {settimana.map((data) => {
               const d = new Date(data + 'T00:00:00');
               const tasks = getAttivitaPerData(attivita, data);
@@ -319,27 +320,34 @@ function Home() {
               return (
                 <Box
                   key={data}
-                  onClick={() => navigate('/calendario', { state: { data } })}
+                  component={Link}
+                  to="/calendario"
+                  state={{ data }}
                   sx={{
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
+                    justifyContent: 'center',
                     py: 1,
+                    minWidth: 0,
                     borderRadius: 2,
-                    cursor: 'pointer',
                     bgcolor: isOggi ? 'primary.main' : 'transparent',
                     '&:hover': { bgcolor: isOggi ? 'primary.dark' : 'action.hover' },
                     '&:active': { transform: 'scale(0.9)' },
                     transition: 'background-color 220ms var(--ease-out), transform 300ms var(--spring)',
                   }}
                 >
+                  <Box component="span" sx={visuallyHidden}>
+                    {d.toLocaleDateString('it-IT', { weekday: 'long' })}, {tasks.length} attività
+                  </Box>
                   <Typography
+                    aria-hidden
                     variant="caption"
                     sx={{
                       color: isOggi ? 'primary.contrastText' : 'text.secondary',
                       fontWeight: 600,
                       lineHeight: 1.2,
-                      fontSize: '0.6rem',
+                      fontSize: '0.7rem',
                     }}
                   >
                     {GIORNI_BREVI[d.getDay()]}
@@ -366,7 +374,7 @@ function Home() {
                             nome === '__tutti__'
                               ? isOggi
                                 ? 'rgba(255,255,255,0.7)'
-                                : 'text.disabled'
+                                : 'text.secondary'
                               : persona(nome).coloreAvatar,
                         }}
                       />
@@ -397,20 +405,20 @@ function Home() {
       >
         <CardContent sx={{ p: 2.5 }}>
           <Box
-            onClick={() => navigate('/attivita')}
+            component={Link}
+            to="/attivita"
             sx={{
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              mb: 1.5,
-              cursor: 'pointer',
+              minHeight: 44,
             }}
           >
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
                 ☀️ Oggi
               </Typography>
-              <ChevronRightRoundedIcon fontSize="small" sx={{ color: 'text.disabled' }} />
+              <ChevronRightRoundedIcon fontSize="small" sx={{ color: 'text.secondary' }} />
             </Box>
             <Chip
               label={`${completateOggi}/${attivitaOggi.length}`}
@@ -431,6 +439,7 @@ function Home() {
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <Checkbox
                       checked={task.completato}
+                      slotProps={{ input: { 'aria-label': task.titolo } }}
                       onChange={() => toggleAttivita(task.id, utenteAttivo?.id)}
                       size="small"
                       sx={{ p: 0.5, '&.Mui-checked': { color: 'success.main' } }}
@@ -446,7 +455,7 @@ function Home() {
                     </Typography>
                   </Box>
                   <Chip
-                    label={task.assegnatoId ? `👤 ${persona(task.assegnatoId).nome}` : '👥'}
+                    label={task.assegnatoId ? `👤 ${persona(task.assegnatoId).nome}` : '👥 Tutti'}
                     size="small"
                     sx={{ fontSize: '0.65rem' }}
                   />
@@ -476,19 +485,19 @@ function Home() {
         >
           <CardContent sx={{ p: 2.5 }}>
             <Box
-              onClick={() => navigate('/attivita')}
+              component={Link}
+              to="/attivita"
               sx={{
                 display: 'flex',
                 alignItems: 'center',
                 gap: 1,
-                mb: 1.5,
-                cursor: 'pointer',
+                minHeight: 44,
               }}
             >
               <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
                 📅 In arrivo
               </Typography>
-              <ChevronRightRoundedIcon fontSize="small" sx={{ color: 'text.disabled' }} />
+              <ChevronRightRoundedIcon fontSize="small" sx={{ color: 'text.secondary' }} />
             </Box>
             {prossimeAttivita.map(({ task, data: nextData }, i) => {
               return (
@@ -498,48 +507,9 @@ function Home() {
                     sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}
                   >
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0, flex: 1 }}>
-                      {/* Avatar accanto al titolo */}
-                      {!task.assegnatoId ? (
-                        <Box sx={{ display: 'flex', gap: '2px', flexShrink: 0 }}>
-                          {utenti.map((u) => (
-                            <Box
-                              key={u.id}
-                              sx={{
-                                width: 20,
-                                height: 20,
-                                borderRadius: '50%',
-                                bgcolor: u.coloreAvatar || '#9E9E9E',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                fontSize: '0.6rem',
-                                fontWeight: 700,
-                                color: 'white',
-                              }}
-                            >
-                              {u.nome[0]}
-                            </Box>
-                          ))}
-                        </Box>
-                      ) : (
-                        <Box
-                          sx={{
-                            width: 20,
-                            height: 20,
-                            borderRadius: '50%',
-                            flexShrink: 0,
-                            bgcolor: persona(task.assegnatoId).coloreAvatar,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '0.6rem',
-                            fontWeight: 700,
-                            color: 'white',
-                          }}
-                        >
-                          {persona(task.assegnatoId).nome[0]}
-                        </Box>
-                      )}
+                      {(task.assegnatoId ? [persona(task.assegnatoId)] : utenti).map((u) => (
+                        <AvatarPersona key={u.nome} persona={u} size={20} parlante />
+                      ))}
                       <Typography variant="body2" noWrap>
                         {task.titolo}
                       </Typography>

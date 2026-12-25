@@ -150,14 +150,16 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
         anchor="bottom"
         open={aperto}
         onClose={handleChiudi}
-        slotProps={{ paper: { sx: { borderRadius: '24px 24px 0 0', maxHeight: '92vh' } } }}
+        slotProps={{
+          paper: { 'aria-label': 'Attività', sx: { borderRadius: '24px 24px 0 0', maxHeight: '92vh' } },
+        }}
       >
         <Box sx={{ p: 3, overflowY: 'auto' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
             <Typography variant="h6" sx={{ fontWeight: 700 }}>
               {attivitaInModifica ? '✏️ Modifica attività' : '✅ Nuova attività'}
             </Typography>
-            <IconButton onClick={handleChiudi} size="small">
+            <IconButton aria-label="Chiudi" onClick={handleChiudi} size="small">
               <CloseRoundedIcon />
             </IconButton>
           </Box>
@@ -182,6 +184,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
           </Typography>
           <ToggleButtonGroup
             value={form.priorita}
+            aria-label="Priorità"
             exclusive
             onChange={(e, val) => val && aggiorna('priorita', val)}
             fullWidth
@@ -201,6 +204,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
           </Typography>
           <ToggleButtonGroup
             value={form.frequenza}
+            aria-label="Frequenza"
             exclusive
             onChange={(e, val) => val && aggiorna('frequenza', val)}
             fullWidth
@@ -220,6 +224,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
               </Typography>
               <ToggleButtonGroup
                 value={form.giornoSettimana}
+                aria-label="Giorno della settimana"
                 exclusive
                 onChange={(e, val) => val !== null && aggiorna('giornoSettimana', val)}
                 fullWidth
@@ -250,7 +255,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
                 onChange={(e) =>
                   aggiorna('giornoMese', Math.min(31, Math.max(1, parseInt(e.target.value) || 1)))
                 }
-                slotProps={{ htmlInput: { min: 1, max: 31 } }}
+                slotProps={{ htmlInput: { min: 1, max: 31, 'aria-label': 'Giorno del mese' } }}
               />
             </Box>
           )}
@@ -269,7 +274,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
                   aggiorna('dataSpecifica', e.target.value);
                   setErrori((p) => ({ ...p, dataSpecifica: '' }));
                 }}
-                slotProps={{ htmlInput: { min: oggiLocale() } }}
+                slotProps={{ htmlInput: { min: oggiLocale(), 'aria-label': 'Data' } }}
                 error={!!errori.dataSpecifica}
                 helperText={errori.dataSpecifica}
               />
@@ -287,7 +292,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
                 size="small"
                 value={form.dataFine}
                 onChange={(e) => aggiorna('dataFine', e.target.value)}
-                slotProps={{ htmlInput: { min: oggiLocale() } }}
+                slotProps={{ htmlInput: { min: oggiLocale(), 'aria-label': 'Data di fine' } }}
               />
             </Box>
           )}
@@ -299,6 +304,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
           </Typography>
           <ToggleButtonGroup
             value={form.assegnato}
+            aria-label="Assegna a"
             exclusive
             onChange={(e, val) => val && aggiorna('assegnato', val)}
             fullWidth
@@ -345,7 +351,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
                 gap: 1,
               }}
             >
-              <Typography variant="body2" sx={{ fontWeight: 700, color: 'error.contrastText' }}>
+              <Typography variant="body2" sx={{ fontWeight: 700, color: 'error.dark' }}>
                 Sei sicuro di voler eliminare questa attività?
               </Typography>
               <Box sx={{ display: 'flex', gap: 1 }}>
@@ -353,7 +359,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
                   fullWidth
                   variant="outlined"
                   onClick={() => setConfermaElimina(false)}
-                  sx={{ borderColor: 'error.contrastText', color: 'error.contrastText' }}
+                  sx={{ borderColor: 'error.dark', color: 'error.dark' }}
                 >
                   Annulla
                 </Button>
