@@ -23,7 +23,7 @@ import { useImpostazioni } from '../context/ImpostazioniContext';
 import {
   formattaImporto,
   calcolaAttesi,
-  calcolaBilancio,
+  calcolaDebiti,
   calcolaQuote,
   isSaldo,
   oggiLocale,
@@ -98,7 +98,7 @@ function Statistiche() {
   const [dialogAperto, setDialogAperto] = useState(false);
   const [annoDialog, setAnnoDialog] = useState(new Date().getFullYear());
 
-  const { utenti } = useApp();
+  const { utenti, persone, persona } = useApp();
   const { spese } = useSpese();
   const { attivita, storicoCompletamenti } = useAttivita();
   const { impostazioni } = useImpostazioni();
@@ -122,43 +122,26 @@ function Statistiche() {
     () => spese.filter((s) => s.data?.startsWith(meseKeyPrec) && !isSaldo(s)),
     [spese, meseKeyPrec],
   );
-  const totaleDelMese = useMemo(() => speseDelMese.reduce((acc, s) => acc + s.importo, 0), [speseDelMese]);
+  const totaleDelMese = useMemo(() => speseDelMese.reduce((acc, s) => acc + s.centesimi, 0), [speseDelMese]);
   const totalePrecedente = useMemo(
-    () => speseDelMesePrec.reduce((acc, s) => acc + s.importo, 0),
+    () => speseDelMesePrec.reduce((acc, s) => acc + s.centesimi, 0),
     [speseDelMesePrec],
   );
-  const bilancio = useMemo(() => calcolaBilancio(speseDelMese, utenti), [speseDelMese, utenti]);
-  const inPari = !bilancio.tuttiDebiti?.length || bilancio.importoDebito < 0.01;
+  const debiti = useMemo(() => calcolaDebiti(speseDelMese, persone), [speseDelMese, persone]);
 
   const spesePerCat = {};
   speseDelMese.forEach((s) => {
-    spesePerCat[s.categoria] = (spesePerCat[s.categoria] || 0) + s.importo;
+    spesePerCat[s.categoria] = (spesePerCat[s.categoria] || 0) + s.centesimi;
   });
   const categorieSorted = Object.entries(spesePerCat).sort(([, a], [, b]) => b - a);
   const maxCat = categorieSorted[0]?.[1] || 1;
 
-  const pagatoDa = {};
-  const quotaPerUtente = {};
-  utenti.forEach((u) => {
-    pagatoDa[u.nome] = 0;
-    quotaPerUtente[u.nome] = 0;
-  });
+  const pagatoDa = Object.fromEntries(utenti.map((u) => [u.id, 0]));
+  const quotaPerUtente = { ...pagatoDa };
   speseDelMese.forEach((s) => {
-    if (pagatoDa[s.pagatore] !== undefined) pagatoDa[s.pagatore] += s.importo;
-    const partecipanti =
-      s.partecipanti?.length >= 2
-        ? s.partecipanti
-        : [s.pagatore, s.altroUtente || utenti.find((u) => u.nome !== s.pagatore)?.nome].filter(Boolean);
-    if (partecipanti.length < 2) return;
-    const quote = calcolaQuote(
-      s.importo,
-      s.pagatore,
-      partecipanti,
-      s.divisione || 'metà',
-      s.percentuale ?? 50,
-    );
-    Object.entries(quote).forEach(([nome, q]) => {
-      if (quotaPerUtente[nome] !== undefined) quotaPerUtente[nome] += q;
+    if (s.pagatoreId in pagatoDa) pagatoDa[s.pagatoreId] += s.centesimi;
+    Object.entries(calcolaQuote(s)).forEach(([id, quota]) => {
+      if (id in quotaPerUtente) quotaPerUtente[id] += quota;
     });
   });
   const maxPagato = Math.max(...Object.values(pagatoDa), 1);
@@ -169,8 +152,8 @@ function Statistiche() {
 
   const statsAttivita = utenti.map((u) => ({
     utente: u,
-    completamenti: completamentiDelMese.filter((s) => s.completatoDa === u.nome).length,
-    precedente: completamentiDelMesePrec.filter((s) => s.completatoDa === u.nome).length,
+    completamenti: completamentiDelMese.filter((s) => s.utenteId === u.id).length,
+    precedente: completamentiDelMesePrec.filter((s) => s.utenteId === u.id).length,
   }));
   const maxCompletamenti = Math.max(...statsAttivita.map((s) => s.completamenti), 1);
   const totaleCompletamentiMese = completamentiDelMese.length;
@@ -202,15 +185,13 @@ function Statistiche() {
     const completamenti = storicoCompletamenti.filter((s) => s.data?.startsWith(key)).length;
     const totaleSpese = spese
       .filter((s) => s.data?.startsWith(key) && !isSaldo(s))
-      .reduce((acc, s) => acc + s.importo, 0);
+      .reduce((acc, s) => acc + s.centesimi, 0);
     ultimi6Mesi.push({ key, label, completamenti, totaleSpese });
   }
   const maxCompMesi = Math.max(...ultimi6Mesi.map((m) => m.completamenti), 1);
   const maxSpeseMesi = Math.max(...ultimi6Mesi.map((m) => m.totaleSpese), 1);
 
   const getIconaCategoria = (nome) => impostazioni.categorie.find((c) => c.nome === nome)?.icona || '📦';
-
-  const getColoreUtente = (nome) => utenti.find((u) => u.nome === nome)?.coloreAvatar || '#5C6BC0';
 
   return (
     <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -340,32 +321,38 @@ function Statistiche() {
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               Nessuna spesa questo mese.
             </Typography>
-          ) : inPari ? (
+          ) : debiti.length === 0 ? (
             <Typography variant="body2" sx={{ fontWeight: 600, color: 'success.main' }}>
               Quote del mese in pari 🎉
             </Typography>
           ) : (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-              <Avatar
-                sx={{
-                  bgcolor: getColoreUtente(bilancio.debitore),
-                  width: 28,
-                  height: 28,
-                  fontSize: '0.75rem',
-                  fontWeight: 700,
-                }}
-              >
-                {bilancio.debitore?.[0]}
-              </Avatar>
-              <Box>
-                <Typography variant="body2">
-                  Quota di <strong>{bilancio.debitore}</strong> per <strong>{bilancio.creditore}</strong>:{' '}
-                  <strong>{formattaImporto(bilancio.importoDebito)}</strong>
-                </Typography>
-                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                  Senza contare i saldi già fatti.
-                </Typography>
-              </Box>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+              {debiti.map((d) => (
+                <Box
+                  key={d.debitoreId + d.creditoreId}
+                  sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}
+                >
+                  <Avatar
+                    sx={{
+                      bgcolor: persona(d.debitoreId).coloreAvatar,
+                      width: 28,
+                      height: 28,
+                      fontSize: '0.75rem',
+                      fontWeight: 700,
+                    }}
+                  >
+                    {persona(d.debitoreId).nome[0]}
+                  </Avatar>
+                  <Typography variant="body2">
+                    Quota di <strong>{persona(d.debitoreId).nome}</strong> per{' '}
+                    <strong>{persona(d.creditoreId).nome}</strong>:{' '}
+                    <strong>{formattaImporto(d.centesimi)}</strong>
+                  </Typography>
+                </Box>
+              ))}
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                Senza contare i saldi già fatti.
+              </Typography>
             </Box>
           )}
         </CardContent>
@@ -433,15 +420,15 @@ function Statistiche() {
                           {u.nome}
                         </Typography>
                         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                          quota {formattaImporto(quotaPerUtente[u.nome] || 0)}
+                          quota {formattaImporto(quotaPerUtente[u.id])}
                         </Typography>
                       </Box>
                     </Box>
                     <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                      {formattaImporto(pagatoDa[u.nome] || 0)}
+                      {formattaImporto(pagatoDa[u.id])}
                     </Typography>
                   </Box>
-                  <Barra valore={pagatoDa[u.nome] || 0} massimo={maxPagato} colore={u.coloreAvatar} />
+                  <Barra valore={pagatoDa[u.id]} massimo={maxPagato} colore={u.coloreAvatar} />
                 </Box>
               ))}
             </Box>

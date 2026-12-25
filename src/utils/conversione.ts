@@ -1,0 +1,89 @@
+import type { Attivita, Completamento, Spesa, Utente } from '../tipi';
+import { oggiLocale, periodo } from './helpers';
+
+// Il formato 1 può contenere di tutto: ogni campo si controlla prima di usarlo
+type Vecchio = Record<string, unknown>;
+type Dati = Record<string, unknown>;
+
+const oggetti = (v: unknown) =>
+  (Array.isArray(v) ? v : []).filter((x) => x && typeof x === 'object') as Vecchio[];
+const testo = (v: unknown) => (typeof v === 'string' ? v : '');
+
+// Dal formato 1 (nomi, euro, "completato") al formato 2 (id, centesimi, spunte con la data)
+export function converti(dati: Dati): Dati {
+  const persone = oggetti(dati.casaapp_utenti).map((u) => ({ ...u })) as Utente[];
+  const nessuna = persone.length === 0;
+
+  const idDi = (nome: string) => {
+    const trovata = persone.find((p) => p.nome === nome);
+    if (trovata) return trovata.id;
+    const id = `u_${crypto.randomUUID()}`;
+    persone.push({ id, nome, ...(!nessuna && { eliminato: true }) });
+    return id;
+  };
+
+  // Una categoria personale può chiamarsi "saldo": in quel caso conta la descrizione
+  const { categorie } = (dati.casaapp_impostazioni ?? {}) as Vecchio;
+  const saldoPersonale = oggetti(categorie).some((c) => c.nome === 'saldo');
+  const eSaldo = (s: Vecchio) =>
+    s.tipo === 'saldo' || (s.categoria === 'saldo' && (!saldoPersonale || s.descrizione === 'Saldo debito'));
+
+  const spese = oggetti(dati.casaapp_spese).map((s) => {
+    const { pagatore, altroUtente, partecipanti, importo, id, ...resto } = s;
+    let nomi = Array.isArray(partecipanti) ? partecipanti.filter((p) => testo(p)) : [];
+    // Le spese più vecchie non hanno i partecipanti: valeva l'altra persona
+    if (nomi.length < 2) {
+      const solaSua = nomi.length === 1 && !altroUtente && s.divisione === 'tutto_mio';
+      const altro = testo(altroUtente) || persone.find((p) => !p.eliminato && p.nome !== pagatore)?.nome;
+      nomi = altro && !solaSua ? [pagatore, altro] : [pagatore];
+    }
+    return {
+      ...resto,
+      id: String(id),
+      centesimi: Math.round(Number(importo) * 100) || 0,
+      pagatoreId: idDi(testo(pagatore)),
+      partecipantiId: nomi.map((n) => idDi(testo(n))),
+      ...(eSaldo(s) && { tipo: 'saldo' }),
+    } as Spesa;
+  });
+
+  const storico: Completamento[] = oggetti(dati.casaapp_storico_attivita).map((c) => ({
+    id: String(c.id),
+    taskId: String(c.taskId),
+    titolo: testo(c.taskTitolo),
+    utenteId: testo(c.completatoDa) && c.completatoDa !== 'sconosciuto' ? idDi(testo(c.completatoDa)) : null,
+    data: testo(c.data),
+  }));
+
+  // "completato" valeva per il periodo dell'ultimo azzeramento
+  const riferimento = testo(dati.casaapp_ultimo_reset) || oggiLocale();
+  const attivita = oggetti(dati.casaapp_attivita).map((a) => {
+    const { assegnato, completato, completatoDa, id, ...resto } = a;
+    const nuova = {
+      ...resto,
+      id: String(id),
+      assegnatoId: !testo(assegnato) || assegnato === 'entrambi' ? null : idDi(testo(assegnato)),
+    } as Attivita;
+    const nelPeriodo = (c: Completamento) =>
+      c.taskId === nuova.id && periodo(nuova.frequenza, c.data) === periodo(nuova.frequenza, riferimento);
+    if (completato && !storico.some(nelPeriodo)) {
+      storico.push({
+        id: crypto.randomUUID(),
+        taskId: nuova.id,
+        titolo: nuova.titolo,
+        utenteId: testo(completatoDa) ? idDi(testo(completatoDa)) : null,
+        data: riferimento,
+      });
+    }
+    return nuova;
+  });
+
+  return {
+    ...dati,
+    casaapp_ultimo_reset: undefined,
+    casaapp_utenti: persone,
+    casaapp_spese: spese,
+    casaapp_attivita: attivita,
+    casaapp_storico_attivita: storico,
+  };
+}

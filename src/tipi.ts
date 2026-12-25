@@ -1,4 +1,4 @@
-// I dati come sono salvati sul telefono. Le date sono 'AAAA-MM-GG'.
+// I dati come sono salvati sul telefono (formato 2). Le date sono 'AAAA-MM-GG'.
 
 export type Utente = {
   id: string;
@@ -7,21 +7,21 @@ export type Utente = {
   coloreApp?: string;
   coloreSecondario?: string;
   modalita?: 'light' | 'dark' | 'auto';
+  eliminato?: true; // resta per dare un nome allo storico
 };
 
 export type Divisione = 'equa' | 'metà' | 'tutto_mio' | 'tutto_altro' | 'percentuale';
 
 export type Spesa = {
-  id: string | number; // le prime versioni usavano numeri
+  id: string;
   descrizione: string;
-  importo: number;
+  centesimi: number;
   data: string;
   categoria: string;
-  pagatore: string;
-  altroUtente?: string;
-  partecipanti?: string[];
+  pagatoreId: string;
+  partecipantiId: string[]; // chi ha pagato compreso
   divisione?: Divisione;
-  percentuale?: number;
+  percentuale?: number; // la parte di chi ha pagato
   ricorrente?: boolean;
   giornoRicorrenza?: number;
   tipo?: 'saldo';
@@ -30,16 +30,24 @@ export type Spesa = {
 export type Frequenza = 'giornaliera' | 'settimanale' | 'mensile' | 'specifica';
 
 export type Attivita = {
-  id: string | number;
+  id: string;
   titolo: string;
   frequenza: Frequenza;
   giornoSettimana?: number | null;
   giornoMese?: number | null;
   dataSpecifica?: string | null;
   dataFine?: string | null;
-  assegnato: string;
-  completato: boolean;
-  completatoDa?: string | null;
+  assegnatoId: string | null; // null = tutti
+  priorita?: 'alta' | 'media' | 'bassa';
 };
 
-export type Completamento = { id: string | number; taskId: string | number; data: string };
+// Con lo stato di oggi, ricavato dallo storico
+export type AttivitaDiOggi = Attivita & { completato: boolean; completatoDaId: string | null };
+
+export type Completamento = {
+  id: string;
+  taskId: string;
+  titolo: string;
+  utenteId: string | null;
+  data: string;
+};

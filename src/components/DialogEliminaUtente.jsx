@@ -5,9 +5,9 @@ import { useSpese } from '../context/SpeseContext';
 import { haContiAperti } from '../utils/helpers';
 
 function DialogEliminaUtente({ utente, onChiudi }) {
-  const { utenti, eliminaUtente } = useApp();
+  const { persone, eliminaUtente } = useApp();
   const { spese } = useSpese();
-  const bloccato = !!utente && haContiAperti(spese, utenti, utente.nome);
+  const bloccato = !!utente && haContiAperti(spese, persone, utente.id);
 
   return (
     <Dialog open={!!utente} onClose={onChiudi} fullWidth maxWidth="xs">

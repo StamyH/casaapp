@@ -1,5 +1,5 @@
 const { readFile } = require('node:fs/promises');
-const { test, expect, spesa } = require('./helpers');
+const { test, expect, spesa, ROVINATI } = require('./helpers');
 
 const PAGINE = ['', 'spese', 'attivita', 'calendario', 'statistiche', 'impostazioni', 'impostazioni/profilo'];
 const CATTIVO = '<img src=x onerror="window.violata=1">';
@@ -17,6 +17,7 @@ test('i dati non lasciano il telefono: nessuna richiesta ad altri siti', async (
   for (const pagina of PAGINE) {
     await page.goto(pagina);
     await expect(page.getByRole('banner')).toBeVisible();
+    await page.waitForLoadState('networkidle'); // cambiare pagina prima interrompe il service worker
   }
   expect(esterne).toEqual([]);
   // GitHub Pages risponde 404 ai link diretti e poi apre la pagina
@@ -69,8 +70,19 @@ test('le credenziali della sincronizzazione non finiscono nel backup', async ({ 
 });
 
 test('Reimposta cancella tutti i dati dell’app', async ({ page, apri }) => {
-  await apri({ casaapp_spese: [{ ...spesa(), partecipanti: 5 }] });
+  await apri(ROVINATI);
   await page.getByRole('button', { name: 'Reimposta dati app' }).click();
   await expect(page.getByText('Chi sei?')).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('casaapp_spese'))).toBe('[]');
+});
+
+test('nel CSV un testo non diventa una formula e le virgolette reggono', async ({ page, apri }) => {
+  await apri({ casaapp_spese: [spesa({ descrizione: '=SOMMA("A1")' })] }, 'spese');
+  await page.getByText('Filtri e ordinamento').click();
+  await page.getByRole('button', { name: 'Esporta CSV' }).click();
+  const scaricato = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Esporta', exact: true }).click();
+  const csv = await readFile(await (await scaricato).path(), 'utf8');
+  expect(csv).toContain(`"'=SOMMA(""A1"")"`);
+  expect(csv).toContain('100,00');
 });

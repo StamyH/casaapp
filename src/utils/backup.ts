@@ -1,14 +1,19 @@
-const VERSIONE = 1;
+import { converti } from './conversione';
+
+const VERSIONE = 2;
 const FREQUENZE = ['giornaliera', 'settimanale', 'mensile', 'specifica'];
 
 // Il file può contenere qualsiasi cosa
 type Oggetto = Record<string, unknown>;
+type Controlli = Record<string, (v: unknown) => boolean>;
 type Backup = { versione: number; esportato: string; dati: Oggetto };
 
 const testo = (v: unknown): v is string => typeof v === 'string' && v !== '';
+const testoONullo = (v: unknown) => v === null || testo(v);
 const id = (v: unknown) => testo(v) || Number.isFinite(v); // le prime versioni usavano numeri
 const elenco = (valido: (x: Oggetto) => boolean) => (v: unknown) =>
   Array.isArray(v) && v.every((x) => x && typeof x === 'object' && valido(x));
+const testi = (v: unknown) => Array.isArray(v) && v.every(testo);
 
 // Date.parse da solo accetta il 30 febbraio
 const data = (v: unknown) =>
@@ -22,64 +27,125 @@ const utente = (u: Oggetto) =>
   testo(u.id) &&
   testo(u.nome) &&
   COLORI.every((c) => u[c] === undefined || /^#[0-9a-f]{6}$/i.test(String(u[c])));
-const spesa = (s: Oggetto) =>
-  id(s.id) &&
-  typeof s.descrizione === 'string' &&
-  Number.isFinite(s.importo) &&
-  testo(s.pagatore) &&
-  (s.data === '' || data(s.data)) &&
-  (s.partecipanti === undefined || (Array.isArray(s.partecipanti) && s.partecipanti.every(testo)));
-const attivita = (a: Oggetto) =>
-  id(a.id) && testo(a.titolo) && testo(a.assegnato) && testo(a.frequenza) && FREQUENZE.includes(a.frequenza);
+const utenti = (v: unknown) =>
+  elenco(utente)(v) &&
+  (v as Oggetto[]).some((u) => !u.eliminato) &&
+  new Set((v as Oggetto[]).map((u) => u.id)).size === (v as Oggetto[]).length;
 
-const idDiversi = (v: Oggetto[]) => v.length > 0 && new Set(v.map((u) => u.id)).size === v.length;
+const spesa = (s: Oggetto) => typeof s.descrizione === 'string' && (s.data === '' || data(s.data));
+const attivita = (a: Oggetto) => testo(a.titolo) && testo(a.frequenza) && FREQUENZE.includes(a.frequenza);
 
-// Per ogni chiave salvata, il controllo da superare prima di ripristinarla
-const CHIAVI: Record<string, (v: unknown) => boolean> = {
-  casaapp_utenti: (v) => elenco(utente)(v) && idDiversi(v as Oggetto[]),
+const COMUNI: Controlli = {
+  casaapp_utenti: utenti,
   casaapp_utente: testo,
-  casaapp_spese: elenco(spesa),
-  casaapp_attivita: elenco(attivita),
-  casaapp_storico_attivita: elenco((s) => data(s.data)),
   casaapp_impostazioni: (v) => !!v && elenco((c) => testo(c.nome))((v as Oggetto).categorie),
-  casaapp_ultimo_reset: testo,
   casaapp_ultima_espansione_ricorrenti: testo,
+};
+
+// Per ogni versione, le chiavi salvate e il controllo da superare prima di ripristinarle
+const CONTROLLI: Record<number, Controlli> = {
+  1: {
+    ...COMUNI,
+    casaapp_spese: elenco(
+      (s) =>
+        spesa(s) &&
+        id(s.id) &&
+        Number.isFinite(s.importo) &&
+        testo(s.pagatore) &&
+        (s.partecipanti === undefined || testi(s.partecipanti)),
+    ),
+    casaapp_attivita: elenco((a) => attivita(a) && id(a.id) && testo(a.assegnato)),
+    casaapp_storico_attivita: elenco((c) => data(c.data)),
+    casaapp_ultimo_reset: testo,
+  },
+  2: {
+    ...COMUNI,
+    casaapp_spese: elenco(
+      (s) =>
+        spesa(s) &&
+        testo(s.id) &&
+        Number.isInteger(s.centesimi) &&
+        testo(s.pagatoreId) &&
+        testi(s.partecipantiId) &&
+        (s.partecipantiId as string[]).length > 0,
+    ),
+    casaapp_attivita: elenco((a) => attivita(a) && testo(a.id) && testoONullo(a.assegnatoId)),
+    casaapp_storico_attivita: elenco(
+      (c) => testo(c.id) && testo(c.taskId) && testoONullo(c.utenteId) && data(c.data),
+    ),
+  },
 };
 
 // Salvate come testo semplice, non come JSON
 const DI_TESTO = ['casaapp_utente', 'casaapp_ultimo_reset', 'casaapp_ultima_espansione_ricorrenti'];
+const CHIAVE_VERSIONE = 'casaapp_versione';
 
-export function creaBackup(): Backup {
+const leggiValore = (k: string, valore: string) => {
+  if (DI_TESTO.includes(k)) return valore;
+  try {
+    return JSON.parse(valore);
+  } catch {
+    return undefined; // illeggibile: l'app lo tratta come assente
+  }
+};
+
+const leggiDati = (versione: number) => {
   const dati: Oggetto = {};
-  Object.keys(CHIAVI).forEach((k) => {
+  Object.keys(CONTROLLI[versione]).forEach((k) => {
     const valore = localStorage.getItem(k);
-    if (valore !== null) dati[k] = DI_TESTO.includes(k) ? valore : JSON.parse(valore);
+    if (valore !== null) dati[k] = leggiValore(k, valore);
   });
-  return { versione: VERSIONE, esportato: new Date().toISOString(), dati };
+  return dati;
+};
+
+// Scrive tutto o niente
+function scrivi(valori: Record<string, string>) {
+  const prima = Object.keys(valori).map((k) => [k, localStorage.getItem(k)] as const);
+  try {
+    Object.entries(valori).forEach(([k, v]) => localStorage.setItem(k, v));
+  } catch (e) {
+    prima.forEach(([k]) => localStorage.removeItem(k));
+    prima.forEach(([k, v]) => v !== null && localStorage.setItem(k, v));
+    throw e;
+  }
 }
+
+const daScrivere = (dati: Oggetto) => ({
+  ...Object.fromEntries(
+    Object.keys(CONTROLLI[VERSIONE])
+      .filter((k) => dati[k] !== undefined)
+      .map((k) => [k, DI_TESTO.includes(k) ? String(dati[k]) : JSON.stringify(dati[k])]),
+  ),
+  [CHIAVE_VERSIONE]: String(VERSIONE),
+});
+
+export const creaBackup = (): Backup => ({
+  versione: VERSIONE,
+  esportato: new Date().toISOString(),
+  dati: leggiDati(VERSIONE),
+});
 
 export function leggiBackup(contenuto: string): Backup {
   try {
-    const backup = JSON.parse(contenuto);
-    const presenti = Object.keys(CHIAVI).filter((k) => backup.dati[k] !== undefined);
-    if (backup.versione === VERSIONE && presenti.length && presenti.every((k) => CHIAVI[k](backup.dati[k])))
-      return backup;
+    const { versione, esportato, dati } = JSON.parse(contenuto);
+    if (versione !== 1 && versione !== VERSIONE) throw new Error();
+    const controlli = CONTROLLI[versione];
+    const valido = Object.entries(controlli).every(([k, ok]) => dati[k] === undefined || ok(dati[k]));
+    if (valido && dati.casaapp_utenti)
+      return { versione: VERSIONE, esportato, dati: versione === 1 ? converti(dati) : dati };
   } catch {
     // l'errore è lo stesso per ogni file che non va
   }
   throw new Error('File non valido o corrotto.');
 }
 
-export function ripristinaBackup({ dati }: Pick<Backup, 'dati'>) {
-  const chiavi = Object.keys(CHIAVI).filter((k) => dati[k] !== undefined);
-  const prima = chiavi.map((k) => [k, localStorage.getItem(k)] as const);
-  try {
-    chiavi.forEach((k) =>
-      localStorage.setItem(k, DI_TESTO.includes(k) ? String(dati[k]) : JSON.stringify(dati[k])),
-    );
-  } catch (e) {
-    chiavi.forEach((k) => localStorage.removeItem(k));
-    prima.forEach(([k, v]) => v !== null && localStorage.setItem(k, v));
-    throw e;
-  }
+export const ripristinaBackup = ({ dati }: Pick<Backup, 'dati'>) => scrivi(daScrivere(dati));
+
+// All'avvio porta i dati di una versione precedente al formato di oggi
+export function aggiornaDati() {
+  if (localStorage.getItem(CHIAVE_VERSIONE) === String(VERSIONE)) return;
+  const vecchie = Object.keys(CONTROLLI[1]).filter((k) => localStorage.getItem(k) !== null);
+  if (!vecchie.length) return localStorage.setItem(CHIAVE_VERSIONE, String(VERSIONE));
+  const copia = Object.fromEntries(vecchie.map((k) => [k, localStorage.getItem(k)]));
+  scrivi({ casaapp_copia_v1: JSON.stringify(copia), ...daScrivere(converti(leggiDati(1))) });
 }

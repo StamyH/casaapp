@@ -1,146 +1,93 @@
 import {
   cadeIl,
   calcolaAttesi,
+  calcolaDebiti,
   calcolaQuote,
-  calcolaBilancio,
-  completataIl,
-  periodo,
+  completamentoDel,
+  formattaData,
   formattaImporto,
+  getAttivitaPerData,
   haContiAperti,
   isSaldo,
-  formattaData,
+  periodo,
   raggruppaPerMese,
-  getAttivitaPerData,
 } from './helpers';
 
-const UTENTI = [
-  { nome: 'Anna', id: '1' },
-  { nome: 'Bruno', id: '2' },
-];
-
-// --- calcolaQuote ---
-
-describe('calcolaQuote', () => {
-  test('divisione metà — importo pari', () => {
-    const quote = calcolaQuote(100, 'Anna', 'Bruno', 'metà');
-    expect(quote['Anna']).toBe(50);
-    expect(quote['Bruno']).toBe(50);
-  });
-
-  test('divisione metà — importo dispari', () => {
-    const quote = calcolaQuote(85.5, 'Anna', 'Bruno', 'metà');
-    expect(quote['Anna']).toBe(42.75);
-    expect(quote['Bruno']).toBe(42.75);
-  });
-
-  test('tutto_mio — tutto a carico di chi paga', () => {
-    const quote = calcolaQuote(200, 'Bruno', 'Anna', 'tutto_mio');
-    expect(quote['Bruno']).toBe(200);
-    expect(quote['Anna']).toBe(0);
-  });
-
-  test('tutto_altro — tutto a carico dell altro', () => {
-    const quote = calcolaQuote(200, 'Anna', 'Bruno', 'tutto_altro');
-    expect(quote['Anna']).toBe(0);
-    expect(quote['Bruno']).toBe(200);
-  });
-
-  test('percentuale — 70% a Anna', () => {
-    const quote = calcolaQuote(100, 'Anna', 'Bruno', 'percentuale', 70);
-    expect(quote['Anna']).toBe(70);
-    expect(quote['Bruno']).toBe(30);
-  });
-
-  test('percentuale — 0% al pagatore', () => {
-    const quote = calcolaQuote(100, 'Bruno', 'Anna', 'percentuale', 0);
-    expect(quote['Bruno']).toBe(0);
-    expect(quote['Anna']).toBe(100);
-  });
-
-  test('divisione sconosciuta — fallback a metà', () => {
-    const quote = calcolaQuote(100, 'Anna', 'Bruno', 'sconosciuta');
-    expect(quote['Anna']).toBe(50);
-    expect(quote['Bruno']).toBe(50);
-  });
+const PERSONE = ['a', 'b', 'c'].map((id) => ({ id, nome: id.toUpperCase() }));
+const spesa = (centesimi, pagatoreId, partecipantiId, divisione = 'metà', altro = {}) => ({
+  centesimi,
+  pagatoreId,
+  partecipantiId,
+  divisione,
+  ...altro,
 });
 
-// --- calcolaBilancio ---
+// --- soldi ---
 
-describe('calcolaBilancio', () => {
-  test('nessuna spesa — importo debito zero', () => {
-    const bilancio = calcolaBilancio([], UTENTI);
-    expect(bilancio.importoDebito).toBe(0);
-  });
-
-  test('una spesa metà — Bruno deve metà a Anna', () => {
-    const spese = [
-      { importo: 100, pagatore: 'Anna', altroUtente: 'Bruno', divisione: 'metà', percentuale: 50 },
-    ];
-    const bilancio = calcolaBilancio(spese, UTENTI);
-    expect(bilancio.debitore).toBe('Bruno');
-    expect(bilancio.creditore).toBe('Anna');
-    expect(bilancio.importoDebito).toBe(50);
-  });
-
-  test('due spese uguali da pagatori diversi — in pari', () => {
-    const spese = [
-      { importo: 100, pagatore: 'Anna', altroUtente: 'Bruno', divisione: 'metà', percentuale: 50 },
-      { importo: 100, pagatore: 'Bruno', altroUtente: 'Anna', divisione: 'metà', percentuale: 50 },
-    ];
-    const bilancio = calcolaBilancio(spese, UTENTI);
-    expect(bilancio.importoDebito).toBeCloseTo(0);
-  });
-
-  test('spesa tutto_altro — debitore è chi ha pagato', () => {
-    const spese = [
-      { importo: 80, pagatore: 'Anna', altroUtente: 'Bruno', divisione: 'tutto_altro', percentuale: 100 },
-    ];
-    const bilancio = calcolaBilancio(spese, UTENTI);
-    expect(bilancio.debitore).toBe('Bruno');
-    expect(bilancio.importoDebito).toBe(80);
-  });
-
-  test('compensazione incrociata — debiti si sottraggono', () => {
-    const spese = [
-      { importo: 100, pagatore: 'Anna', altroUtente: 'Bruno', divisione: 'metà', percentuale: 50 },
-      { importo: 40, pagatore: 'Bruno', altroUtente: 'Anna', divisione: 'metà', percentuale: 50 },
-    ];
-    // Bruno deve 50 a Anna, Anna deve 20 a Bruno → Bruno deve 30 netto
-    const bilancio = calcolaBilancio(spese, UTENTI);
-    expect(bilancio.debitore).toBe('Bruno');
-    expect(bilancio.importoDebito).toBeCloseTo(30);
-  });
+test.each([
+  ['metà', undefined, { a: 4275, b: 4275 }],
+  ['tutto_mio', undefined, { a: 8550, b: 0 }],
+  ['tutto_altro', undefined, { a: 0, b: 8550 }],
+  ['percentuale', 70, { a: 5985, b: 2565 }],
+  ['percentuale', 0, { a: 0, b: 8550 }],
+  ['percentuale', undefined, { a: 4275, b: 4275 }],
+  ['sconosciuta', undefined, { a: 4275, b: 4275 }],
+])('quote in due — %s %s', (divisione, percentuale, attese) => {
+  expect(calcolaQuote(spesa(8550, 'a', ['a', 'b'], divisione, { percentuale }))).toEqual(attese);
 });
 
-test('percentuale 0 — tutto a carico dell altro', () => {
-  const spese = [
-    { importo: 100, pagatore: 'Anna', altroUtente: 'Bruno', divisione: 'percentuale', percentuale: 0 },
-  ];
-  expect(calcolaBilancio(spese, UTENTI)).toMatchObject({ debitore: 'Bruno', importoDebito: 100 });
+test.each([
+  ['equa', { a: 3000, b: 3000, c: 3000 }],
+  ['tutto_mio', { a: 9000, b: 0, c: 0 }],
+  ['tutto_altro', { a: 0, b: 4500, c: 4500 }],
+  ['percentuale', { a: 4500, b: 2250, c: 2250 }],
+])('quote in tre — %s', (divisione, attese) => {
+  expect(calcolaQuote(spesa(9000, 'a', ['a', 'b', 'c'], divisione))).toEqual(attese);
+});
+
+test.each([
+  ['nessuna spesa', [], []],
+  ['una spesa a metà', [spesa(10000, 'a', ['a', 'b'])], [['b', 'a', 5000]]],
+  ['spesa solo sua', [spesa(10000, 'a', ['a'], 'tutto_mio')], []],
+  ['due uguali incrociate', [spesa(10000, 'a', ['a', 'b']), spesa(10000, 'b', ['b', 'a'])], []],
+  ['si sottraggono', [spesa(10000, 'a', ['a', 'b']), spesa(4000, 'b', ['b', 'a'])], [['b', 'a', 3000]]],
+  [
+    'mezzi centesimi non si perdono',
+    [spesa(1, 'a', ['a', 'b']), spesa(1, 'a', ['a', 'b']), spesa(4, 'a', ['a', 'b'])],
+    [['b', 'a', 3]],
+  ],
+])('debiti — %s', (_, spese, attesi) => {
+  expect(calcolaDebiti(spese, PERSONE).map((d) => [d.debitoreId, d.creditoreId, d.centesimi])).toEqual(
+    attesi,
+  );
+});
+
+test('debiti — in tre, uno per ognuno', () => {
+  const debiti = calcolaDebiti([spesa(9000, 'a', ['a', 'b', 'c'])], PERSONE);
+  expect(debiti).toHaveLength(2);
+  expect(debiti).toContainEqual({ debitoreId: 'b', creditoreId: 'a', centesimi: 3000 });
+  expect(debiti).toContainEqual({ debitoreId: 'c', creditoreId: 'a', centesimi: 3000 });
+});
+
+test('un debito verso chi è stato eliminato si vede', () => {
+  const persone = [PERSONE[0], { ...PERSONE[1], eliminato: true }];
+  expect(calcolaDebiti([spesa(1000, 'a', ['a', 'b'])], persone)).toHaveLength(1);
 });
 
 test('haContiAperti — finché il debito non è saldato', () => {
-  const spesa = { importo: 100, pagatore: 'Anna', altroUtente: 'Bruno', divisione: 'metà' };
-  const saldo = {
-    importo: 50,
-    pagatore: 'Bruno',
-    altroUtente: 'Anna',
-    divisione: 'tutto_altro',
-    tipo: 'saldo',
-  };
-  const utenti = [...UTENTI, { nome: 'Carla', id: '3' }];
-  expect(['Anna', 'Bruno', 'Carla'].map((n) => haContiAperti([spesa], utenti, n))).toEqual([
-    true,
-    true,
-    false,
-  ]);
-  expect(haContiAperti([spesa, saldo], utenti, 'Bruno')).toBe(false);
+  const comune = spesa(10000, 'a', ['a', 'b']);
+  const saldo = spesa(5000, 'b', ['b', 'a'], 'tutto_altro', { tipo: 'saldo' });
+  expect(['a', 'b', 'c'].map((id) => haContiAperti([comune], PERSONE, id))).toEqual([true, true, false]);
+  expect(haContiAperti([comune, saldo], PERSONE, 'b')).toBe(false);
 });
 
-test('isSaldo riconosce i pareggi, anche quelli senza tipo', () => {
+test('una categoria chiamata "saldo" non è un pareggio', () => {
   expect(isSaldo({ tipo: 'saldo' })).toBe(true);
-  expect(isSaldo({ categoria: 'saldo' })).toBe(true);
-  expect(isSaldo({ categoria: 'spesa' })).toBe(false);
+  expect(isSaldo({ categoria: 'saldo' })).toBe(false);
+});
+
+test('i centesimi si mostrano in euro', () => {
+  expect([0, 8550, 123456.4].map(formattaImporto)).toEqual(['0,00\u00a0€', '85,50\u00a0€', '1234,56\u00a0€']);
 });
 
 // --- calcolaAttesi ---
@@ -198,78 +145,31 @@ test('periodo — giorno, lunedì, mese o unica', () => {
   expect(periodo('specifica', '2027-01-03')).toBe('unica');
 });
 
-describe('completataIl', () => {
-  const OGGI = '2026-12-25';
-  const fatta = (task, storico, data) =>
-    completataIl({ id: 'a', completato: false, ...task }, storico, data, OGGI);
+describe('completamentoDel', () => {
+  const storico = ['2026-12-16', '2026-12-25'].map((data) => ({ id: data, taskId: 'a', data }));
+  const fatte = (frequenza, giorni) =>
+    giorni.map((d) => completamentoDel({ id: 'a', frequenza }, storico, d)?.id ?? null);
 
   test('giornaliera — solo nel giorno in cui è stata fatta', () => {
-    const task = { frequenza: 'giornaliera', completato: true };
-    const storico = [
-      { taskId: 'a', data: OGGI },
-      { taskId: 'a', data: '2026-12-22' },
-      { taskId: 'b', data: '2026-12-23' },
-    ];
-    const giorni = ['2026-12-22', '2026-12-23', '2026-12-24', OGGI, '2026-12-26'];
-    expect(giorni.map((d) => fatta(task, storico, d))).toEqual([true, false, false, true, false]);
-  });
-
-  test('settimanale del lunedì fatta di mercoledì — vale per quella settimana', () => {
-    const task = { frequenza: 'settimanale', giornoSettimana: 1 };
-    const storico = [{ taskId: 'a', data: '2026-12-16' }];
-    expect(['2026-12-07', '2026-12-14', '2026-12-21'].map((d) => fatta(task, storico, d))).toEqual([
-      false,
-      true,
-      false,
+    expect(fatte('giornaliera', ['2026-12-24', '2026-12-25', '2026-12-26'])).toEqual([
+      null,
+      '2026-12-25',
+      null,
     ]);
   });
-});
 
-// --- formattaImporto ---
-
-describe('formattaImporto', () => {
-  test('formatta zero', () => {
-    expect(formattaImporto(0)).toContain('0');
+  test('settimanale — vale per tutta la settimana', () => {
+    expect(fatte('settimanale', ['2026-12-07', '2026-12-14', '2026-12-28'])).toEqual([
+      null,
+      '2026-12-16',
+      null,
+    ]);
   });
 
-  test('contiene il simbolo euro', () => {
-    expect(formattaImporto(100)).toContain('€');
+  test('a data specifica — una volta per sempre, e solo la sua', () => {
+    expect(fatte('specifica', ['2027-05-01'])).toEqual(['2026-12-25']);
+    expect(completamentoDel({ id: 'b', frequenza: 'specifica' }, storico, '2026-12-25')).toBeUndefined();
   });
-
-  test('formatta decimali', () => {
-    expect(formattaImporto(85.5)).toContain('85');
-  });
-});
-
-// --- casi con più persone e dati vecchi ---
-
-describe('più di due persone', () => {
-  const TRE = ['Anna', 'Bruno', 'Carla'];
-  const utenti = TRE.map((nome) => ({ id: nome, nome }));
-  const quote = (divisione, perc) => calcolaQuote(90, 'Anna', TRE, divisione, perc);
-
-  test('ogni divisione distribuisce tutto l’importo', () => {
-    expect(quote('equa')).toEqual({ Anna: 30, Bruno: 30, Carla: 30 });
-    expect(quote('tutto_mio')).toEqual({ Anna: 90, Bruno: 0, Carla: 0 });
-    expect(quote('tutto_altro')).toEqual({ Anna: 0, Bruno: 45, Carla: 45 });
-    expect(quote('percentuale', 50)).toEqual({ Anna: 45, Bruno: 22.5, Carla: 22.5 });
-  });
-
-  test('il bilancio elenca un debito per ognuno', () => {
-    const spesa = { importo: 90, pagatore: 'Anna', partecipanti: TRE, divisione: 'equa' };
-    const { tuttiDebiti } = calcolaBilancio([spesa], utenti);
-    expect(tuttiDebiti).toHaveLength(2);
-    expect(tuttiDebiti).toContainEqual({ debitore: 'Bruno', creditore: 'Anna', importo: 30 });
-    expect(tuttiDebiti).toContainEqual({ debitore: 'Carla', creditore: 'Anna', importo: 30 });
-  });
-});
-
-test('una spesa vecchia senza partecipanti si divide con l’altra persona', () => {
-  expect(calcolaBilancio([{ importo: 10, pagatore: 'Anna' }], UTENTI)).toMatchObject({
-    debitore: 'Bruno',
-    importoDebito: 5,
-  });
-  expect(calcolaBilancio([{ importo: 10, pagatore: 'Anna' }], [UTENTI[0]]).tuttiDebiti).toEqual([]);
 });
 
 test('date e mesi sono in italiano', () => {

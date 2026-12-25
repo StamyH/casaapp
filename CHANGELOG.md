@@ -27,6 +27,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/).
   più in Home.
 - 25/12 — Grassetti, margini, angoli dei pannelli e limiti dei campi tornano a funzionare: la nuova
   versione di MUI li ignorava in tutta l'app. Le emoji composte non vengono tagliate.
+- 25/12 — Con tre o più persone ogni spesa mostra la quota di tutti, e la Home tutti i debiti: prima
+  90 € divisi in tre sembravano 45 a testa.
+- 25/12 — Eliminare una persona non nasconde più i debiti e non lascia nomi senza padrone: nello
+  storico resta "(eliminato)", e se torna ritrova tutto.
+- 25/12 — Il CSV delle spese regge virgolette e virgole, e un testo che inizia con `=` non diventa una
+  formula in Excel.
+- 25/12 — Una categoria chiamata "saldo" non viene più scambiata per un pareggio.
 
 ### Sicurezza
 

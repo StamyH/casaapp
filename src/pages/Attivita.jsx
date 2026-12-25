@@ -52,7 +52,7 @@ function contaFiltriAttivi(f) {
 
 function Attivita() {
   const { attivita, storicoCompletamenti } = useAttivita();
-  const { utenti } = useApp();
+  const { utenti, persona } = useApp();
   const [apriForm, setApriForm] = useState(false);
   const [attivitaInModifica, setAttivitaInModifica] = useState(null);
   const [snackMsg, setSnackMsg] = useState('');
@@ -75,11 +75,7 @@ function Attivita() {
       if (filtriAttivi.frequenza !== 'tutte' && t.frequenza !== filtriAttivi.frequenza) return false;
       if (filtriAttivi.priorita !== 'tutte' && (t.priorita ?? 'media') !== filtriAttivi.priorita)
         return false;
-      if (
-        filtriAttivi.utente !== 'tutti' &&
-        t.assegnato !== filtriAttivi.utente &&
-        t.assegnato !== 'entrambi'
-      )
+      if (filtriAttivi.utente !== 'tutti' && t.assegnatoId && t.assegnatoId !== filtriAttivi.utente)
         return false;
       return true;
     })
@@ -178,7 +174,7 @@ function Attivita() {
             >
               <MenuItem value="tutti">Tutti</MenuItem>
               {utenti.map((u) => (
-                <MenuItem key={u.id} value={u.nome}>
+                <MenuItem key={u.id} value={u.id}>
                   {u.nome}
                 </MenuItem>
               ))}
@@ -312,10 +308,10 @@ function Attivita() {
                   >
                     <Box>
                       <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                        {s.taskTitolo}
+                        {s.titolo}
                       </Typography>
                       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                        👤 {s.completatoDa}
+                        👤 {persona(s.utenteId).nome}
                       </Typography>
                     </Box>
                     <Typography variant="caption" sx={{ color: 'text.secondary' }}>

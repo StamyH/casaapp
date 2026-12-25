@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
+import { aggiornaDati } from '../utils/backup';
 
 export const AppContext = createContext();
 
@@ -9,7 +10,11 @@ const COLORI_DEFAULT = ['#5C6BC0', '#26A69A', '#FF7043', '#EC407A', '#AB47BC', '
 export const MAX_UTENTI = COLORI_DEFAULT.length;
 
 export function AppProvider({ children }) {
-  const [utenti, setUtenti] = useLocalStorage('casaapp_utenti', () => []);
+  useState(aggiornaDati); // prima che chiunque legga i dati
+
+  // Anche le persone eliminate, che danno un nome alle spese e alle attività passate
+  const [persone, setPersone] = useLocalStorage('casaapp_utenti', () => []);
+  const utenti = useMemo(() => persone.filter((p) => !p.eliminato), [persone]);
 
   const [utenteAttivoId, setUtenteAttivoId] = useState(() => localStorage.getItem('casaapp_utente'));
 
@@ -20,17 +25,28 @@ export function AppProvider({ children }) {
 
   const utenteAttivo = utenti.find((u) => u.id === utenteAttivoId) || null;
 
+  // Nome e colore di chiunque compaia nei dati
+  const persona = (id) => {
+    const p = persone.find((x) => x.id === id);
+    return {
+      nome: p ? `${p.nome}${p.eliminato ? ' (eliminato)' : ''}` : 'Sconosciuto',
+      coloreAvatar: p?.coloreAvatar ?? '#90A4AE',
+    };
+  };
+
   const aggiungiUtente = (nome) => {
     if (utenti.length >= MAX_UTENTI) return null; // limite massimo raggiunto
     // Validazione: nome non può essere duplicato (case-insensitive)
     const nomeTrim = nome.trim();
     if (utenti.some((u) => u.nome.trim().toLowerCase() === nomeTrim.toLowerCase())) return null;
-    const id = `u_${crypto.randomUUID()}`;
+    // Chi torna ritrova il suo storico
+    const tornata = persone.find((p) => p.eliminato && p.nome.toLowerCase() === nomeTrim.toLowerCase());
+    const id = tornata?.id ?? `u_${crypto.randomUUID()}`;
     const coloriUsati = utenti.map((u) => u.coloreAvatar);
     const colore = COLORI_DEFAULT.find((c) => !coloriUsati.includes(c)) || COLORI_DEFAULT[0];
     const coloreSecondario = COLORI_DEFAULT.find((c) => c !== colore) || COLORI_DEFAULT[1];
-    setUtenti((prev) => [
-      ...prev,
+    setPersone((prev) => [
+      ...prev.filter((p) => p.id !== id),
       { id, nome: nomeTrim, coloreAvatar: colore, coloreApp: colore, coloreSecondario, modalita: 'auto' },
     ]);
     return id;
@@ -45,12 +61,12 @@ export function AppProvider({ children }) {
       }
       dati = { ...dati, nome: nomeTrim };
     }
-    setUtenti((prev) => prev.map((u) => (u.id === id ? { ...u, ...dati } : u)));
+    setPersone((prev) => prev.map((u) => (u.id === id ? { ...u, ...dati } : u)));
     return true;
   };
 
   const eliminaUtente = (id) => {
-    setUtenti((prev) => prev.filter((u) => u.id !== id));
+    setPersone((prev) => prev.map((u) => (u.id === id ? { ...u, eliminato: true } : u)));
     if (utenteAttivoId === id) setUtenteAttivoId(null);
   };
 
@@ -58,6 +74,8 @@ export function AppProvider({ children }) {
     <AppContext.Provider
       value={{
         utenti,
+        persone,
+        persona,
         utenteAttivo,
         utenteAttivoId,
         setUtenteAttivoId,

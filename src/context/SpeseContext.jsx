@@ -53,17 +53,6 @@ export function SpeseProvider({ children }) {
     setSpese((prev) => prev.map((s) => (s.categoria === vecchia ? { ...s, categoria: nuova } : s)));
   };
 
-  const aggiornaRiferimentiUtente = (vecchioNome, nuovoNome) => {
-    setSpese((prev) =>
-      prev.map((s) => ({
-        ...s,
-        pagatore: s.pagatore === vecchioNome ? nuovoNome : s.pagatore,
-        altroUtente: s.altroUtente === vecchioNome ? nuovoNome : s.altroUtente,
-        partecipanti: s.partecipanti?.map((p) => (p === vecchioNome ? nuovoNome : p)),
-      })),
-    );
-  };
-
   return (
     <SpeseContext.Provider
       value={{
@@ -72,7 +61,6 @@ export function SpeseProvider({ children }) {
         eliminaSpesa,
         riassegnaCategoria,
         modificaSpesa,
-        aggiornaRiferimentiUtente,
       }}
     >
       {children}

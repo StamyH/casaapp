@@ -23,7 +23,7 @@ import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import { useApp } from '../../context/AppContext';
 import { useSpese } from '../../context/SpeseContext';
 import { useImpostazioni } from '../../context/ImpostazioniContext';
-import { formattaImporto, calcolaQuote } from '../../utils/helpers';
+import { formattaImporto, calcolaQuote, oggiLocale } from '../../utils/helpers';
 
 const DIVISIONI_BASE = [
   { value: 'metà', label: '50/50' },
@@ -33,25 +33,43 @@ const DIVISIONI_BASE = [
 ];
 
 function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
-  const { utenteAttivo, utenti } = useApp();
+  const { utenteAttivo, utenti, persone: tutte, persona } = useApp();
   const { aggiungiSpesa, modificaSpesa, eliminaSpesa } = useSpese();
   const { impostazioni } = useImpostazioni();
 
-  const [form, setForm] = useState(() => {
-    const oggi = new Date();
-    const dataOggi = `${oggi.getFullYear()}-${String(oggi.getMonth() + 1).padStart(2, '0')}-${String(oggi.getDate()).padStart(2, '0')}`;
+  // Chi è stato eliminato resta solo nelle spese in cui c'era già
+  const coinvolti = spesaInModifica?.partecipantiId ?? [];
+  const persone = tutte.filter((p) => !p.eliminato || coinvolti.includes(p.id));
+  const altriDa = (id) => utenti.filter((u) => u.id !== id).map((u) => u.id);
+
+  const formIniziale = () => {
+    if (!spesaInModifica) {
+      return {
+        descrizione: '',
+        importo: '',
+        data: oggiLocale(),
+        categoria: impostazioni.categorie[0]?.nome || 'altro',
+        divisione: 'metà',
+        percentuale: 50,
+        pagatoreId: utenteAttivo?.id ?? '',
+        altriId: altriDa(utenteAttivo?.id),
+        ricorrente: false,
+      };
+    }
+    const { pagatoreId, partecipantiId, centesimi, divisione, percentuale, data, ...resto } = spesaInModifica;
     return {
-      descrizione: '',
-      importo: '',
-      data: dataOggi,
-      categoria: impostazioni.categorie[0]?.nome || 'altro',
-      divisione: 'metà',
-      percentuale: 50,
-      pagatore: utenteAttivo?.nome || '',
-      partecipanti: utenti.filter((u) => u.nome !== utenteAttivo?.nome).map((u) => u.nome),
-      ricorrente: false,
+      descrizione: resto.descrizione,
+      categoria: resto.categoria,
+      ricorrente: resto.ricorrente || false,
+      importo: String(centesimi / 100),
+      data: data || '',
+      divisione: !divisione || divisione === 'equa' ? 'metà' : divisione,
+      percentuale: percentuale ?? 50,
+      pagatoreId,
+      altriId: partecipantiId.filter((id) => id !== pagatoreId),
     };
-  });
+  };
+  const [form, setForm] = useState(formIniziale);
   const [errori, setErrori] = useState({});
   const [confermaElimina, setConfermaElimina] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
@@ -62,76 +80,27 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
     setErrori({});
     setIsDirty(false);
     setConfermaChiudi(false);
-    if (spesaInModifica) {
-      // Valida il pagatore contro gli utenti correnti; fallback all'utente attivo
-      const nomiUtenti = utenti.map((u) => u.nome);
-      const pagatoreValido = nomiUtenti.includes(spesaInModifica.pagatore)
-        ? spesaInModifica.pagatore
-        : utenteAttivo?.nome || utenti[0]?.nome || '';
-
-      // Valida i partecipanti: filtra quelli che non esistono più tra gli utenti
-      const partsSalvati = spesaInModifica.partecipanti
-        ? spesaInModifica.partecipanti.filter((p) => p !== pagatoreValido && nomiUtenti.includes(p))
-        : [spesaInModifica.altroUtente].filter((p) => p && nomiUtenti.includes(p) && p !== pagatoreValido);
-
-      // Se non ci sono partecipanti validi, includi tutti gli altri utenti di default
-      const parts =
-        partsSalvati.length > 0
-          ? partsSalvati
-          : utenti.filter((u) => u.nome !== pagatoreValido).map((u) => u.nome);
-
-      setForm({
-        descrizione: spesaInModifica.descrizione,
-        importo: String(spesaInModifica.importo),
-        data: spesaInModifica.data || '',
-        categoria: spesaInModifica.categoria,
-        divisione: spesaInModifica.divisione === 'equa' ? 'metà' : spesaInModifica.divisione,
-        percentuale: spesaInModifica.percentuale,
-        pagatore: pagatoreValido,
-        partecipanti: parts,
-        ricorrente: spesaInModifica.ricorrente || false,
-      });
-    } else {
-      // Ricostruisce il form con i valori correnti di utente e impostazioni
-      const oggi = new Date();
-      const dataOggi = `${oggi.getFullYear()}-${String(oggi.getMonth() + 1).padStart(2, '0')}-${String(oggi.getDate()).padStart(2, '0')}`;
-      setForm({
-        descrizione: '',
-        importo: '',
-        data: dataOggi,
-        categoria: impostazioni.categorie[0]?.nome || 'altro',
-        divisione: 'metà',
-        percentuale: 50,
-        pagatore: utenteAttivo?.nome || '',
-        partecipanti: utenti.filter((u) => u.nome !== utenteAttivo?.nome).map((u) => u.nome),
-        ricorrente: false,
-      });
-    }
-  }, [spesaInModifica, aperto, utenteAttivo, utenti, impostazioni]);
+    setForm(formIniziale());
+    // Solo quando si apre: altrimenti si perderebbe ciò che si sta scrivendo
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spesaInModifica, aperto]);
 
   const aggiorna = (campo, valore) => {
     setIsDirty(true);
     setForm((prev) => ({ ...prev, [campo]: valore }));
   };
 
-  const aggiornaPagatore = (nuovoPagatore) => {
+  const aggiornaPagatore = (pagatoreId) => {
+    setIsDirty(true);
+    setForm((prev) => ({ ...prev, pagatoreId, altriId: altriDa(pagatoreId) }));
+  };
+
+  const togglePartecipante = (id) => {
     setIsDirty(true);
     setForm((prev) => ({
       ...prev,
-      pagatore: nuovoPagatore,
-      partecipanti: utenti.filter((u) => u.nome !== nuovoPagatore).map((u) => u.nome),
+      altriId: prev.altriId.includes(id) ? prev.altriId.filter((p) => p !== id) : [...prev.altriId, id],
     }));
-  };
-
-  const togglePartecipante = (nome) => {
-    setIsDirty(true);
-    setForm((prev) => {
-      const presente = prev.partecipanti.includes(nome);
-      return {
-        ...prev,
-        partecipanti: presente ? prev.partecipanti.filter((p) => p !== nome) : [...prev.partecipanti, nome],
-      };
-    });
   };
 
   const handleChiudi = () => {
@@ -142,30 +111,22 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
     }
   };
 
-  const altriUtenti = utenti.filter((u) => u.nome !== form.pagatore);
-  const solaMia = form.partecipanti.length === 0;
-  const multiSplit = form.partecipanti.length > 1;
-  const divisioneEffettiva = solaMia ? 'tutto_mio' : multiSplit ? 'equa' : form.divisione;
-  const tuttiPartecipanti = solaMia ? [form.pagatore] : [form.pagatore, ...form.partecipanti];
-
-  const quote =
-    form.importo && !solaMia
-      ? calcolaQuote(
-          parseFloat(form.importo),
-          form.pagatore,
-          tuttiPartecipanti,
-          divisioneEffettiva,
-          form.percentuale,
-        )
-      : null;
+  const altriUtenti = persone.filter((u) => u.id !== form.pagatoreId);
+  const solaMia = form.altriId.length === 0;
+  const multiSplit = form.altriId.length > 1;
+  const daSalvare = {
+    centesimi: Math.round(parseFloat(form.importo) * 100),
+    divisione: solaMia ? 'tutto_mio' : multiSplit ? 'equa' : form.divisione,
+    percentuale: form.percentuale,
+    pagatoreId: form.pagatoreId,
+    partecipantiId: [form.pagatoreId, ...form.altriId],
+  };
+  const quote = daSalvare.centesimi > 0 && !solaMia ? calcolaQuote(daSalvare) : null;
 
   const handleSubmit = () => {
     const nuoviErrori = {};
     if (!form.descrizione.trim()) nuoviErrori.descrizione = 'Inserisci una descrizione';
-    const importoNum = parseFloat(form.importo);
-    if (!form.importo || isNaN(importoNum) || importoNum <= 0) {
-      nuoviErrori.importo = 'Inserisci un importo valido maggiore di 0';
-    }
+    if (!(daSalvare.centesimi > 0)) nuoviErrori.importo = 'Inserisci un importo valido maggiore di 0';
     if (Object.keys(nuoviErrori).length > 0) {
       setErrori(nuoviErrori);
       return;
@@ -173,22 +134,14 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
     setErrori({});
 
     const dati = {
+      ...daSalvare,
       descrizione: form.descrizione.trim(),
-      importo: importoNum,
       categoria: form.categoria,
-      divisione: divisioneEffettiva,
-      percentuale: form.percentuale,
-      pagatore: form.pagatore,
-      partecipanti: tuttiPartecipanti,
-      altroUtente: form.partecipanti[0] || '',
       ricorrente: form.ricorrente,
+      data: form.data,
     };
-
-    if (spesaInModifica) {
-      modificaSpesa(spesaInModifica.id, { ...dati, data: form.data });
-    } else {
-      aggiungiSpesa({ ...dati, data: form.data });
-    }
+    if (spesaInModifica) modificaSpesa(spesaInModifica.id, dati);
+    else aggiungiSpesa(dati);
     onSuccess?.(spesaInModifica ? 'Spesa aggiornata' : 'Spesa aggiunta');
     onChiudi();
   };
@@ -270,12 +223,12 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
               label="Chi ha pagato"
               fullWidth
               select
-              value={form.pagatore}
+              value={form.pagatoreId}
               onChange={(e) => aggiornaPagatore(e.target.value)}
             >
-              {utenti.map((u) => (
-                <MenuItem key={u.id} value={u.nome}>
-                  {u.nome}
+              {persone.map((u) => (
+                <MenuItem key={u.id} value={u.id}>
+                  {persona(u.id).nome}
                 </MenuItem>
               ))}
             </TextField>
@@ -290,10 +243,10 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
                 {altriUtenti.map((u) => (
                   <Chip
                     key={u.id}
-                    label={u.nome}
-                    onClick={() => togglePartecipante(u.nome)}
-                    color={form.partecipanti.includes(u.nome) ? 'primary' : 'default'}
-                    variant={form.partecipanti.includes(u.nome) ? 'filled' : 'outlined'}
+                    label={persona(u.id).nome}
+                    onClick={() => togglePartecipante(u.id)}
+                    color={form.altriId.includes(u.id) ? 'primary' : 'default'}
+                    variant={form.altriId.includes(u.id) ? 'filled' : 'outlined'}
                     sx={{ fontWeight: 600 }}
                   />
                 ))}
@@ -321,7 +274,7 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
           ) : multiSplit ? (
             <Box sx={{ p: 1.5, mb: 2, borderRadius: 2, bgcolor: 'action.hover' }}>
               <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                Divisione equa tra {tuttiPartecipanti.length} persone
+                Divisione equa tra {daSalvare.partecipantiId.length} persone
               </Typography>
             </Box>
           ) : (
@@ -344,10 +297,10 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
             <Box sx={{ px: 1, mb: 2 }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                 <Typography variant="caption">
-                  {form.pagatore}: {form.percentuale}%
+                  {persona(form.pagatoreId).nome}: {form.percentuale}%
                 </Typography>
                 <Typography variant="caption">
-                  {form.partecipanti[0]}: {100 - form.percentuale}%
+                  {persona(form.altriId[0]).nome}: {100 - form.percentuale}%
                 </Typography>
               </Box>
               <Slider
@@ -368,14 +321,14 @@ function AggiuntaSpesa({ aperto, onChiudi, spesaInModifica, onSuccess }) {
               <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1 }}>
                 Anteprima divisione
               </Typography>
-              {tuttiPartecipanti.map((nome) => (
-                <Box key={nome} sx={{ display: 'flex', justifyContent: 'space-between' }}>
+              {daSalvare.partecipantiId.map((id) => (
+                <Box key={id} sx={{ display: 'flex', justifyContent: 'space-between' }}>
                   <Typography variant="body2">
-                    {nome}
-                    {nome === form.pagatore ? ' (ha pagato)' : ''}
+                    {persona(id).nome}
+                    {id === form.pagatoreId ? ' (ha pagato)' : ''}
                   </Typography>
                   <Typography variant="body2">
-                    <strong>{formattaImporto(quote[nome] || 0)}</strong>
+                    <strong>{formattaImporto(quote[id])}</strong>
                   </Typography>
                 </Box>
               ))}

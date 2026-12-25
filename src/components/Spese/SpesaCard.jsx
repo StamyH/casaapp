@@ -27,16 +27,14 @@ const DIVISIONE_LABEL = {
 };
 
 function SpesaCard({ spesa, onModifica, animIndex = 0 }) {
-  const { utenti } = useApp();
+  const { persona } = useApp();
   const { impostazioni } = useImpostazioni();
   const idx = impostazioni.categorie.findIndex((c) => c.nome === spesa.categoria);
   const catObj = impostazioni.categorie[idx] || { nome: spesa.categoria, icona: '📦' };
   const colore = PALETTE[idx >= 0 ? idx % PALETTE.length : PALETTE.length - 1];
 
-  const altroUtente = spesa.altroUtente || utenti.find((u) => u.nome !== spesa.pagatore)?.nome;
-  const quote = altroUtente
-    ? calcolaQuote(spesa.importo, spesa.pagatore, altroUtente, spesa.divisione, spesa.percentuale)
-    : null;
+  const altriId = spesa.partecipantiId.filter((id) => id !== spesa.pagatoreId);
+  const quote = calcolaQuote(spesa);
 
   if (isSaldo(spesa)) {
     return (
@@ -75,11 +73,11 @@ function SpesaCard({ spesa, onModifica, animIndex = 0 }) {
             <Box sx={{ flex: 1 }}>
               <Typography sx={{ fontWeight: 600, color: 'success.dark' }}>Saldo debito</Typography>
               <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                {spesa.pagatore} → {spesa.altroUtente} · {formattaData(spesa.data)}
+                {persona(spesa.pagatoreId).nome} → {persona(altriId[0]).nome} · {formattaData(spesa.data)}
               </Typography>
             </Box>
             <Typography sx={{ fontWeight: 700, color: 'success.dark' }}>
-              {formattaImporto(spesa.importo)}
+              {formattaImporto(spesa.centesimi)}
             </Typography>
             <IconButton
               size="small"
@@ -142,13 +140,13 @@ function SpesaCard({ spesa, onModifica, animIndex = 0 }) {
                 )}
               </Box>
               <Typography sx={{ fontWeight: 700, color: 'text.primary', ml: 1, flexShrink: 0 }}>
-                {formattaImporto(spesa.importo)}
+                {formattaImporto(spesa.centesimi)}
               </Typography>
             </Box>
 
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
               <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                Pagato da <strong>{spesa.pagatore}</strong>
+                Pagato da <strong>{persona(spesa.pagatoreId).nome}</strong>
               </Typography>
               <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                 ·
@@ -160,14 +158,15 @@ function SpesaCard({ spesa, onModifica, animIndex = 0 }) {
 
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1, flexWrap: 'wrap' }}>
               <Chip
-                label={DIVISIONE_LABEL[spesa.divisione] || 'Metà/Metà'}
+                label={altriId.length > 1 ? 'Parti uguali' : DIVISIONE_LABEL[spesa.divisione] || 'Metà/Metà'}
                 size="small"
                 sx={{ bgcolor: `${colore}15`, color: colore, fontWeight: 600 }}
               />
-              {quote && (
+              {altriId.length > 0 && (
                 <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                  {spesa.pagatore}: {formattaImporto(quote[spesa.pagatore] || 0)}
-                  {altroUtente && ` · ${altroUtente}: ${formattaImporto(quote[altroUtente] || 0)}`}
+                  {[spesa.pagatoreId, ...altriId]
+                    .map((id) => `${persona(id).nome}: ${formattaImporto(quote[id])}`)
+                    .join(' · ')}
                 </Typography>
               )}
             </Box>

@@ -22,9 +22,9 @@ describe('SpeseContext', () => {
     act(() => {
       result.current.aggiungiSpesa({
         descrizione: 'Test spesa',
-        importo: 50,
+        centesimi: 5000,
         categoria: 'spesa',
-        pagatore: 'Anna',
+        pagatoreId: 'a',
         divisione: 'metà',
         percentuale: 50,
         data: '2024-01-01',
@@ -35,7 +35,7 @@ describe('SpeseContext', () => {
     const nuova = result.current.spese.find((s) => s.descrizione === 'Test spesa');
     expect(nuova).toBeDefined();
     expect(nuova.id).toBeDefined();
-    expect(nuova.importo).toBe(50);
+    expect(nuova.centesimi).toBe(5000);
   });
 
   test('eliminaSpesa rimuove la spesa corretta', () => {
@@ -63,9 +63,9 @@ describe('spese ricorrenti', () => {
   const affitto = {
     id: 'r1',
     descrizione: 'Affitto',
-    importo: 800,
+    centesimi: 80000,
     categoria: 'affitto',
-    pagatore: 'Anna',
+    pagatoreId: 'a',
     ricorrente: true,
     data: '2026-10-31',
   };
@@ -98,28 +98,20 @@ describe('spese ricorrenti', () => {
   test('cambiare la data dimentica il giorno originale', () => {
     const result = apri();
     const { id } = result.current.spese[1];
-    act(() => result.current.modificaSpesa(id, { importo: 850, data: '2026-11-30' }));
+    act(() => result.current.modificaSpesa(id, { centesimi: 85000, data: '2026-11-30' }));
     expect(result.current.spese[1].giornoRicorrenza).toBe(31);
     act(() => result.current.modificaSpesa(id, { data: '2026-11-15' }));
     expect(result.current.spese[1].giornoRicorrenza).toBeUndefined();
   });
 });
 
-test('cambiare nome o categoria aggiorna solo le spese giuste', () => {
-  const base = { importo: 1, data: '2026-12-01', categoria: 'spesa', altroUtente: 'Bruno' };
+test('riassegnare una categoria tocca solo le sue spese', () => {
   localStorage.setItem(
     'casaapp_spese',
-    JSON.stringify([
-      { ...base, id: 1, pagatore: 'Anna', partecipanti: ['Anna', 'Bruno'] },
-      { ...base, id: 2, pagatore: 'Bruno', altroUtente: 'Anna', categoria: 'altro' },
-    ]),
+    JSON.stringify(['spesa', 'altro'].map((categoria) => ({ id: categoria, categoria, data: '2026-12-01' }))),
   );
   const { result } = renderHook(() => useSpese(), { wrapper: SpeseProvider });
-  act(() => result.current.aggiornaRiferimentiUtente('Anna', 'Annalisa'));
   act(() => result.current.riassegnaCategoria('spesa', 'casa'));
-  expect(result.current.spese).toMatchObject([
-    { pagatore: 'Annalisa', altroUtente: 'Bruno', partecipanti: ['Annalisa', 'Bruno'], categoria: 'casa' },
-    { pagatore: 'Bruno', altroUtente: 'Annalisa', categoria: 'altro' },
-  ]);
+  expect(result.current.spese.map((s) => s.categoria)).toEqual(['casa', 'altro']);
   localStorage.clear();
 });

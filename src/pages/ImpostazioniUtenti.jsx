@@ -19,14 +19,10 @@ import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import DialogEliminaUtente from '../components/DialogEliminaUtente';
 import { useApp, MAX_UTENTI } from '../context/AppContext';
-import { useSpese } from '../context/SpeseContext';
-import { useAttivita } from '../context/AttivitaContext';
 import { NOME_DOPPIO } from '../utils/helpers';
 
 function ImpostazioniUtenti() {
   const { utenti, utenteAttivo, aggiungiUtente, modificaUtente } = useApp();
-  const { aggiornaRiferimentiUtente: aggiornaSpese } = useSpese();
-  const { aggiornaRiferimentiUtente: aggiornaAttivita } = useAttivita();
   const [dialogAggiungi, setDialogAggiungi] = useState(false);
   const [dialogModifica, setDialogModifica] = useState(null);
   const [confermaElimina, setConfermaElimina] = useState(null);
@@ -51,15 +47,10 @@ function ImpostazioniUtenti() {
   const handleModifica = () => {
     const nome = nomeModifica.trim();
     if (!nome || !dialogModifica) return;
-    const vecchioNome = dialogModifica.nome;
     const ok = modificaUtente(dialogModifica.id, { nome });
     if (!ok) {
       setErroreModifica(NOME_DOPPIO);
       return;
-    }
-    if (nome !== vecchioNome) {
-      aggiornaSpese(vecchioNome, nome);
-      aggiornaAttivita(vecchioNome, nome);
     }
     setErroreModifica('');
     setDialogModifica(null);

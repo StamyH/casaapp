@@ -1,4 +1,4 @@
-const { test, expect, leggi, spesa } = require('./helpers');
+const { test, expect, leggi, spesa, spesaSalvata } = require('./helpers');
 
 const DOPPIO = 'Esiste già un utente con questo nome';
 const nomi = async (page) => (await leggi(page, 'casaapp_utenti')).map((u) => u.nome);
@@ -22,7 +22,8 @@ test('chi è in pari si può eliminare', async ({ page, apri }) => {
   await apri({}, 'impostazioni/utenti');
   await page.getByRole('button', { name: 'Elimina Bruno' }).click();
   await page.getByRole('button', { name: 'Elimina', exact: true }).click();
-  await expect.poll(() => nomi(page)).toEqual(['Anna']);
+  await expect(page.getByText('Bruno', { exact: true })).toHaveCount(0);
+  expect((await leggi(page, 'casaapp_utenti'))[1]).toMatchObject({ nome: 'Bruno', eliminato: true });
 });
 
 test('dal Profilo non si prende il nome di un altro', async ({ page, apri }) => {
@@ -31,7 +32,7 @@ test('dal Profilo non si prende il nome di un altro', async ({ page, apri }) => 
   await page.getByRole('button', { name: 'Salva nome' }).click();
   await expect(page.getByText(DOPPIO)).toBeVisible();
   expect(await nomi(page)).toEqual(['Anna', 'Bruno']);
-  expect(await leggi(page, 'casaapp_spese')).toEqual([spesa()]);
+  expect(await leggi(page, 'casaapp_spese')).toEqual([spesaSalvata]);
 });
 
 test('dal menu laterale non si prende il nome di un altro', async ({ page, apri }) => {
@@ -41,16 +42,17 @@ test('dal menu laterale non si prende il nome di un altro', async ({ page, apri 
   await page.getByLabel('Nome', { exact: true }).fill('Bruno');
   await page.getByRole('button', { name: 'Salva' }).last().click();
   await expect(page.getByText(DOPPIO)).toBeVisible();
-  expect(await leggi(page, 'casaapp_spese')).toEqual([spesa()]);
+  expect(await leggi(page, 'casaapp_spese')).toEqual([spesaSalvata]);
 });
 
-test('cambiare nome aggiorna le sue spese', async ({ page, apri }) => {
+test('il nome nuovo si vede anche nelle spese passate', async ({ page, apri }) => {
   await apri({ casaapp_spese: [spesa()] }, 'impostazioni/profilo');
   await page.getByRole('textbox').fill('Annalisa');
   await page.getByRole('button', { name: 'Salva nome' }).click();
-  await expect
-    .poll(async () => (await leggi(page, 'casaapp_spese'))[0].partecipanti)
-    .toEqual(['Annalisa', 'Bruno']);
+  await expect.poll(() => nomi(page)).toEqual(['Annalisa', 'Bruno']);
+  await page.goto('spese');
+  await expect(page.getByText('Bruno deve 50,00 € a Annalisa')).toBeVisible();
+  await expect(page.getByText('Pagato da Annalisa').last()).toBeVisible();
 });
 
 test('da Benvenuto un nome già usato si segnala', async ({ page, apri }) => {

@@ -1,5 +1,5 @@
 const { readFile } = require('node:fs/promises');
-const { test, expect, leggi, spesa } = require('./helpers');
+const { test, expect, leggi, spesa, spesaSalvata } = require('./helpers');
 
 test('il backup esportato si importa e riporta i dati', async ({ page, apri }) => {
   await apri({ casaapp_spese: [spesa()] }, 'impostazioni');
@@ -13,7 +13,7 @@ test('il backup esportato si importa e riporta i dati', async ({ page, apri }) =
     .setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: file });
   await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: 'Ripristina' }).click()]);
   await expect(page.getByText('👤 Anna')).toBeVisible();
-  expect(await leggi(page, 'casaapp_spese')).toEqual([spesa()]);
+  expect(await leggi(page, 'casaapp_spese')).toEqual([spesaSalvata]);
 });
 
 test('un file sbagliato mostra un errore', async ({ page, apri }) => {

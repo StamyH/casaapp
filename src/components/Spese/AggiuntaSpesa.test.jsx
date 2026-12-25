@@ -31,4 +31,14 @@ describe('AggiuntaSpesa', () => {
     expect(screen.getByLabelText('Descrizione')).toHaveAttribute('maxlength', '100');
     expect(screen.getByLabelText('Importo (€)')).toHaveAttribute('min', '0.01');
   });
+
+  test('salva i centesimi esatti', () => {
+    renderConContesti(<AggiuntaSpesa aperto={true} onChiudi={() => {}} />);
+    fireEvent.change(screen.getByLabelText('Descrizione'), { target: { value: 'Pane' } });
+    fireEvent.change(screen.getByLabelText('Importo (€)'), { target: { value: '1.15' } });
+    fireEvent.click(screen.getByText('Aggiungi spesa'));
+    expect(JSON.parse(localStorage.getItem('casaapp_spese'))).toMatchObject([
+      { centesimi: 115, pagatoreId: 'u_a', partecipantiId: ['u_a', 'u_b'], divisione: 'metà' },
+    ]);
+  });
 });

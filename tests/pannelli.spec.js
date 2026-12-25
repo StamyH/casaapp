@@ -6,7 +6,11 @@ test('il pannello di una spesa ha gli angoli tondi e lascia vedere la pagina', a
   await expect(page.getByText('✏️ Modifica spesa')).toBeVisible();
   const pannello = page.getByRole('dialog');
   await expect(pannello).toHaveCSS('border-radius', '24px 24px 0px 0px');
-  await expect.poll(async () => (await pannello.boundingBox()).height).toBeLessThanOrEqual(0.92 * 844 + 1);
+  await expect
+    .poll(async () => (await pannello.boundingBox()).height)
+    .toBeLessThanOrEqual(0.92 * page.viewportSize().height + 1);
+  // Sugli schermi bassi ci si arriva scorrendo il pannello
+  await page.getByRole('button', { name: 'Salva modifiche' }).scrollIntoViewIfNeeded();
   await expect(page.getByRole('button', { name: 'Salva modifiche' })).toBeInViewport();
 });
 

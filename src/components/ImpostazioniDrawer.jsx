@@ -33,7 +33,6 @@ import DialogEliminaUtente from './DialogEliminaUtente';
 import { useApp, MAX_UTENTI } from '../context/AppContext';
 import { useImpostazioni } from '../context/ImpostazioniContext';
 import { useSpese } from '../context/SpeseContext';
-import { useAttivita } from '../context/AttivitaContext';
 import { COLORI_TEMA, NOME_DOPPIO } from '../utils/helpers';
 
 const EMOJI = [
@@ -130,8 +129,7 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
   const navigate = useNavigate();
   const { utenteAttivo, setUtenteAttivoId, utenti, aggiungiUtente, modificaUtente } = useApp();
   const { impostazioni, aggiornaImpostazioni } = useImpostazioni();
-  const { aggiornaRiferimentiUtente: aggiornaSpese, riassegnaCategoria } = useSpese();
-  const { aggiornaRiferimentiUtente: aggiornaAttivita } = useAttivita();
+  const { riassegnaCategoria } = useSpese();
 
   const [nomeCasa, setNomeCasa] = useState(impostazioni.nomeCasa);
   useEffect(() => {
@@ -168,14 +166,9 @@ function ImpostazioniDrawer({ aperto, onChiudi }) {
   const handleModificaUtente = () => {
     const nome = nomeModifica.trim();
     if (!nome || !dialogModifica) return;
-    const vecchioNome = dialogModifica.nome;
     if (!modificaUtente(dialogModifica.id, { nome })) {
       setErroreNome(NOME_DOPPIO);
       return;
-    }
-    if (nome !== vecchioNome) {
-      aggiornaSpese(vecchioNome, nome);
-      aggiornaAttivita(vecchioNome, nome);
     }
     setDialogModifica(null);
     setNomeModifica('');

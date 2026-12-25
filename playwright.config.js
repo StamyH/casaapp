@@ -14,8 +14,7 @@ module.exports = defineConfig({
   },
   projects: [
     { name: 'Chrome' },
-    // Playwright prova l'uso senza rete solo in Chromium
-    { name: 'iPhone', use: devices['iPhone 15'], testIgnore: 'installazione.spec.js' },
+    { name: 'iPhone', use: devices['iPhone 15'] },
   ],
   webServer: {
     command: 'npm run build && node tests/server.mjs',

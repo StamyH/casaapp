@@ -34,13 +34,7 @@ function RiepilogoAttivita() {
 
   // Completamenti di oggi dallo storico (per sapere chi ha fatto cosa)
   const storicoOggi = storicoCompletamenti.filter((s) => s.data === oggiStr);
-  const perUtente = {};
-  utenti.forEach((u) => {
-    perUtente[u.nome] = 0;
-  });
-  storicoOggi.forEach((s) => {
-    if (perUtente[s.completatoDa] !== undefined) perUtente[s.completatoDa]++;
-  });
+  const fatteDa = (id) => storicoOggi.filter((s) => s.utenteId === id).length;
 
   // Completamenti della settimana (dal primo giorno impostato)
   const primoGiorno = impostazioni.primoGiornoSettimana ?? 1;
@@ -123,7 +117,7 @@ function RiepilogoAttivita() {
                   <Typography variant="caption" sx={{ opacity: 0.8 }}>
                     Completate da {u.nome}
                   </Typography>
-                  <Typography sx={{ fontWeight: 700 }}>{perUtente[u.nome] ?? 0} oggi</Typography>
+                  <Typography sx={{ fontWeight: 700 }}>{fatteDa(u.id)} oggi</Typography>
                 </Box>
               ))}
               <Box>

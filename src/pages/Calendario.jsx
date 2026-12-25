@@ -7,7 +7,7 @@ import { useLocation } from 'react-router-dom';
 import { useAttivita } from '../context/AttivitaContext';
 import { useApp } from '../context/AppContext';
 import { useImpostazioni } from '../context/ImpostazioniContext';
-import { completataIl, getAttivitaPerData, oggiLocale, periodo } from '../utils/helpers';
+import { completamentoDel, getAttivitaPerData, oggiLocale, periodo } from '../utils/helpers';
 import AggiuntaTask from '../components/Attivita/AggiuntaTask';
 
 const NOMI_GIORNI = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
@@ -39,7 +39,7 @@ function Calendario() {
   const [attivitaInModifica, setAttivitaInModifica] = useState(null);
 
   const { attivita, storicoCompletamenti, toggleAttivita } = useAttivita();
-  const { utenteAttivo, utenti } = useApp();
+  const { utenteAttivo, utenti, persona } = useApp();
   const { impostazioni } = useImpostazioni();
   const primoGiorno = impostazioni.primoGiornoSettimana ?? 1;
 
@@ -52,9 +52,7 @@ function Calendario() {
 
   const giorni = generaGiorniMese(anno, mese, primoGiorno);
   const attivitaGiorno = getAttivitaPerData(attivita, dataSelezionata);
-  const fatta = (task, data) => completataIl(task, storicoCompletamenti, data, oggi);
-
-  const getColoreUtente = (nome) => utenti.find((u) => u.nome === nome)?.coloreAvatar || '#9E9E9E';
+  const fatta = (task, data) => !!completamentoDel(task, storicoCompletamenti, data);
 
   const prevMese = () => {
     const d = new Date(anno, mese - 1, 1);
@@ -127,18 +125,18 @@ function Calendario() {
 
           // Per ogni utente/gruppo: calcola completion ratio per opacità del dot
           const dotInfo = [];
-          const assegnatari = [...new Set(tasksDelGiorno.map((t) => t.assegnato))];
+          const assegnatari = [...new Set(tasksDelGiorno.map((t) => t.assegnatoId))];
           assegnatari.forEach((ass) => {
-            const tasksDell = tasksDelGiorno.filter((t) => t.assegnato === ass);
+            const tasksDell = tasksDelGiorno.filter((t) => t.assegnatoId === ass);
             const completati = tasksDell.filter((t) => fatta(t, data)).length;
             const ratio = tasksDell.length > 0 ? completati / tasksDell.length : 0;
 
-            if (ass === 'entrambi') {
+            if (!ass) {
               utenti.forEach((u) => {
                 dotInfo.push({ colore: u.coloreAvatar, ratio });
               });
             } else {
-              dotInfo.push({ colore: getColoreUtente(ass), ratio });
+              dotInfo.push({ colore: persona(ass).coloreAvatar, ratio });
             }
           });
 
@@ -217,9 +215,7 @@ function Calendario() {
         {attivitaGiorno.length > 0 && (
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
             {utenti.map((u) => {
-              const taskUtente = attivitaGiorno.filter(
-                (t) => t.assegnato === u.nome || t.assegnato === 'entrambi',
-              );
+              const taskUtente = attivitaGiorno.filter((t) => !t.assegnatoId || t.assegnatoId === u.id);
               if (taskUtente.length === 0) return null;
               const completati = taskUtente.filter((t) => fatta(t, dataSelezionata)).length;
               const tuttiCompletati = completati === taskUtente.length;
@@ -291,7 +287,7 @@ function Calendario() {
                 disabled={periodo(task.frequenza, dataSelezionata) !== periodo(task.frequenza, oggi)}
                 slotProps={{ input: { 'aria-label': task.titolo } }}
                 onClick={(e) => e.stopPropagation()}
-                onChange={() => toggleAttivita(task.id, utenteAttivo?.nome)}
+                onChange={() => toggleAttivita(task.id, utenteAttivo?.id)}
                 size="small"
                 sx={{ p: 0.5, '&.Mui-checked': { color: 'success.main' } }}
               />
@@ -322,7 +318,7 @@ function Calendario() {
                   height: 10,
                   borderRadius: '50%',
                   flexShrink: 0,
-                  bgcolor: task.assegnato === 'entrambi' ? 'text.disabled' : getColoreUtente(task.assegnato),
+                  bgcolor: task.assegnatoId ? persona(task.assegnatoId).coloreAvatar : 'text.disabled',
                 }}
               />
             </Box>

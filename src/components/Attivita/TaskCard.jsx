@@ -18,16 +18,15 @@ const PRIORITA = {
   bassa: { colore: '#90A4AE', label: 'Bassa' },
 };
 
-function AvatarUtente({ nome, utenti, size = 22 }) {
-  const utente = utenti.find((u) => u.nome === nome);
-  const colore = utente?.coloreAvatar || '#90A4AE';
+function AvatarUtente({ id, size }) {
+  const { nome, coloreAvatar } = useApp().persona(id);
   return (
     <Box
       sx={{
         width: size,
         height: size,
         borderRadius: '50%',
-        bgcolor: colore,
+        bgcolor: coloreAvatar,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -43,7 +42,7 @@ function AvatarUtente({ nome, utenti, size = 22 }) {
 }
 
 function TaskCard({ task, onModifica, animIndex = 0 }) {
-  const { utenteAttivo, utenti } = useApp();
+  const { utenteAttivo, utenti, persona } = useApp();
   const { toggleAttivita } = useAttivita();
   const frequenza = FREQUENZE[task.frequenza] || FREQUENZE.giornaliera;
   const priorita = task.priorita ? PRIORITA[task.priorita] : null;
@@ -62,7 +61,7 @@ function TaskCard({ task, onModifica, animIndex = 0 }) {
       void el.offsetWidth; /* reflow per resettare l'animazione */
       el.classList.add('check-bounce');
     }
-    toggleAttivita(task.id, utenteAttivo?.nome);
+    toggleAttivita(task.id, utenteAttivo?.id);
   };
 
   return (
@@ -109,14 +108,14 @@ function TaskCard({ task, onModifica, animIndex = 0 }) {
           <Box sx={{ flex: 1, minWidth: 0 }}>
             {/* Riga principale: avatar + titolo (affianco, non sotto) */}
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-              {task.assegnato === 'entrambi' ? (
+              {!task.assegnatoId ? (
                 <Box sx={{ display: 'flex', gap: '2px', flexShrink: 0 }}>
                   {utenti.map((u) => (
-                    <AvatarUtente key={u.id} nome={u.nome} utenti={utenti} size={18} />
+                    <AvatarUtente key={u.id} id={u.id} size={18} />
                   ))}
                 </Box>
               ) : (
-                <AvatarUtente nome={task.assegnato} utenti={utenti} size={20} />
+                <AvatarUtente id={task.assegnatoId} size={20} />
               )}
               <Typography
                 noWrap
@@ -182,9 +181,9 @@ function TaskCard({ task, onModifica, animIndex = 0 }) {
             )}
 
             {/* "Fatto da" mini-testo quando completata */}
-            {task.completato && task.completatoDa && (
+            {task.completato && task.completatoDaId && (
               <Typography variant="caption" sx={{ color: 'success.main', fontWeight: 600 }}>
-                ✓ {task.completatoDa}
+                ✓ {persona(task.completatoDaId).nome}
               </Typography>
             )}
           </Box>

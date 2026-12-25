@@ -19,7 +19,7 @@ import {
 import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
 import ExpandLessRoundedIcon from '@mui/icons-material/ExpandLessRounded';
-import { formattaImporto, calcolaBilancio, formattaData, isSaldo, oggiLocale } from '../../utils/helpers';
+import { formattaImporto, calcolaDebiti, formattaData, isSaldo, oggiLocale } from '../../utils/helpers';
 import { useSpese } from '../../context/SpeseContext';
 import { useApp } from '../../context/AppContext';
 import { useImpostazioni } from '../../context/ImpostazioniContext';
@@ -43,7 +43,7 @@ function BottoneSalda({ onClick, disabled }) {
 
 function Bilancio() {
   const { spese, aggiungiSpesa } = useSpese();
-  const { utenteAttivo, utenti } = useApp();
+  const { utenteAttivo, utenti, persone, persona } = useApp();
   const { impostazioni } = useImpostazioni();
   const [dialogSaldo, setDialogSaldo] = useState(null);
   const [modalitaFiltro, setModalitaFiltro] = useState('tutte'); // 'tutte' | 'selezione'
@@ -66,19 +66,14 @@ function Bilancio() {
 
   const filtroAttivo = modalitaFiltro === 'selezione' && categorieSelezionate.length > 0;
 
-  const bilancio = useMemo(() => calcolaBilancio(speseFiltrate, utenti), [speseFiltrate, utenti]);
-  const inPari = bilancio.tuttiDebiti.length === 0;
+  const debiti = useMemo(() => calcolaDebiti(speseFiltrate, persone), [speseFiltrate, persone]);
+  const inPari = debiti.length === 0;
 
-  const pagatoDa = {};
-  utenti.forEach((u) => {
-    pagatoDa[u.nome] = 0;
-  });
-  // Escludi i saldi dal "pagato da" (sono solo pareggi di debito, non spese reali)
-  speseFiltrate
-    .filter((s) => !isSaldo(s))
-    .forEach((s) => {
-      if (pagatoDa[s.pagatore] !== undefined) pagatoDa[s.pagatore] += s.importo;
-    });
+  // I saldi sono solo pareggi, non spese
+  const pagatoDa = (id) =>
+    speseFiltrate
+      .filter((s) => !isSaldo(s) && s.pagatoreId === id)
+      .reduce((somma, s) => somma + s.centesimi, 0);
 
   const storicoSaldi = spese.filter(isSaldo).sort((a, b) => b.data.localeCompare(a.data));
 
@@ -86,11 +81,10 @@ function Bilancio() {
     if (!dialogSaldo) return;
     aggiungiSpesa({
       descrizione: 'Saldo debito',
-      importo: dialogSaldo.importo,
+      centesimi: dialogSaldo.centesimi,
       categoria: 'saldo',
-      pagatore: dialogSaldo.debitore,
-      altroUtente: dialogSaldo.creditore,
-      partecipanti: [dialogSaldo.debitore, dialogSaldo.creditore],
+      pagatoreId: dialogSaldo.debitoreId,
+      partecipantiId: [dialogSaldo.debitoreId, dialogSaldo.creditoreId],
       divisione: 'tutto_altro',
       percentuale: 100,
       data: oggiLocale(),
@@ -185,35 +179,11 @@ function Bilancio() {
                 Siete in pari! 🎉
               </Typography>
             </Box>
-          ) : bilancio.tuttiDebiti.length === 1 ? (
-            <Box
-              sx={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                flexWrap: 'wrap',
-                gap: 1,
-              }}
-            >
-              <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                {bilancio.debitore} deve {formattaImporto(bilancio.importoDebito)} a {bilancio.creditore}
-              </Typography>
-              <BottoneSalda
-                disabled={filtroAttivo}
-                onClick={() =>
-                  setDialogSaldo({
-                    debitore: bilancio.debitore,
-                    creditore: bilancio.creditore,
-                    importo: bilancio.importoDebito,
-                  })
-                }
-              />
-            </Box>
           ) : (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-              {bilancio.tuttiDebiti.map((debito, i) => (
+              {debiti.map((d) => (
                 <Box
-                  key={i}
+                  key={d.debitoreId + d.creditoreId}
                   sx={{
                     display: 'flex',
                     justifyContent: 'space-between',
@@ -222,10 +192,11 @@ function Bilancio() {
                     gap: 1,
                   }}
                 >
-                  <Typography sx={{ fontWeight: 600, fontSize: '0.95rem' }}>
-                    {debito.debitore} deve {formattaImporto(debito.importo)} a {debito.creditore}
+                  <Typography sx={{ fontWeight: 700, fontSize: debiti.length > 1 ? '0.95rem' : '1.25rem' }}>
+                    {persona(d.debitoreId).nome} deve {formattaImporto(d.centesimi)} a{' '}
+                    {persona(d.creditoreId).nome}
                   </Typography>
-                  <BottoneSalda disabled={filtroAttivo} onClick={() => setDialogSaldo(debito)} />
+                  <BottoneSalda disabled={filtroAttivo} onClick={() => setDialogSaldo(d)} />
                 </Box>
               ))}
             </Box>
@@ -271,7 +242,7 @@ function Bilancio() {
                   <Typography variant="caption" sx={{ opacity: 0.8 }}>
                     Pagato da {u.nome}
                   </Typography>
-                  <Typography sx={{ fontWeight: 700 }}>{formattaImporto(pagatoDa[u.nome] || 0)}</Typography>
+                  <Typography sx={{ fontWeight: 700 }}>{formattaImporto(pagatoDa(u.id))}</Typography>
                 </Box>
               ))}
             </Box>
@@ -308,11 +279,12 @@ function Bilancio() {
                       sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
                     >
                       <Typography variant="caption" sx={{ opacity: 0.9 }}>
-                        {s.pagatore} → {s.altroUtente || s.partecipanti?.find((p) => p !== s.pagatore)}
+                        {persona(s.pagatoreId).nome} →{' '}
+                        {persona(s.partecipantiId.find((p) => p !== s.pagatoreId)).nome}
                       </Typography>
                       <Box sx={{ textAlign: 'right' }}>
                         <Typography variant="caption" sx={{ fontWeight: 700 }}>
-                          {formattaImporto(s.importo)}
+                          {formattaImporto(s.centesimi)}
                         </Typography>
                         <Typography
                           variant="caption"
@@ -376,9 +348,9 @@ function Bilancio() {
           {dialogSaldo && (
             <>
               <Typography>
-                <strong>{dialogSaldo.debitore}</strong> pagherà{' '}
-                <strong>{formattaImporto(dialogSaldo.importo)}</strong> a{' '}
-                <strong>{dialogSaldo.creditore}</strong>.
+                <strong>{persona(dialogSaldo.debitoreId).nome}</strong> pagherà{' '}
+                <strong>{formattaImporto(dialogSaldo.centesimi)}</strong> a{' '}
+                <strong>{persona(dialogSaldo.creditoreId).nome}</strong>.
               </Typography>
               <Typography variant="body2" sx={{ color: 'text.secondary', mt: 1 }}>
                 Verrà registrata una spesa di saldo e il bilancio tornerà a zero.

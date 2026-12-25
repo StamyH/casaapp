@@ -6,8 +6,7 @@ describe('AttivitaContext', () => {
     id,
     titolo: id,
     frequenza: 'giornaliera',
-    assegnato: 'Anna',
-    completato: false,
+    assegnatoId: 'u_a',
   }));
   beforeEach(() => localStorage.setItem('casaapp_attivita', JSON.stringify(ATTIVITA)));
   afterEach(() => localStorage.clear());
@@ -37,7 +36,7 @@ describe('AttivitaContext', () => {
         giornoSettimana: null,
         giornoMese: null,
         dataSpecifica: null,
-        assegnato: 'Anna',
+        assegnatoId: 'u_a',
       });
     });
 
@@ -87,41 +86,38 @@ describe('AttivitaContext', () => {
     expect(result.current.attivita.find((a) => a.id === id)).toBeUndefined();
   });
 
-  test.each([
-    ['stessa settimana', '2026-12-28', '2026-12-30', ['settimanale', 'mensile', 'specifica']],
-    ['settimana e mese nuovi', '2026-12-31', '2027-01-04', ['specifica']],
-    ['stessa settimana a cavallo dell anno', '2026-12-31', '2027-01-01', ['settimanale', 'specifica']],
-  ])('azzera solo ciò che è scaduto — %s', (_, ultimo, oggi, restano) => {
-    vi.useFakeTimers().setSystemTime(new Date(`${oggi}T09:00:00`));
-    localStorage.setItem('casaapp_ultimo_reset', ultimo);
+  test('la spunta scade da sola quando finisce il suo periodo', () => {
+    vi.useFakeTimers().setSystemTime(new Date('2026-12-31T22:00:00'));
+    const frequenze = ['giornaliera', 'settimanale', 'mensile', 'specifica'];
     localStorage.setItem(
       'casaapp_attivita',
-      JSON.stringify(
-        ['giornaliera', 'settimanale', 'mensile', 'specifica'].map((f) => ({
-          id: f,
-          titolo: f,
-          frequenza: f,
-          completato: true,
-        })),
-      ),
+      JSON.stringify(frequenze.map((f) => ({ id: f, titolo: f, frequenza: f, assegnatoId: null }))),
     );
     const { result } = renderHook(() => useAttivita(), { wrapper: AttivitaProvider });
-    vi.useRealTimers();
-    expect(result.current.attivita.filter((a) => a.completato).map((a) => a.id)).toEqual(restano);
-  });
-});
+    const fatte = () => result.current.attivita.filter((a) => a.completato).map((a) => a.id);
+    frequenze.forEach((f) => act(() => result.current.toggleAttivita(f, 'u_a')));
+    expect(fatte()).toEqual(frequenze);
 
-test('cambiare nome aggiorna attività e storico', () => {
-  const task = { id: 'a', titolo: 'Piatti', frequenza: 'giornaliera', assegnato: 'Anna', completato: false };
-  localStorage.setItem('casaapp_attivita', JSON.stringify([task, { ...task, id: 'b', assegnato: 'Bruno' }]));
-  const { result } = renderHook(() => useAttivita(), { wrapper: AttivitaProvider });
-  act(() => result.current.toggleAttivita('a', 'Anna'));
-  act(() => result.current.aggiornaRiferimentiUtente('Anna', 'Annalisa'));
-  act(() => result.current.modificaAttivita('b', { titolo: 'Vetri' }));
-  expect(result.current.attivita).toMatchObject([
-    { assegnato: 'Annalisa', completatoDa: 'Annalisa' },
-    { assegnato: 'Bruno', titolo: 'Vetri' },
-  ]);
-  expect(result.current.storicoCompletamenti[0].completatoDa).toBe('Annalisa');
-  localStorage.clear();
+    const passaA = (ora) =>
+      act(() => {
+        vi.setSystemTime(new Date(ora));
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+    passaA('2027-01-01T08:00:00');
+    expect(fatte()).toEqual(['settimanale', 'specifica']);
+    passaA('2027-01-04T08:00:00');
+    expect(fatte()).toEqual(['specifica']);
+    vi.useRealTimers();
+  });
+
+  test('chi spunta resta nello storico, e lo stato non si salva due volte', () => {
+    const { result } = renderHook(() => useAttivita(), { wrapper: AttivitaProvider });
+    act(() => result.current.toggleAttivita('a', 'u_b'));
+    act(() => result.current.modificaAttivita('b', { titolo: 'Vetri' }));
+    expect(result.current.attivita[0]).toMatchObject({ completato: true, completatoDaId: 'u_b' });
+    expect(result.current.attivita[1].titolo).toBe('Vetri');
+    expect(JSON.parse(localStorage.getItem('casaapp_attivita'))[0]).not.toHaveProperty('completato');
+    act(() => result.current.eliminaAttivita('a'));
+    expect(result.current.attivita.map((a) => a.id)).toEqual(['b']);
+  });
 });

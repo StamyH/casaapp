@@ -8,7 +8,7 @@ import { useAttivita } from '../context/AttivitaContext';
 import {
   cadeIl,
   formattaImporto,
-  calcolaBilancio,
+  calcolaDebiti,
   isSaldo,
   oggiLocale,
   formatoData,
@@ -52,7 +52,7 @@ function getSettimana(dataStr, primoGiorno = 1) {
 
 function Home() {
   const navigate = useNavigate();
-  const { utenteAttivo, utenti } = useApp();
+  const { utenteAttivo, utenti, persone, persona } = useApp();
   const { impostazioni } = useImpostazioni();
   const { spese } = useSpese();
   const { attivita, toggleAttivita } = useAttivita();
@@ -71,8 +71,8 @@ function Home() {
     () => spese.filter((s) => s.data?.startsWith(meseKey) && !isSaldo(s)),
     [spese, meseKey],
   );
-  const bilancio = useMemo(() => calcolaBilancio(spese, utenti), [spese, utenti]);
-  const totaleDelMese = useMemo(() => speseDelMese.reduce((acc, s) => acc + s.importo, 0), [speseDelMese]);
+  const debiti = useMemo(() => calcolaDebiti(spese, persone), [spese, persone]);
+  const totaleDelMese = useMemo(() => speseDelMese.reduce((acc, s) => acc + s.centesimi, 0), [speseDelMese]);
 
   const attivitaOggi = useMemo(() => attivita.filter((t) => cadeIl(t, oggiStr)), [attivita, oggiStr]);
 
@@ -95,12 +95,10 @@ function Home() {
     [attivita, oggiStr],
   );
 
-  const inPari = bilancio.importoDebito < 0.01;
+  const inPari = debiti.length === 0;
   const completateOggi = attivitaOggi.filter((t) => t.completato).length;
   const percCompletate =
     attivitaOggi.length > 0 ? Math.round((completateOggi / attivitaOggi.length) * 100) : 100;
-
-  const getColoreUtente = (nome) => utenti.find((u) => u.nome === nome)?.coloreAvatar || '#9E9E9E';
 
   return (
     <Box sx={{ p: 2 }}>
@@ -187,11 +185,21 @@ function Home() {
               <Typography variant="caption" sx={{ opacity: 0.8 }}>
                 📊 Bilancio
               </Typography>
-              <Typography variant="h6" sx={{ fontWeight: 700, mt: 0.5 }}>
-                {inPari
-                  ? 'Siete in pari! 🎉'
-                  : `${bilancio.debitore} deve ${formattaImporto(bilancio.importoDebito)} a ${bilancio.creditore}`}
-              </Typography>
+              {inPari && (
+                <Typography variant="h6" sx={{ fontWeight: 700, mt: 0.5 }}>
+                  Siete in pari! 🎉
+                </Typography>
+              )}
+              {debiti.map((d) => (
+                <Typography
+                  key={d.debitoreId + d.creditoreId}
+                  variant={debiti.length > 1 ? 'subtitle1' : 'h6'}
+                  sx={{ fontWeight: 700, mt: 0.5 }}
+                >
+                  {persona(d.debitoreId).nome} deve {formattaImporto(d.centesimi)} a{' '}
+                  {persona(d.creditoreId).nome}
+                </Typography>
+              ))}
             </Box>
             <ChevronRightRoundedIcon sx={{ opacity: 0.7, mt: 0.5 }} />
           </Box>
@@ -306,9 +314,7 @@ function Home() {
               const d = new Date(data + 'T00:00:00');
               const tasks = getAttivitaPerData(attivita, data);
               const isOggi = data === oggiStr;
-              const utentiPresenti = [
-                ...new Set(tasks.map((t) => (t.assegnato === 'entrambi' ? '__tutti__' : t.assegnato))),
-              ].slice(0, 3);
+              const utentiPresenti = [...new Set(tasks.map((t) => t.assegnatoId ?? '__tutti__'))].slice(0, 3);
 
               return (
                 <Box
@@ -361,7 +367,7 @@ function Home() {
                               ? isOggi
                                 ? 'rgba(255,255,255,0.7)'
                                 : 'text.disabled'
-                              : getColoreUtente(nome),
+                              : persona(nome).coloreAvatar,
                         }}
                       />
                     ))}
@@ -425,7 +431,7 @@ function Home() {
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <Checkbox
                       checked={task.completato}
-                      onChange={() => toggleAttivita(task.id, utenteAttivo?.nome)}
+                      onChange={() => toggleAttivita(task.id, utenteAttivo?.id)}
                       size="small"
                       sx={{ p: 0.5, '&.Mui-checked': { color: 'success.main' } }}
                     />
@@ -440,7 +446,7 @@ function Home() {
                     </Typography>
                   </Box>
                   <Chip
-                    label={task.assegnato === 'entrambi' ? '👥' : `👤 ${task.assegnato}`}
+                    label={task.assegnatoId ? `👤 ${persona(task.assegnatoId).nome}` : '👥'}
                     size="small"
                     sx={{ fontSize: '0.65rem' }}
                   />
@@ -493,7 +499,7 @@ function Home() {
                   >
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0, flex: 1 }}>
                       {/* Avatar accanto al titolo */}
-                      {task.assegnato === 'entrambi' ? (
+                      {!task.assegnatoId ? (
                         <Box sx={{ display: 'flex', gap: '2px', flexShrink: 0 }}>
                           {utenti.map((u) => (
                             <Box
@@ -522,7 +528,7 @@ function Home() {
                             height: 20,
                             borderRadius: '50%',
                             flexShrink: 0,
-                            bgcolor: getColoreUtente(task.assegnato),
+                            bgcolor: persona(task.assegnatoId).coloreAvatar,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -531,7 +537,7 @@ function Home() {
                             color: 'white',
                           }}
                         >
-                          {task.assegnato[0]}
+                          {persona(task.assegnatoId).nome[0]}
                         </Box>
                       )}
                       <Typography variant="body2" noWrap>

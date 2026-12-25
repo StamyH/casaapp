@@ -1,4 +1,4 @@
-const { test, expect, spesa } = require('./helpers');
+const { test, expect, ROVINATI } = require('./helpers');
 
 test('l’indirizzo resta sotto /casaapp/ e la pagina si può ricaricare', async ({ page, apri }) => {
   await apri();
@@ -14,7 +14,14 @@ test('un link diretto apre la sua pagina', async ({ page, apri }) => {
   await expect(page).toHaveURL(/\/casaapp\/spese$/);
 });
 
-test('senza rete si apre dopo una sola visita', async ({ page, context, apri }) => {
+test('il service worker si installa', async ({ page, apri }) => {
+  await apri();
+  const indirizzo = await page.evaluate(async () => (await navigator.serviceWorker.ready).active.scriptURL);
+  expect(indirizzo).toMatch(/\/casaapp\/service-worker\.js$/);
+});
+
+test('senza rete si apre dopo una sola visita', async ({ page, context, apri, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Playwright prova l’uso senza rete solo in Chromium');
   await apri();
   await page.evaluate(async () => {
     const { active } = await navigator.serviceWorker.ready;
@@ -30,7 +37,7 @@ test('senza rete si apre dopo una sola visita', async ({ page, context, apri }) 
 });
 
 test('dalla schermata di errore si torna dentro l’app', async ({ page, apri }) => {
-  await apri({ casaapp_spese: [{ ...spesa(), partecipanti: 5 }] });
+  await apri(ROVINATI);
   await page.getByRole('button', { name: 'Riprova' }).click();
   await page.getByRole('button', { name: 'Torna alla Home' }).click();
   await page.waitForLoadState();

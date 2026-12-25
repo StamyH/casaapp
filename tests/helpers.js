@@ -37,6 +37,7 @@ const test = base.extend({
   },
 });
 
+// Nel formato 1: ogni prova passa così anche dalla conversione
 const spesa = (campi = {}) => ({
   id: 's1',
   descrizione: 'Pane',
@@ -52,6 +53,23 @@ const spesa = (campi = {}) => ({
   ...campi,
 });
 
+// Com'è salvata dopo la conversione
+const spesaSalvata = {
+  id: 's1',
+  descrizione: 'Pane',
+  centesimi: 10000,
+  categoria: 'spesa',
+  pagatoreId: 'u_a',
+  partecipantiId: ['u_a', 'u_b'],
+  divisione: 'metà',
+  percentuale: 50,
+  data: '2026-12-05',
+  ricorrente: false,
+};
+
+// Dati già nel formato 2 ma rovinati, per arrivare alla schermata di errore
+const ROVINATI = { casaapp_versione: '2', casaapp_spese: [{ ...spesaSalvata, partecipantiId: 5 }] };
+
 const leggi = (page, chiave) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), chiave);
 
-module.exports = { test, expect, leggi, spesa };
+module.exports = { test, expect, leggi, spesa, spesaSalvata, ROVINATI };

@@ -37,6 +37,9 @@ const ORDINAMENTI = [
   { value: 'importo_asc', label: 'Importo ↑' },
 ];
 
+// Tra virgolette, e con un apostrofo se Excel la prenderebbe per una formula
+const cella = (testo) => `"${testo.replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
+
 const FILTRI_VUOTI = { ricerca: '', categoria: 'tutte', pagatore: 'tutti', ordinamento: 'data_desc' };
 
 function contaFiltriAttivi(f) {
@@ -50,7 +53,7 @@ function contaFiltriAttivi(f) {
 
 function Spese() {
   const { spese } = useSpese();
-  const { utenti } = useApp();
+  const { utenti, persona } = useApp();
   const { impostazioni } = useImpostazioni();
 
   const [apriForm, setApriForm] = useState(false);
@@ -72,7 +75,7 @@ function Spese() {
   const speseElaborate = spese
     .filter((s) => {
       if (filtriAttivi.categoria !== 'tutte' && s.categoria !== filtriAttivi.categoria) return false;
-      if (filtriAttivi.pagatore !== 'tutti' && s.pagatore !== filtriAttivi.pagatore) return false;
+      if (filtriAttivi.pagatore !== 'tutti' && s.pagatoreId !== filtriAttivi.pagatore) return false;
       if (filtriAttivi.ricerca && !s.descrizione.toLowerCase().includes(filtriAttivi.ricerca.toLowerCase()))
         return false;
       return true;
@@ -80,8 +83,8 @@ function Spese() {
     .sort((a, b) => {
       if (filtriAttivi.ordinamento === 'data_desc') return new Date(b.data) - new Date(a.data);
       if (filtriAttivi.ordinamento === 'data_asc') return new Date(a.data) - new Date(b.data);
-      if (filtriAttivi.ordinamento === 'importo_desc') return b.importo - a.importo;
-      if (filtriAttivi.ordinamento === 'importo_asc') return a.importo - b.importo;
+      if (filtriAttivi.ordinamento === 'importo_desc') return b.centesimi - a.centesimi;
+      if (filtriAttivi.ordinamento === 'importo_asc') return a.centesimi - b.centesimi;
       return 0;
     });
 
@@ -104,10 +107,10 @@ function Spese() {
     ];
     const righe = speseDaEsportare.map((s) => [
       s.data,
-      `"${(s.descrizione || '').replace(/"/g, '""')}"`,
-      s.importo.toFixed(2).replace('.', ','),
-      s.categoria,
-      s.pagatore,
+      cella(s.descrizione),
+      (s.centesimi / 100).toFixed(2).replace('.', ','),
+      cella(s.categoria),
+      cella(persona(s.pagatoreId).nome),
       s.divisione,
       s.ricorrente ? 'Sì' : 'No',
     ]);
@@ -233,7 +236,7 @@ function Spese() {
             >
               <MenuItem value="tutti">Tutti</MenuItem>
               {utenti.map((u) => (
-                <MenuItem key={u.id} value={u.nome}>
+                <MenuItem key={u.id} value={u.id}>
                   {u.nome}
                 </MenuItem>
               ))}

@@ -1,54 +1,28 @@
 import React from 'react';
 import { render } from '@testing-library/react';
-import { AppContext } from '../context/AppContext';
+import { AppProvider } from '../context/AppContext';
 import { SpeseProvider } from '../context/SpeseContext';
 import { AttivitaProvider } from '../context/AttivitaContext';
 import { ImpostazioniProvider } from '../context/ImpostazioniContext';
 
-const UTENTI_TEST = [
-  {
-    id: 'u_anna',
-    nome: 'Anna',
-    coloreAvatar: '#5C6BC0',
-    coloreApp: '#5C6BC0',
-    coloreSecondario: '#26A69A',
-    modalita: 'auto',
-  },
-  {
-    id: 'u_bruno',
-    nome: 'Bruno',
-    coloreAvatar: '#26A69A',
-    coloreApp: '#26A69A',
-    coloreSecondario: '#5C6BC0',
-    modalita: 'auto',
-  },
+const UTENTI = [
+  { id: 'u_a', nome: 'Anna', coloreAvatar: '#5C6BC0' },
+  { id: 'u_b', nome: 'Bruno', coloreAvatar: '#26A69A' },
 ];
 
-function ProviderCompleto({ children, utente = 'Anna' }) {
-  const utenteAttivo = UTENTI_TEST.find((u) => u.nome === utente) || UTENTI_TEST[0];
-  return (
-    <AppContext.Provider
-      value={{
-        utenti: UTENTI_TEST,
-        utenteAttivo,
-        utenteAttivoId: utenteAttivo.id,
-        setUtenteAttivoId: vi.fn(),
-        aggiungiUtente: vi.fn(),
-        modificaUtente: vi.fn(),
-        eliminaUtente: vi.fn(),
-      }}
-    >
+// Con Anna attiva e Bruno in casa
+export function renderConContesti(ui, dati = {}) {
+  localStorage.clear();
+  const valori = { casaapp_versione: 2, casaapp_utenti: UTENTI, ...dati };
+  Object.entries(valori).forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v)));
+  localStorage.setItem('casaapp_utente', 'u_a');
+  return render(
+    <AppProvider>
       <SpeseProvider>
         <AttivitaProvider>
-          <ImpostazioniProvider>{children}</ImpostazioniProvider>
+          <ImpostazioniProvider>{ui}</ImpostazioniProvider>
         </AttivitaProvider>
       </SpeseProvider>
-    </AppContext.Provider>
+    </AppProvider>,
   );
-}
-
-export function renderConContesti(ui, { utente = 'Anna' } = {}) {
-  return render(ui, {
-    wrapper: ({ children }) => <ProviderCompleto utente={utente}>{children}</ProviderCompleto>,
-  });
 }

@@ -3,9 +3,9 @@ import { ricorrentiMancanti } from './ricorrenti';
 const spesa = (data, campi = {}) => ({
   id: data,
   descrizione: 'Affitto',
-  importo: 800,
+  centesimi: 80000,
   categoria: 'affitto',
-  pagatore: 'Anna',
+  pagatoreId: 'a',
   ricorrente: true,
   data,
   ...campi,

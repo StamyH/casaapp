@@ -42,6 +42,18 @@ test('si cambia nome, ma non in quello di un altro', () => {
   expect(salvati()[0]).toMatchObject({ nome: 'Annalisa', modalita: 'dark' });
 });
 
+test('chi è eliminato dà ancora un nome allo storico, e se torna ritrova il suo id', () => {
+  const app = apri();
+  const id = aggiungi(app, 'Anna');
+  aggiungi(app, 'Bruno');
+  act(() => app.current.eliminaUtente(id));
+  expect(app.current.utenti.map((u) => u.nome)).toEqual(['Bruno']);
+  expect(app.current.persona(id).nome).toBe('Anna (eliminato)');
+  expect(app.current.persona('mai visto').nome).toBe('Sconosciuto');
+  expect(aggiungi(app, 'anna')).toBe(id);
+  expect(app.current.persona(id).nome).toBe('anna');
+});
+
 test('eliminare la persona attiva fa uscire', () => {
   const app = apri();
   const id = aggiungi(app, 'Anna');

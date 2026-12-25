@@ -42,6 +42,8 @@ const PRIORITA = [
   { value: 'bassa', label: '⚪ Bassa' },
 ];
 
+const TUTTI = 'tutti';
+
 function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
   const { aggiungiAttivita, modificaAttivita, eliminaAttivita } = useAttivita();
   const { utenti } = useApp();
@@ -51,8 +53,8 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
   const [confermaChiudi, setConfermaChiudi] = useState(false);
 
   const assegnazioni = [
-    ...utenti.map((u) => ({ value: u.nome, label: `👤 ${u.nome}` })),
-    { value: 'entrambi', label: '👥 Tutti' },
+    ...utenti.map((u) => ({ value: u.id, label: `👤 ${u.nome}` })),
+    { value: TUTTI, label: '👥 Tutti' },
   ];
 
   const formIniziale = () => ({
@@ -62,7 +64,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
     giornoMese: 1,
     dataSpecifica: '',
     dataFine: '',
-    assegnato: 'entrambi',
+    assegnato: TUTTI,
     priorita: 'media',
   });
 
@@ -81,7 +83,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
         giornoMese: attivitaInModifica.giornoMese ?? 1,
         dataSpecifica: attivitaInModifica.dataSpecifica ?? '',
         dataFine: attivitaInModifica.dataFine ?? '',
-        assegnato: attivitaInModifica.assegnato,
+        assegnato: attivitaInModifica.assegnatoId ?? TUTTI,
         priorita: attivitaInModifica.priorita ?? 'media',
       });
     } else {
@@ -127,7 +129,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
       giornoMese: form.frequenza === 'mensile' ? form.giornoMese : null,
       dataSpecifica: form.frequenza === 'specifica' ? form.dataSpecifica : null,
       dataFine: ricorrente && form.dataFine ? form.dataFine : null,
-      assegnato: form.assegnato,
+      assegnatoId: form.assegnato === TUTTI ? null : form.assegnato,
       priorita: form.priorita,
     };
 

@@ -9,7 +9,7 @@ const spostaMese = (meseKey: string, n: number) => {
 };
 
 const stessaSerie = (a: Spesa, b: Spesa) =>
-  a.descrizione === b.descrizione && a.categoria === b.categoria && a.pagatore === b.pagatore;
+  a.descrizione === b.descrizione && a.categoria === b.categoria && a.pagatoreId === b.pagatoreId;
 
 // Copia nel mese indicato, nello stesso giorno. Se il mese è troppo corto cade l'ultimo
 // giorno, e giornoRicorrenza ricorda quello originale per i mesi dopo.

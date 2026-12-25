@@ -1,4 +1,4 @@
-import type { Attivita, Completamento, Divisione, Frequenza, Spesa, Utente } from '../tipi';
+import type { Attivita, AttivitaDiOggi, Completamento, Divisione, Frequenza, Spesa, Utente } from '../tipi';
 
 // Palette colori disponibili per il tema utente
 export const COLORI_TEMA = [
@@ -20,10 +20,9 @@ export const formatoData = (date: Date) =>
 // (evita il bug UTC di toISOString() che a mezzanotte può dare ieri)
 export const oggiLocale = () => formatoData(new Date());
 
-// Formatta un numero come importo in euro
-// es. 85.5 → "€ 85,50"
-export const formattaImporto = (n: number) =>
-  new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(n);
+// Da centesimi a euro, es. 8550 → "85,50 €"
+export const formattaImporto = (centesimi: number) =>
+  new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(Math.round(centesimi) / 100);
 
 // Formatta una data in formato italiano
 // es. "2024-01-15" → "15 gen 2024"
@@ -34,128 +33,59 @@ export const formattaData = (dateStr: string) =>
     year: 'numeric',
   });
 
-// Calcola la quota di ogni utente per una singola spesa.
-// partecipantiOrAltro: array di tutti i partecipanti (incluso pagatore) OPPURE stringa del solo altroUtente (compat legacy)
-// divisione: 'equa' | 'metà' | 'tutto_mio' | 'tutto_altro' | 'percentuale'
-// percentuale: quota percentuale del pagatore (usata solo con 'percentuale' e 2 partecipanti)
-export const calcolaQuote = (
-  importo: number,
-  pagatore: string,
-  partecipantiOrAltro: string | string[],
-  divisione: Divisione,
-  percentuale = 50,
-) => {
-  const partecipanti =
-    typeof partecipantiOrAltro === 'string' ? [pagatore, partecipantiOrAltro] : partecipantiOrAltro;
-
-  const altri = partecipanti.filter((p) => p !== pagatore);
-  const result: Record<string, number> = {};
-
-  switch (divisione) {
-    case 'equa':
-    case 'metà': {
-      const quota = importo / partecipanti.length;
-      partecipanti.forEach((p) => {
-        result[p] = quota;
-      });
-      break;
-    }
-    case 'tutto_mio':
-      partecipanti.forEach((p) => {
-        result[p] = p === pagatore ? importo : 0;
-      });
-      break;
-    case 'tutto_altro':
-      partecipanti.forEach((p) => {
-        result[p] = p === pagatore ? 0 : importo / (altri.length || 1);
-      });
-      break;
-    case 'percentuale':
-      result[pagatore] = (importo * percentuale) / 100;
-      altri.forEach((p) => {
-        result[p] = (importo - result[pagatore]) / (altri.length || 1);
-      });
-      break;
-    default: {
-      const quota = importo / partecipanti.length;
-      partecipanti.forEach((p) => {
-        result[p] = quota;
-      });
-    }
-  }
-
-  return result;
+// La quota di ogni partecipante, in centesimi. Non si arrotonda qui, altrimenti con tante
+// spese gli arrotondamenti si sommerebbero nel bilancio.
+export const calcolaQuote = ({
+  centesimi,
+  pagatoreId,
+  partecipantiId,
+  divisione,
+  percentuale,
+}: Pick<Spesa, 'centesimi' | 'pagatoreId' | 'partecipantiId' | 'divisione' | 'percentuale'>) => {
+  const perc = percentuale ?? 50;
+  const altri = partecipantiId.filter((p) => p !== pagatoreId).length || 1;
+  const uguale = centesimi / partecipantiId.length;
+  const parti: Partial<Record<Divisione, [number, number]>> = {
+    tutto_mio: [centesimi, 0],
+    tutto_altro: [0, centesimi / altri],
+    percentuale: [(centesimi * perc) / 100, (centesimi * (100 - perc)) / 100 / altri],
+  };
+  const [sua, altrui] = parti[divisione ?? 'metà'] ?? [uguale, uguale];
+  return Object.fromEntries(partecipantiId.map((p) => [p, p === pagatoreId ? sua : altrui]));
 };
 
 // I saldi sono pareggi di debito, non spese reali
-export const isSaldo = (spesa: Pick<Spesa, 'tipo' | 'categoria'>) =>
-  spesa.tipo === 'saldo' || spesa.categoria === 'saldo';
+export const isSaldo = (spesa: Pick<Spesa, 'tipo'>) => spesa.tipo === 'saldo';
 
-// Calcola il bilancio complessivo per tutti gli utenti.
-// Restituisce: debitore, creditore, importoDebito, bilancioPerUtente, tuttiDebiti
-export const calcolaBilancio = (spese: Spesa[], utenti: Utente[] = []) => {
-  const netti: Record<string, number> = {};
-  utenti.forEach((u) => {
-    netti[u.nome] = 0;
-  });
+export type Debito = { debitoreId: string; creditoreId: string; centesimi: number };
 
+// Chi deve quanto a chi, con meno passaggi possibile
+export const calcolaDebiti = (spese: Spesa[], persone: Utente[]): Debito[] => {
+  const netti = Object.fromEntries(persone.map((p) => [p.id, 0]));
   spese.forEach((spesa) => {
-    let partecipanti = spesa.partecipanti;
-    if (!partecipanti || partecipanti.length < 2) {
-      const altro = spesa.altroUtente || utenti.find((u) => u.nome !== spesa.pagatore)?.nome;
-      if (!altro) return;
-      partecipanti = [spesa.pagatore, altro];
-    }
-
-    const quote = calcolaQuote(
-      spesa.importo,
-      spesa.pagatore,
-      partecipanti,
-      spesa.divisione || 'equa',
-      spesa.percentuale ?? 50,
-    );
-
-    partecipanti.forEach((p) => {
-      if (p === spesa.pagatore) return;
-      const quota = quote[p] || 0;
-      if (netti[spesa.pagatore] !== undefined) netti[spesa.pagatore] += quota;
-      if (netti[p] !== undefined) netti[p] -= quota;
+    Object.entries(calcolaQuote(spesa)).forEach(([id, quota]) => {
+      if (id === spesa.pagatoreId) return;
+      netti[spesa.pagatoreId] = (netti[spesa.pagatoreId] ?? 0) + quota;
+      netti[id] = (netti[id] ?? 0) - quota;
     });
   });
 
-  // Calcola tutte le coppie debitore/creditore con algoritmo greedy
-  const tuttiDebiti: { debitore: string; creditore: string; importo: number }[] = [];
-  const copia = { ...netti };
-  let creditori = Object.keys(copia).filter((n) => copia[n] > 0.01);
-  let debitori = Object.keys(copia).filter((n) => copia[n] < -0.01);
-  while (creditori.length && debitori.length) {
-    const cred = creditori.reduce((max, nome) => (copia[max] > copia[nome] ? max : nome));
-    const debt = debitori.reduce((min, nome) => (copia[min] < copia[nome] ? min : nome));
-    const importo = Math.min(copia[cred], Math.abs(copia[debt]));
-    tuttiDebiti.push({ debitore: debt, creditore: cred, importo: Math.round(importo * 100) / 100 });
-    copia[cred] -= importo;
-    copia[debt] += importo;
-    creditori = Object.keys(copia).filter((n) => copia[n] > 0.01);
-    debitori = Object.keys(copia).filter((n) => copia[n] < -0.01);
+  // Sotto il centesimo è solo arrotondamento
+  const debiti: Debito[] = [];
+  for (;;) {
+    const creditoreId = Object.keys(netti).reduce((a, b) => (netti[a] >= netti[b] ? a : b), '');
+    const debitoreId = Object.keys(netti).reduce((a, b) => (netti[a] <= netti[b] ? a : b), '');
+    if (!(netti[creditoreId] > 1 && netti[debitoreId] < -1)) return debiti;
+    const importo = Math.min(netti[creditoreId], -netti[debitoreId]);
+    debiti.push({ debitoreId, creditoreId, centesimi: Math.round(importo) });
+    netti[creditoreId] -= importo;
+    netti[debitoreId] += importo;
   }
-
-  const nomi = Object.keys(netti);
-  if (nomi.length < 2 || tuttiDebiti.length === 0) {
-    return { debitore: null, creditore: null, importoDebito: 0, bilancioPerUtente: netti, tuttiDebiti: [] };
-  }
-
-  return {
-    debitore: tuttiDebiti[0].debitore,
-    creditore: tuttiDebiti[0].creditore,
-    importoDebito: tuttiDebiti[0].importo,
-    bilancioPerUtente: netti,
-    tuttiDebiti,
-  };
 };
 
-// Se la persona deve o deve ricevere qualcosa: eliminarla farebbe sparire il debito
-export const haContiAperti = (spese: Spesa[], utenti: Utente[], nome: string) =>
-  calcolaBilancio(spese, utenti).tuttiDebiti.some((d) => d.debitore === nome || d.creditore === nome);
+// Se la persona deve o deve ricevere qualcosa: eliminarla lascerebbe il debito in sospeso
+export const haContiAperti = (spese: Spesa[], persone: Utente[], id: string) =>
+  calcolaDebiti(spese, persone).some((d) => d.debitoreId === id || d.creditoreId === id);
 
 // Se l'attività è prevista in quella data (AAAA-MM-GG). Le mensili del 29, 30 o 31
 // nei mesi più corti cadono l'ultimo giorno.
@@ -182,16 +112,14 @@ export const periodo = (frequenza: Frequenza, dataStr: string) => {
   return formatoData(d);
 };
 
-// Se l'attività risulta fatta nel periodo di quella data. "completato" vale solo per il
-// periodo di oggi; per gli altri si guarda lo storico.
-export const completataIl = (task: Attivita, storico: Completamento[], dataStr: string, oggiStr: string) => {
-  const cercato = periodo(task.frequenza, dataStr);
-  if (cercato === periodo(task.frequenza, oggiStr)) return task.completato;
-  return storico.some((s) => s.taskId === task.id && periodo(task.frequenza, s.data) === cercato);
-};
+// La spunta che vale per quella data, se c'è
+export const completamentoDel = (task: Attivita, storico: Completamento[], dataStr: string) =>
+  storico.findLast(
+    (c) => c.taskId === task.id && periodo(task.frequenza, c.data) === periodo(task.frequenza, dataStr),
+  );
 
 // Le attività di una data, senza quelle a data specifica scadute e non fatte
-export const getAttivitaPerData = (attivita: Attivita[], dataStr: string) => {
+export const getAttivitaPerData = (attivita: AttivitaDiOggi[], dataStr: string) => {
   const oggi = oggiLocale();
   return attivita.filter(
     (t) => cadeIl(t, dataStr) && !(t.frequenza === 'specifica' && t.dataSpecifica! < oggi && !t.completato),
