@@ -1,0 +1,9 @@
+build
+coverage
+package-lock.json
+docs
+*.md
+# sincronizzazione: da non toccare per ora
+src/services
+src/context/BackendContext.jsx
+src/pages/ImpostazioniBackend.jsx

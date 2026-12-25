@@ -1,7 +1,14 @@
 import { creaBackup, leggiBackup, ripristinaBackup } from './backup';
 
 const UTENTE = { id: 'u_a', nome: 'Anna' };
-const SPESA = { id: '1', descrizione: 'Pane', importo: 3.5, data: '2026-12-01', categoria: 'spesa', pagatore: 'Anna' };
+const SPESA = {
+  id: '1',
+  descrizione: 'Pane',
+  importo: 3.5,
+  data: '2026-12-01',
+  categoria: 'spesa',
+  pagatore: 'Anna',
+};
 
 const TASK = { id: '1', titolo: 'Piatti', frequenza: 'giornaliera', assegnato: 'Anna' };
 
@@ -16,7 +23,7 @@ const DATI = {
   casaapp_ultima_espansione_ricorrenti: '2026-12',
 };
 
-const salvati = () => Object.fromEntries(Object.keys(DATI).map(k => [k, localStorage.getItem(k)]));
+const salvati = () => Object.fromEntries(Object.keys(DATI).map((k) => [k, localStorage.getItem(k)]));
 const file = (dati, versione = 1) => JSON.stringify({ versione, esportato: '2026-12-25T10:00:00Z', dati });
 
 beforeEach(() => {
@@ -46,6 +53,10 @@ test.each([
   ['importo non numerico', file({ casaapp_spese: [{ ...SPESA, importo: '3' }] })],
   ['data sbagliata', file({ casaapp_spese: [{ ...SPESA, data: '01/12/2026' }] })],
   ['spesa senza descrizione', file({ casaapp_spese: [{ ...SPESA, descrizione: undefined }] })],
+  [
+    'colore con altro codice',
+    file({ casaapp_utenti: [{ ...UTENTE, coloreAvatar: 'red; background: url(//x)' }] }),
+  ],
   ['utente senza nome', file({ casaapp_utenti: [{ id: 'u_a' }] })],
   ['attività senza titolo', file({ casaapp_attivita: [{ ...TASK, titolo: undefined }] })],
   ['data impossibile', file({ casaapp_spese: [{ ...SPESA, data: '2026-02-30' }] })],
@@ -70,7 +81,7 @@ test('se una scrittura fallisce tornano i dati di prima', () => {
   const backup = leggiBackup(file({ casaapp_utenti: [{ id: 'u_b', nome: 'Bruno' }], casaapp_spese: [] }));
   const originale = Storage.prototype.setItem;
   let scritture = 0;
-  const spia = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(function (k, v) {
+  const spia = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (k, v) {
     if (++scritture === 2) throw new Error('memoria piena');
     originale.call(this, k, v);
   });
@@ -84,5 +95,7 @@ test('accetta una spesa con la data svuotata: il modulo lo permette', () => {
 });
 
 test('accetta id numerici e spese senza partecipanti, salvati dalle prime versioni', () => {
-  expect(() => leggiBackup(file({ casaapp_spese: [{ ...SPESA, id: 1 }], casaapp_attivita: [{ ...TASK, id: 1 }] }))).not.toThrow();
+  expect(() =>
+    leggiBackup(file({ casaapp_spese: [{ ...SPESA, id: 1 }], casaapp_attivita: [{ ...TASK, id: 1 }] })),
+  ).not.toThrow();
 });

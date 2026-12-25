@@ -20,7 +20,7 @@ export function ImpostazioniProvider({ children }) {
       if (!saved) return IMPOSTAZIONI_INIZIALI;
       const parsed = JSON.parse(saved);
       if (parsed.categorie && typeof parsed.categorie[0] === 'string') {
-        parsed.categorie = parsed.categorie.map(nome => ({ nome, icona: '📦' }));
+        parsed.categorie = parsed.categorie.map((nome) => ({ nome, icona: '📦' }));
       }
       return {
         nomeCasa: parsed.nomeCasa || IMPOSTAZIONI_INIZIALI.nomeCasa,
@@ -37,7 +37,7 @@ export function ImpostazioniProvider({ children }) {
   }, [impostazioni]);
 
   const aggiornaImpostazioni = (nuove) => {
-    setImpostazioni(prev => ({ ...prev, ...nuove }));
+    setImpostazioni((prev) => ({ ...prev, ...nuove }));
   };
 
   return (

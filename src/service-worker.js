@@ -1,4 +1,3 @@
-/* eslint-disable no-restricted-globals */
 import { clientsClaim } from 'workbox-core';
 import { matchPrecache, precacheAndRoute } from 'workbox-precaching';
 import { registerRoute } from 'workbox-routing';
@@ -13,8 +12,8 @@ registerRoute(
   ({ request }) => request.mode === 'navigate',
   new NetworkOnly({
     networkTimeoutSeconds: 3,
-    plugins: [{ handlerDidError: () => matchPrecache(`${process.env.PUBLIC_URL}/index.html`) }],
-  })
+    plugins: [{ handlerDidError: () => matchPrecache(`${import.meta.env.BASE_URL}index.html`) }],
+  }),
 );
 
 precacheAndRoute(self.__WB_MANIFEST);
@@ -28,7 +27,7 @@ registerRoute(
   new StaleWhileRevalidate({
     cacheName: 'images',
     plugins: [new ExpirationPlugin({ maxEntries: 50 })],
-  })
+  }),
 );
 
 // Permette all'app di attivare subito il nuovo service worker

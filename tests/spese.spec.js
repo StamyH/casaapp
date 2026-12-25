@@ -1,8 +1,17 @@
 const { test, expect, spesa } = require('./helpers');
 
 const SALDO = spesa({
-  id: 's2', descrizione: 'Saldo debito', importo: 50, categoria: 'saldo', tipo: 'saldo', pagatore: 'Bruno',
-  altroUtente: 'Anna', partecipanti: ['Bruno', 'Anna'], divisione: 'tutto_altro', percentuale: 100, data: '2026-12-02',
+  id: 's2',
+  descrizione: 'Saldo debito',
+  importo: 50,
+  categoria: 'saldo',
+  tipo: 'saldo',
+  pagatore: 'Bruno',
+  altroUtente: 'Anna',
+  partecipanti: ['Bruno', 'Anna'],
+  divisione: 'tutto_altro',
+  percentuale: 100,
+  data: '2026-12-02',
 });
 
 test('saldare un debito del mese scorso riporta la Home in pari', async ({ page, apri }) => {

@@ -1,6 +1,14 @@
 import React, { useEffect, useState, useMemo, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { ThemeProvider, createTheme, CssBaseline, Snackbar, Button, Box, CircularProgress } from '@mui/material';
+import {
+  ThemeProvider,
+  createTheme,
+  CssBaseline,
+  Snackbar,
+  Button,
+  Box,
+  CircularProgress,
+} from '@mui/material';
 import { AppProvider, useApp } from './context/AppContext';
 import { SpeseProvider } from './context/SpeseContext';
 import { AttivitaProvider } from './context/AttivitaContext';
@@ -58,21 +66,25 @@ function AuthGuard() {
   const modalitaUtente = utenteAttivo?.modalita || 'auto';
   const modalitaEffettiva = modalitaUtente === 'auto' ? preferenzaSistema : modalitaUtente;
 
-  const theme = useMemo(() => createTheme({
-    palette: {
-      mode: modalitaEffettiva,
-      primary: { main: utenteAttivo?.coloreApp || '#5C6BC0' },
-      secondary: { main: '#26A69A' },
-      background: {
-        default: modalitaEffettiva === 'dark' ? '#121212' : '#F5F5F5',
-      },
-    },
-    typography: {
-      fontFamily: '"Inter", "Roboto", sans-serif',
-      h6: { fontWeight: 700 },
-    },
-    shape: { borderRadius: 16 },
-  }), [modalitaEffettiva, utenteAttivo?.coloreApp]);
+  const theme = useMemo(
+    () =>
+      createTheme({
+        palette: {
+          mode: modalitaEffettiva,
+          primary: { main: utenteAttivo?.coloreApp || '#5C6BC0' },
+          secondary: { main: '#26A69A' },
+          background: {
+            default: modalitaEffettiva === 'dark' ? '#121212' : '#F5F5F5',
+          },
+        },
+        typography: {
+          fontFamily: '"Inter", "Roboto", sans-serif',
+          h6: { fontWeight: 700 },
+        },
+        shape: { borderRadius: 16 },
+      }),
+    [modalitaEffettiva, utenteAttivo?.coloreApp],
+  );
 
   useEffect(() => {
     if (!utenteAttivo && location.pathname !== '/benvenuto') {
@@ -96,27 +108,29 @@ function AuthGuard() {
           animationFillMode: 'both',
         }}
       >
-        <Suspense fallback={
-          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', pt: 10 }}>
-            <CircularProgress />
-          </Box>
-        }>
-        <Routes>
-          <Route path="/benvenuto" element={<Benvenuto />} />
-          <Route path="/" element={<Home />} />
-          <Route path="/spese" element={<Spese />} />
-          <Route path="/attivita" element={<Attivita />} />
-          <Route path="/statistiche" element={<Statistiche />} />
-          <Route path="/calendario" element={<Calendario />} />
-          <Route path="/impostazioni" element={<Impostazioni />} />
-          <Route path="/impostazioni/profilo" element={<ImpostazioniProfilo />} />
-          <Route path="/impostazioni/tema" element={<ImpostazioniTema />} />
-          <Route path="/impostazioni/utenti" element={<ImpostazioniUtenti />} />
-          <Route path="/impostazioni/categorie" element={<ImpostazioniCategorie />} />
-          <Route path="/impostazioni/casa" element={<ImpostazioniCasa />} />
-          <Route path="/impostazioni/backend" element={<ImpostazioniBackend />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <Suspense
+          fallback={
+            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', pt: 10 }}>
+              <CircularProgress />
+            </Box>
+          }
+        >
+          <Routes>
+            <Route path="/benvenuto" element={<Benvenuto />} />
+            <Route path="/" element={<Home />} />
+            <Route path="/spese" element={<Spese />} />
+            <Route path="/attivita" element={<Attivita />} />
+            <Route path="/statistiche" element={<Statistiche />} />
+            <Route path="/calendario" element={<Calendario />} />
+            <Route path="/impostazioni" element={<Impostazioni />} />
+            <Route path="/impostazioni/profilo" element={<ImpostazioniProfilo />} />
+            <Route path="/impostazioni/tema" element={<ImpostazioniTema />} />
+            <Route path="/impostazioni/utenti" element={<ImpostazioniUtenti />} />
+            <Route path="/impostazioni/categorie" element={<ImpostazioniCategorie />} />
+            <Route path="/impostazioni/casa" element={<ImpostazioniCasa />} />
+            <Route path="/impostazioni/backend" element={<ImpostazioniBackend />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
         </Suspense>
       </Box>
       {mostraNav && <BottomNav />}
@@ -144,7 +158,7 @@ function App() {
           <SpeseProvider>
             <AttivitaProvider>
               <ImpostazioniProvider>
-                <BrowserRouter basename={process.env.PUBLIC_URL}>
+                <BrowserRouter basename={import.meta.env.BASE_URL}>
                   <AuthGuard />
                 </BrowserRouter>
               </ImpostazioniProvider>

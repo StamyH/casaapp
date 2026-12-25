@@ -1,5 +1,18 @@
 import React, { useState, useMemo } from 'react';
-import { Box, Typography, Card, CardContent, Avatar, Chip, Divider, IconButton, LinearProgress, Dialog, DialogTitle, DialogContent } from '@mui/material';
+import {
+  Box,
+  Typography,
+  Card,
+  CardContent,
+  Avatar,
+  Chip,
+  Divider,
+  IconButton,
+  LinearProgress,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+} from '@mui/material';
 import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
 import CalendarMonthRoundedIcon from '@mui/icons-material/CalendarMonthRounded';
@@ -7,7 +20,15 @@ import { useApp } from '../context/AppContext';
 import { useSpese } from '../context/SpeseContext';
 import { useAttivita } from '../context/AttivitaContext';
 import { useImpostazioni } from '../context/ImpostazioniContext';
-import { formattaImporto, calcolaAttesi, calcolaBilancio, calcolaQuote, isSaldo, oggiLocale, formatoData } from '../utils/helpers';
+import {
+  formattaImporto,
+  calcolaAttesi,
+  calcolaBilancio,
+  calcolaQuote,
+  isSaldo,
+  oggiLocale,
+  formatoData,
+} from '../utils/helpers';
 
 function chiaveMese(anno, mese) {
   return `${anno}-${String(mese + 1).padStart(2, '0')}`;
@@ -17,7 +38,15 @@ function Barra({ valore, massimo, colore }) {
   const perc = massimo > 0 ? Math.round((valore / massimo) * 100) : 0;
   return (
     <Box sx={{ height: 8, borderRadius: 4, bgcolor: 'action.hover', overflow: 'hidden', mt: 0.75 }}>
-      <Box sx={{ height: '100%', width: `${perc}%`, bgcolor: colore, borderRadius: 4, transition: 'width 0.5s ease' }} />
+      <Box
+        sx={{
+          height: '100%',
+          width: `${perc}%`,
+          bgcolor: colore,
+          borderRadius: 4,
+          transition: 'width 0.5s ease',
+        }}
+      />
     </Box>
   );
 }
@@ -25,9 +54,7 @@ function Barra({ valore, massimo, colore }) {
 function TrendChip({ attuale, precedente, nomeMesePrec, inverti, assoluto, coloreNegativo = 'error' }) {
   if (precedente === undefined || precedente === null) return null;
   if (!assoluto && precedente === 0) return null;
-  const delta = assoluto
-    ? attuale - precedente
-    : Math.round(((attuale - precedente) / precedente) * 100);
+  const delta = assoluto ? attuale - precedente : Math.round(((attuale - precedente) / precedente) * 100);
   if (delta === 0) return null;
   const positivo = delta > 0;
   const buono = inverti ? !positivo : positivo;
@@ -47,15 +74,19 @@ function ColonnaGrafico({ chiave, label, valore, max, meseKey, coloreAttivo, col
       <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, fontSize: '0.6rem' }}>
         {valore > 0 ? formatLabel(valore) : ''}
       </Typography>
-      <Box sx={{
-        width: '100%',
-        height: Math.max(4, Math.round((valore / max) * 72)),
-        bgcolor: chiave === meseKey ? coloreAttivo : coloreInattivo,
-        borderRadius: '4px 4px 0 0',
-        transition: 'height 0.4s ease',
-        opacity: valore === 0 ? 0.3 : 1,
-      }} />
-      <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.6rem' }}>{label}</Typography>
+      <Box
+        sx={{
+          width: '100%',
+          height: Math.max(4, Math.round((valore / max) * 72)),
+          bgcolor: chiave === meseKey ? coloreAttivo : coloreInattivo,
+          borderRadius: '4px 4px 0 0',
+          transition: 'height 0.4s ease',
+          opacity: valore === 0 ? 0.3 : 1,
+        }}
+      />
+      <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.6rem' }}>
+        {label}
+      </Typography>
     </Box>
   );
 }
@@ -84,29 +115,23 @@ function Statistiche() {
 
   // --- Spese (senza i saldi) ---
   const speseDelMese = useMemo(
-    () => spese.filter(s => s.data?.startsWith(meseKey) && !isSaldo(s)),
-    [spese, meseKey]
+    () => spese.filter((s) => s.data?.startsWith(meseKey) && !isSaldo(s)),
+    [spese, meseKey],
   );
   const speseDelMesePrec = useMemo(
-    () => spese.filter(s => s.data?.startsWith(meseKeyPrec) && !isSaldo(s)),
-    [spese, meseKeyPrec]
+    () => spese.filter((s) => s.data?.startsWith(meseKeyPrec) && !isSaldo(s)),
+    [spese, meseKeyPrec],
   );
-  const totaleDelMese = useMemo(
-    () => speseDelMese.reduce((acc, s) => acc + s.importo, 0),
-    [speseDelMese]
-  );
+  const totaleDelMese = useMemo(() => speseDelMese.reduce((acc, s) => acc + s.importo, 0), [speseDelMese]);
   const totalePrecedente = useMemo(
     () => speseDelMesePrec.reduce((acc, s) => acc + s.importo, 0),
-    [speseDelMesePrec]
+    [speseDelMesePrec],
   );
-  const bilancio = useMemo(
-    () => calcolaBilancio(speseDelMese, utenti),
-    [speseDelMese, utenti]
-  );
+  const bilancio = useMemo(() => calcolaBilancio(speseDelMese, utenti), [speseDelMese, utenti]);
   const inPari = !bilancio.tuttiDebiti?.length || bilancio.importoDebito < 0.01;
 
   const spesePerCat = {};
-  speseDelMese.forEach(s => {
+  speseDelMese.forEach((s) => {
     spesePerCat[s.categoria] = (spesePerCat[s.categoria] || 0) + s.importo;
   });
   const categorieSorted = Object.entries(spesePerCat).sort(([, a], [, b]) => b - a);
@@ -114,14 +139,24 @@ function Statistiche() {
 
   const pagatoDa = {};
   const quotaPerUtente = {};
-  utenti.forEach(u => { pagatoDa[u.nome] = 0; quotaPerUtente[u.nome] = 0; });
-  speseDelMese.forEach(s => {
+  utenti.forEach((u) => {
+    pagatoDa[u.nome] = 0;
+    quotaPerUtente[u.nome] = 0;
+  });
+  speseDelMese.forEach((s) => {
     if (pagatoDa[s.pagatore] !== undefined) pagatoDa[s.pagatore] += s.importo;
-    const partecipanti = s.partecipanti?.length >= 2
-      ? s.partecipanti
-      : [s.pagatore, s.altroUtente || utenti.find(u => u.nome !== s.pagatore)?.nome].filter(Boolean);
+    const partecipanti =
+      s.partecipanti?.length >= 2
+        ? s.partecipanti
+        : [s.pagatore, s.altroUtente || utenti.find((u) => u.nome !== s.pagatore)?.nome].filter(Boolean);
     if (partecipanti.length < 2) return;
-    const quote = calcolaQuote(s.importo, s.pagatore, partecipanti, s.divisione || 'metà', s.percentuale ?? 50);
+    const quote = calcolaQuote(
+      s.importo,
+      s.pagatore,
+      partecipanti,
+      s.divisione || 'metà',
+      s.percentuale ?? 50,
+    );
     Object.entries(quote).forEach(([nome, q]) => {
       if (quotaPerUtente[nome] !== undefined) quotaPerUtente[nome] += q;
     });
@@ -129,15 +164,15 @@ function Statistiche() {
   const maxPagato = Math.max(...Object.values(pagatoDa), 1);
 
   // --- Attività storico ---
-  const completamentiDelMese = storicoCompletamenti.filter(s => s.data?.startsWith(meseKey));
-  const completamentiDelMesePrec = storicoCompletamenti.filter(s => s.data?.startsWith(meseKeyPrec));
+  const completamentiDelMese = storicoCompletamenti.filter((s) => s.data?.startsWith(meseKey));
+  const completamentiDelMesePrec = storicoCompletamenti.filter((s) => s.data?.startsWith(meseKeyPrec));
 
-  const statsAttivita = utenti.map(u => ({
+  const statsAttivita = utenti.map((u) => ({
     utente: u,
-    completamenti: completamentiDelMese.filter(s => s.completatoDa === u.nome).length,
-    precedente: completamentiDelMesePrec.filter(s => s.completatoDa === u.nome).length,
+    completamenti: completamentiDelMese.filter((s) => s.completatoDa === u.nome).length,
+    precedente: completamentiDelMesePrec.filter((s) => s.completatoDa === u.nome).length,
   }));
-  const maxCompletamenti = Math.max(...statsAttivita.map(s => s.completamenti), 1);
+  const maxCompletamenti = Math.max(...statsAttivita.map((s) => s.completamenti), 1);
   const totaleCompletamentiMese = completamentiDelMese.length;
   const totaleCompletamentiPrec = completamentiDelMesePrec.length;
 
@@ -145,10 +180,10 @@ function Statistiche() {
   const ultimoDelMese = new Date(dataRif.getFullYear(), dataRif.getMonth() + 1, 0);
   const oggiStrPerAttesi = meseOffset === 0 ? oggiStr : formatoData(ultimoDelMese);
   const taskConTasso = attivita
-    .map(task => {
+    .map((task) => {
       const attesi = calcolaAttesi(task, dataRif.getFullYear(), dataRif.getMonth(), oggiStrPerAttesi);
       if (attesi === 0) return null;
-      const effettivi = completamentiDelMese.filter(c => c.taskId === task.id).length;
+      const effettivi = completamentiDelMese.filter((c) => c.taskId === task.id).length;
       const tasso = Math.round((effettivi / attesi) * 100);
       return { task, attesi, effettivi, tasso };
     })
@@ -164,30 +199,40 @@ function Statistiche() {
     const key = chiaveMese(dataMese.getFullYear(), dataMese.getMonth());
     if (key > oggiKey) continue;
     const label = dataMese.toLocaleDateString('it-IT', { month: 'short' });
-    const completamenti = storicoCompletamenti.filter(s => s.data?.startsWith(key)).length;
-    const totaleSpese = spese.filter(s => s.data?.startsWith(key) && !isSaldo(s)).reduce((acc, s) => acc + s.importo, 0);
+    const completamenti = storicoCompletamenti.filter((s) => s.data?.startsWith(key)).length;
+    const totaleSpese = spese
+      .filter((s) => s.data?.startsWith(key) && !isSaldo(s))
+      .reduce((acc, s) => acc + s.importo, 0);
     ultimi6Mesi.push({ key, label, completamenti, totaleSpese });
   }
-  const maxCompMesi = Math.max(...ultimi6Mesi.map(m => m.completamenti), 1);
-  const maxSpeseMesi = Math.max(...ultimi6Mesi.map(m => m.totaleSpese), 1);
+  const maxCompMesi = Math.max(...ultimi6Mesi.map((m) => m.completamenti), 1);
+  const maxSpeseMesi = Math.max(...ultimi6Mesi.map((m) => m.totaleSpese), 1);
 
-  const getIconaCategoria = (nome) =>
-    impostazioni.categorie.find(c => c.nome === nome)?.icona || '📦';
+  const getIconaCategoria = (nome) => impostazioni.categorie.find((c) => c.nome === nome)?.icona || '📦';
 
-  const getColoreUtente = (nome) =>
-    utenti.find(u => u.nome === nome)?.coloreAvatar || '#5C6BC0';
+  const getColoreUtente = (nome) => utenti.find((u) => u.nome === nome)?.coloreAvatar || '#5C6BC0';
 
   return (
     <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
-
-
       {/* Navigazione mese */}
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', bgcolor: 'action.hover', borderRadius: 3, px: 1 }}>
-        <IconButton onClick={() => setMeseOffset(p => p - 1)} disabled={meseOffset <= -24}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          bgcolor: 'action.hover',
+          borderRadius: 3,
+          px: 1,
+        }}
+      >
+        <IconButton onClick={() => setMeseOffset((p) => p - 1)} disabled={meseOffset <= -24}>
           <ChevronLeftRoundedIcon />
         </IconButton>
         <Box
-          onClick={() => { setAnnoDialog(dataRif.getFullYear()); setDialogAperto(true); }}
+          onClick={() => {
+            setAnnoDialog(dataRif.getFullYear());
+            setDialogAperto(true);
+          }}
           sx={{ display: 'flex', alignItems: 'center', gap: 0.75, cursor: 'pointer', py: 1 }}
         >
           <Typography variant="subtitle1" sx={{ fontWeight: 700, textTransform: 'capitalize' }}>
@@ -195,7 +240,7 @@ function Statistiche() {
           </Typography>
           <CalendarMonthRoundedIcon sx={{ fontSize: '1rem', color: 'text.secondary' }} />
         </Box>
-        <IconButton onClick={() => setMeseOffset(p => p + 1)} disabled={meseOffset >= 0}>
+        <IconButton onClick={() => setMeseOffset((p) => p + 1)} disabled={meseOffset >= 0}>
           <ChevronRightRoundedIcon />
         </IconButton>
       </Box>
@@ -204,11 +249,19 @@ function Statistiche() {
       <Dialog open={dialogAperto} onClose={() => setDialogAperto(false)} fullWidth maxWidth="xs">
         <DialogTitle sx={{ pb: 1 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <IconButton size="small" onClick={() => setAnnoDialog(p => p - 1)} disabled={annoDialog <= oggi.getFullYear() - 2}>
+            <IconButton
+              size="small"
+              onClick={() => setAnnoDialog((p) => p - 1)}
+              disabled={annoDialog <= oggi.getFullYear() - 2}
+            >
               <ChevronLeftRoundedIcon />
             </IconButton>
             <Typography sx={{ fontWeight: 700 }}>{annoDialog}</Typography>
-            <IconButton size="small" onClick={() => setAnnoDialog(p => p + 1)} disabled={annoDialog >= oggi.getFullYear()}>
+            <IconButton
+              size="small"
+              onClick={() => setAnnoDialog((p) => p + 1)}
+              disabled={annoDialog >= oggi.getFullYear()}
+            >
               <ChevronRightRoundedIcon />
             </IconButton>
           </Box>
@@ -231,14 +284,26 @@ function Statistiche() {
               return (
                 <Box
                   key={idx}
-                  onClick={() => { setMeseOffset(diffMesi); setDialogAperto(false); }}
+                  onClick={() => {
+                    setMeseOffset(diffMesi);
+                    setDialogAperto(false);
+                  }}
                   sx={{
-                    p: 1, textAlign: 'center', borderRadius: 2, cursor: 'pointer',
+                    p: 1,
+                    textAlign: 'center',
+                    borderRadius: 2,
+                    cursor: 'pointer',
                     bgcolor: isSelezionato ? 'primary.main' : 'action.hover',
                     '&:hover': { bgcolor: isSelezionato ? 'primary.dark' : 'action.selected' },
                   }}
                 >
-                  <Typography variant="body2" sx={{ fontWeight: isSelezionato ? 700 : 400, color: isSelezionato ? 'primary.contrastText' : 'text.primary' }}>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      fontWeight: isSelezionato ? 700 : 400,
+                      color: isSelezionato ? 'primary.contrastText' : 'text.primary',
+                    }}
+                  >
                     {nome}
                   </Typography>
                 </Box>
@@ -252,28 +317,54 @@ function Statistiche() {
       <Card elevation={0} sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
         <CardContent sx={{ p: 2.5 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>💰 Spese del mese</Typography>
-            <TrendChip attuale={totaleDelMese} precedente={totalePrecedente} nomeMesePrec={nomeMesePrec} inverti />
+            <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+              💰 Spese del mese
+            </Typography>
+            <TrendChip
+              attuale={totaleDelMese}
+              precedente={totalePrecedente}
+              nomeMesePrec={nomeMesePrec}
+              inverti
+            />
           </Box>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1.5 }}>
-            <Typography variant="body2" sx={{ color: 'text.secondary' }}>Totale spese</Typography>
-            <Typography variant="body2" sx={{ fontWeight: 700 }}>{formattaImporto(totaleDelMese)}</Typography>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+              Totale spese
+            </Typography>
+            <Typography variant="body2" sx={{ fontWeight: 700 }}>
+              {formattaImporto(totaleDelMese)}
+            </Typography>
           </Box>
           <Divider sx={{ mb: 1.5 }} />
           {speseDelMese.length === 0 ? (
-            <Typography variant="body2" sx={{ color: 'text.secondary' }}>Nessuna spesa questo mese.</Typography>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+              Nessuna spesa questo mese.
+            </Typography>
           ) : inPari ? (
-            <Typography variant="body2" sx={{ fontWeight: 600, color: 'success.main' }}>Quote del mese in pari 🎉</Typography>
+            <Typography variant="body2" sx={{ fontWeight: 600, color: 'success.main' }}>
+              Quote del mese in pari 🎉
+            </Typography>
           ) : (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-              <Avatar sx={{ bgcolor: getColoreUtente(bilancio.debitore), width: 28, height: 28, fontSize: '0.75rem', fontWeight: 700 }}>
+              <Avatar
+                sx={{
+                  bgcolor: getColoreUtente(bilancio.debitore),
+                  width: 28,
+                  height: 28,
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                }}
+              >
                 {bilancio.debitore?.[0]}
               </Avatar>
               <Box>
                 <Typography variant="body2">
-                  Quota di <strong>{bilancio.debitore}</strong> per <strong>{bilancio.creditore}</strong>: <strong>{formattaImporto(bilancio.importoDebito)}</strong>
+                  Quota di <strong>{bilancio.debitore}</strong> per <strong>{bilancio.creditore}</strong>:{' '}
+                  <strong>{formattaImporto(bilancio.importoDebito)}</strong>
                 </Typography>
-                <Typography variant="caption" sx={{ color: 'text.secondary' }}>Senza contare i saldi già fatti.</Typography>
+                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                  Senza contare i saldi già fatti.
+                </Typography>
               </Box>
             </Box>
           )}
@@ -284,7 +375,9 @@ function Statistiche() {
       {categorieSorted.length > 0 && (
         <Card elevation={0} sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
           <CardContent sx={{ p: 2.5 }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>🗂️ Per categoria</Typography>
+            <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>
+              🗂️ Per categoria
+            </Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
               {categorieSorted.map(([nome, totale]) => {
                 const perc = totaleDelMese > 0 ? Math.round((totale / totaleDelMese) * 100) : 0;
@@ -295,8 +388,12 @@ function Statistiche() {
                         {getIconaCategoria(nome)} {nome.charAt(0).toUpperCase() + nome.slice(1)}
                       </Typography>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Typography variant="caption" sx={{ color: 'text.secondary' }}>{perc}%</Typography>
-                        <Typography variant="body2" sx={{ fontWeight: 700 }}>{formattaImporto(totale)}</Typography>
+                        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                          {perc}%
+                        </Typography>
+                        <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                          {formattaImporto(totale)}
+                        </Typography>
                       </Box>
                     </Box>
                     <Barra valore={totale} massimo={maxCat} colore="primary.main" />
@@ -312,17 +409,29 @@ function Statistiche() {
       {utenti.length > 0 && totaleDelMese > 0 && (
         <Card elevation={0} sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
           <CardContent sx={{ p: 2.5 }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>💳 Pagamenti</Typography>
+            <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>
+              💳 Pagamenti
+            </Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              {utenti.map(u => (
+              {utenti.map((u) => (
                 <Box key={u.id}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Avatar sx={{ bgcolor: u.coloreAvatar, width: 28, height: 28, fontSize: '0.75rem', fontWeight: 700 }}>
+                      <Avatar
+                        sx={{
+                          bgcolor: u.coloreAvatar,
+                          width: 28,
+                          height: 28,
+                          fontSize: '0.75rem',
+                          fontWeight: 700,
+                        }}
+                      >
                         {u.nome[0]}
                       </Avatar>
                       <Box>
-                        <Typography variant="body2" sx={{ fontWeight: 600 }}>{u.nome}</Typography>
+                        <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                          {u.nome}
+                        </Typography>
                         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                           quota {formattaImporto(quotaPerUtente[u.nome] || 0)}
                         </Typography>
@@ -344,8 +453,12 @@ function Statistiche() {
       <Card elevation={0} sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
         <CardContent sx={{ p: 2.5 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>✅ Attività completate</Typography>
-            <TrendChip assoluto coloreNegativo="default"
+            <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+              ✅ Attività completate
+            </Typography>
+            <TrendChip
+              assoluto
+              coloreNegativo="default"
               attuale={totaleCompletamentiMese}
               precedente={totaleCompletamentiPrec}
               nomeMesePrec={nomeMesePrec}
@@ -362,14 +475,34 @@ function Statistiche() {
                 <Box key={u.id}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Avatar sx={{ bgcolor: u.coloreAvatar, width: 28, height: 28, fontSize: '0.75rem', fontWeight: 700 }}>
+                      <Avatar
+                        sx={{
+                          bgcolor: u.coloreAvatar,
+                          width: 28,
+                          height: 28,
+                          fontSize: '0.75rem',
+                          fontWeight: 700,
+                        }}
+                      >
                         {u.nome[0]}
                       </Avatar>
-                      <Typography variant="body2" sx={{ fontWeight: 600 }}>{u.nome}</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                        {u.nome}
+                      </Typography>
                     </Box>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <TrendChip assoluto coloreNegativo="default" attuale={completamenti} precedente={precedente} nomeMesePrec={nomeMesePrec} />
-                      <Chip label={completamenti} size="small" color={completamenti > 0 ? 'success' : 'default'} />
+                      <TrendChip
+                        assoluto
+                        coloreNegativo="default"
+                        attuale={completamenti}
+                        precedente={precedente}
+                        nomeMesePrec={nomeMesePrec}
+                      />
+                      <Chip
+                        label={completamenti}
+                        size="small"
+                        color={completamenti > 0 ? 'success' : 'default'}
+                      />
                     </Box>
                   </Box>
                   <Barra valore={completamenti} massimo={maxCompletamenti} colore={u.coloreAvatar} />
@@ -384,7 +517,9 @@ function Statistiche() {
       {taskConTasso.length > 0 && (
         <Card elevation={0} sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
           <CardContent sx={{ p: 2.5 }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 0.5 }}>📉 Attività più trascurate</Typography>
+            <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 0.5 }}>
+              📉 Attività più trascurate
+            </Typography>
             <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 2 }}>
               Tasso di completamento rispetto alle attese
             </Typography>
@@ -423,38 +558,57 @@ function Statistiche() {
       {/* Andamento ultimi 6 mesi */}
       <Card elevation={0} sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
         <CardContent sx={{ p: 2.5 }}>
-          <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>📈 Andamento ultimi 6 mesi</Typography>
+          <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>
+            📈 Andamento ultimi 6 mesi
+          </Typography>
 
-          <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, display: 'block', mb: 1 }}>
+          <Typography
+            variant="caption"
+            sx={{ color: 'text.secondary', fontWeight: 600, display: 'block', mb: 1 }}
+          >
             Attività completate
           </Typography>
           <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-end', mb: 2.5 }}>
             {ultimi6Mesi.map(({ key, label, completamenti }) => (
-              <ColonnaGrafico key={key} chiave={key} label={label} valore={completamenti}
-                max={maxCompMesi} meseKey={meseKey}
-                coloreAttivo="primary.main" coloreInattivo="primary.light"
-                formatLabel={v => v}
+              <ColonnaGrafico
+                key={key}
+                chiave={key}
+                label={label}
+                valore={completamenti}
+                max={maxCompMesi}
+                meseKey={meseKey}
+                coloreAttivo="primary.main"
+                coloreInattivo="primary.light"
+                formatLabel={(v) => v}
               />
             ))}
           </Box>
 
           <Divider sx={{ mb: 2 }} />
 
-          <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, display: 'block', mb: 1 }}>
+          <Typography
+            variant="caption"
+            sx={{ color: 'text.secondary', fontWeight: 600, display: 'block', mb: 1 }}
+          >
             Spese totali
           </Typography>
           <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-end' }}>
             {ultimi6Mesi.map(({ key, label, totaleSpese }) => (
-              <ColonnaGrafico key={key} chiave={key} label={label} valore={totaleSpese}
-                max={maxSpeseMesi} meseKey={meseKey}
-                coloreAttivo="secondary.main" coloreInattivo="secondary.light"
-                formatLabel={v => `€${Math.round(v)}`}
+              <ColonnaGrafico
+                key={key}
+                chiave={key}
+                label={label}
+                valore={totaleSpese}
+                max={maxSpeseMesi}
+                meseKey={meseKey}
+                coloreAttivo="secondary.main"
+                coloreInattivo="secondary.light"
+                formatLabel={(v) => `€${Math.round(v)}`}
               />
             ))}
           </Box>
         </CardContent>
       </Card>
-
     </Box>
   );
 }

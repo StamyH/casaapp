@@ -5,7 +5,15 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { useSpese } from '../context/SpeseContext';
 import { useAttivita } from '../context/AttivitaContext';
-import { cadeIl, formattaImporto, calcolaBilancio, isSaldo, oggiLocale, formatoData, getAttivitaPerData } from '../utils/helpers';
+import {
+  cadeIl,
+  formattaImporto,
+  calcolaBilancio,
+  isSaldo,
+  oggiLocale,
+  formatoData,
+  getAttivitaPerData,
+} from '../utils/helpers';
 import { useImpostazioni } from '../context/ImpostazioniContext';
 
 const GIORNI_BREVI = ['D', 'L', 'M', 'M', 'G', 'V', 'S'];
@@ -25,16 +33,16 @@ function etichettaData(dataStr, oggiStr) {
   const data = new Date(dataStr + 'T00:00:00');
   const diff = Math.round((data - new Date(oggiStr + 'T00:00:00')) / 86400000);
   if (diff === 1) return 'domani';
-  return data.toLocaleDateString('it-IT', diff < 7
-    ? { weekday: 'short' }
-    : { day: '2-digit', month: 'short' }
+  return data.toLocaleDateString(
+    'it-IT',
+    diff < 7 ? { weekday: 'short' } : { day: '2-digit', month: 'short' },
   );
 }
 
 function getSettimana(dataStr, primoGiorno = 1) {
   const d = new Date(dataStr + 'T00:00:00');
   const inizio = new Date(d);
-  inizio.setDate(d.getDate() - (d.getDay() - primoGiorno + 7) % 7);
+  inizio.setDate(d.getDate() - ((d.getDay() - primoGiorno + 7) % 7));
   return Array.from({ length: 7 }, (_, i) => {
     const giornata = new Date(inizio);
     giornata.setDate(inizio.getDate() + i);
@@ -57,57 +65,61 @@ function Home() {
 
   const settimana = useMemo(
     () => getSettimana(oggiStr, impostazioni.primoGiornoSettimana),
-    [oggiStr, impostazioni.primoGiornoSettimana]
+    [oggiStr, impostazioni.primoGiornoSettimana],
   );
   const speseDelMese = useMemo(
-    () => spese.filter(s => s.data?.startsWith(meseKey) && !isSaldo(s)),
-    [spese, meseKey]
+    () => spese.filter((s) => s.data?.startsWith(meseKey) && !isSaldo(s)),
+    [spese, meseKey],
   );
-  const bilancio = useMemo(
-    () => calcolaBilancio(spese, utenti),
-    [spese, utenti]
-  );
-  const totaleDelMese = useMemo(
-    () => speseDelMese.reduce((acc, s) => acc + s.importo, 0),
-    [speseDelMese]
-  );
+  const bilancio = useMemo(() => calcolaBilancio(spese, utenti), [spese, utenti]);
+  const totaleDelMese = useMemo(() => speseDelMese.reduce((acc, s) => acc + s.importo, 0), [speseDelMese]);
 
-  const attivitaOggi = useMemo(() => attivita.filter(t => cadeIl(t, oggiStr)), [attivita, oggiStr]);
+  const attivitaOggi = useMemo(() => attivita.filter((t) => cadeIl(t, oggiStr)), [attivita, oggiStr]);
 
-  const prossimeAttivita = useMemo(() => attivita
-    .filter(t => !t.completato && t.frequenza !== 'giornaliera' && !cadeIl(t, oggiStr))
-    .map(task => ({ task, data: prossimaData(task, oggiStr) }))
-    .filter(({ data }) => data)
-    .sort((a, b) => a.data.localeCompare(b.data))
-    .slice(0, 3), [attivita, oggiStr]);
+  const prossimeAttivita = useMemo(
+    () =>
+      attivita
+        .filter((t) => !t.completato && t.frequenza !== 'giornaliera' && !cadeIl(t, oggiStr))
+        .map((task) => ({ task, data: prossimaData(task, oggiStr) }))
+        .filter(({ data }) => data)
+        .sort((a, b) => a.data.localeCompare(b.data))
+        .slice(0, 3),
+    [attivita, oggiStr],
+  );
 
   const attivitaInRitardo = useMemo(
-    () => attivita.filter(t =>
-      t.frequenza === 'specifica' &&
-      t.dataSpecifica &&
-      t.dataSpecifica < oggiStr &&
-      !t.completato
-    ),
-    [attivita, oggiStr]
+    () =>
+      attivita.filter(
+        (t) => t.frequenza === 'specifica' && t.dataSpecifica && t.dataSpecifica < oggiStr && !t.completato,
+      ),
+    [attivita, oggiStr],
   );
 
   const inPari = bilancio.importoDebito < 0.01;
-  const completateOggi = attivitaOggi.filter(t => t.completato).length;
-  const percCompletate = attivitaOggi.length > 0
-    ? Math.round((completateOggi / attivitaOggi.length) * 100)
-    : 100;
+  const completateOggi = attivitaOggi.filter((t) => t.completato).length;
+  const percCompletate =
+    attivitaOggi.length > 0 ? Math.round((completateOggi / attivitaOggi.length) * 100) : 100;
 
-  const getColoreUtente = (nome) =>
-    utenti.find(u => u.nome === nome)?.coloreAvatar || '#9E9E9E';
+  const getColoreUtente = (nome) => utenti.find((u) => u.nome === nome)?.coloreAvatar || '#9E9E9E';
 
   return (
     <Box sx={{ p: 2 }}>
-
-      <Box sx={{ mb: 3, animationName: 'itemEnter', animationDuration: 'var(--dur-md)', animationTimingFunction: 'var(--spring-gentle)', animationFillMode: 'both' }}>
+      <Box
+        sx={{
+          mb: 3,
+          animationName: 'itemEnter',
+          animationDuration: 'var(--dur-md)',
+          animationTimingFunction: 'var(--spring-gentle)',
+          animationFillMode: 'both',
+        }}
+      >
         <Typography variant="h5" sx={{ fontWeight: 800 }}>
           👋 Ciao, {utenteAttivo?.nome}!
         </Typography>
-        <Typography variant="h6" sx={{ fontWeight: 600, color: 'text.secondary', textTransform: 'capitalize' }}>
+        <Typography
+          variant="h6"
+          sx={{ fontWeight: 600, color: 'text.secondary', textTransform: 'capitalize' }}
+        >
           {oggi.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })}
         </Typography>
       </Box>
@@ -118,8 +130,11 @@ function Home() {
           elevation={0}
           onClick={() => navigate('/attivita')}
           sx={{
-            mb: 2, borderRadius: 3, cursor: 'pointer',
-            border: '1px solid', borderColor: 'error.light',
+            mb: 2,
+            borderRadius: 3,
+            cursor: 'pointer',
+            border: '1px solid',
+            borderColor: 'error.light',
             bgcolor: 'error.light',
             animationName: 'itemEnter',
             animationDuration: 'var(--dur-md)',
@@ -131,7 +146,8 @@ function Home() {
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <Box>
                 <Typography variant="body2" sx={{ fontWeight: 700, color: 'error.dark' }}>
-                  ⚠️ {attivitaInRitardo.length === 1
+                  ⚠️{' '}
+                  {attivitaInRitardo.length === 1
                     ? '1 attività in ritardo'
                     : `${attivitaInRitardo.length} attività in ritardo`}
                 </Typography>
@@ -150,7 +166,9 @@ function Home() {
         elevation={0}
         onClick={() => navigate('/spese')}
         sx={{
-          mb: 2, borderRadius: 3, cursor: 'pointer',
+          mb: 2,
+          borderRadius: 3,
+          cursor: 'pointer',
           background: `linear-gradient(135deg, ${coloreApp} 0%, ${coloreSecondario} 100%)`,
           color: 'white',
           transition: 'transform 380ms var(--spring), opacity 250ms var(--ease-out)',
@@ -172,8 +190,7 @@ function Home() {
               <Typography variant="h6" sx={{ fontWeight: 700, mt: 0.5 }}>
                 {inPari
                   ? 'Siete in pari! 🎉'
-                  : `${bilancio.debitore} deve ${formattaImporto(bilancio.importoDebito)} a ${bilancio.creditore}`
-                }
+                  : `${bilancio.debitore} deve ${formattaImporto(bilancio.importoDebito)} a ${bilancio.creditore}`}
               </Typography>
             </Box>
             <ChevronRightRoundedIcon sx={{ opacity: 0.7, mt: 0.5 }} />
@@ -182,21 +199,29 @@ function Home() {
       </Card>
 
       {/* Statistiche rapide del mese */}
-      <Card elevation={0} sx={{
-        mb: 2, borderRadius: 3, border: '1px solid', borderColor: 'divider',
-        animationName: 'itemEnter',
-        animationDuration: 'var(--dur-md)',
-        animationTimingFunction: 'var(--spring-gentle)',
-        animationFillMode: 'both',
-        animationDelay: '120ms',
-        willChange: 'transform, opacity',
-      }}>
+      <Card
+        elevation={0}
+        sx={{
+          mb: 2,
+          borderRadius: 3,
+          border: '1px solid',
+          borderColor: 'divider',
+          animationName: 'itemEnter',
+          animationDuration: 'var(--dur-md)',
+          animationTimingFunction: 'var(--spring-gentle)',
+          animationFillMode: 'both',
+          animationDelay: '120ms',
+          willChange: 'transform, opacity',
+        }}
+      >
         <CardContent sx={{ p: 2 }}>
           <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
             <Box
               onClick={() => navigate('/spese')}
               sx={{
-                p: 1.5, borderRadius: 2, cursor: 'pointer',
+                p: 1.5,
+                borderRadius: 2,
+                cursor: 'pointer',
                 bgcolor: 'action.hover',
                 transition: 'transform 300ms var(--spring), background-color 220ms var(--ease-out)',
                 '&:hover': { bgcolor: 'action.selected' },
@@ -216,7 +241,9 @@ function Home() {
             <Box
               onClick={() => navigate('/attivita')}
               sx={{
-                p: 1.5, borderRadius: 2, cursor: 'pointer',
+                p: 1.5,
+                borderRadius: 2,
+                cursor: 'pointer',
                 bgcolor: 'action.hover',
                 transition: 'transform 300ms var(--spring), background-color 220ms var(--ease-out)',
                 '&:hover': { bgcolor: 'action.selected' },
@@ -228,7 +255,11 @@ function Home() {
               </Typography>
               <Typography
                 variant="h6"
-                sx={{ fontWeight: 800, mt: 0.25, color: percCompletate === 100 ? 'success.main' : 'text.primary' }}
+                sx={{
+                  fontWeight: 800,
+                  mt: 0.25,
+                  color: percCompletate === 100 ? 'success.main' : 'text.primary',
+                }}
               >
                 {percCompletate}%
               </Typography>
@@ -241,18 +272,26 @@ function Home() {
       </Card>
 
       {/* Strip settimanale */}
-      <Card elevation={0} sx={{
-        mb: 2, borderRadius: 3, border: '1px solid', borderColor: 'divider',
-        animationName: 'itemEnter',
-        animationDuration: 'var(--dur-md)',
-        animationTimingFunction: 'var(--spring-gentle)',
-        animationFillMode: 'both',
-        animationDelay: '180ms',
-        willChange: 'transform, opacity',
-      }}>
+      <Card
+        elevation={0}
+        sx={{
+          mb: 2,
+          borderRadius: 3,
+          border: '1px solid',
+          borderColor: 'divider',
+          animationName: 'itemEnter',
+          animationDuration: 'var(--dur-md)',
+          animationTimingFunction: 'var(--spring-gentle)',
+          animationFillMode: 'both',
+          animationDelay: '180ms',
+          willChange: 'transform, opacity',
+        }}
+      >
         <CardContent sx={{ p: 2 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-            <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>📅 Questa settimana</Typography>
+            <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+              📅 Questa settimana
+            </Typography>
             <Typography
               variant="caption"
               color="primary"
@@ -268,9 +307,7 @@ function Home() {
               const tasks = getAttivitaPerData(attivita, data);
               const isOggi = data === oggiStr;
               const utentiPresenti = [
-                ...new Set(tasks.map(t =>
-                  t.assegnato === 'entrambi' ? '__tutti__' : t.assegnato
-                )),
+                ...new Set(tasks.map((t) => (t.assegnato === 'entrambi' ? '__tutti__' : t.assegnato))),
               ].slice(0, 3);
 
               return (
@@ -278,8 +315,12 @@ function Home() {
                   key={data}
                   onClick={() => navigate('/calendario', { state: { data } })}
                   sx={{
-                    display: 'flex', flexDirection: 'column', alignItems: 'center',
-                    py: 1, borderRadius: 2, cursor: 'pointer',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    py: 1,
+                    borderRadius: 2,
+                    cursor: 'pointer',
                     bgcolor: isOggi ? 'primary.main' : 'transparent',
                     '&:hover': { bgcolor: isOggi ? 'primary.dark' : 'action.hover' },
                     '&:active': { transform: 'scale(0.9)' },
@@ -288,13 +329,22 @@ function Home() {
                 >
                   <Typography
                     variant="caption"
-                    sx={{ color: isOggi ? 'primary.contrastText' : 'text.secondary', fontWeight: 600, lineHeight: 1.2, fontSize: '0.6rem' }}
+                    sx={{
+                      color: isOggi ? 'primary.contrastText' : 'text.secondary',
+                      fontWeight: 600,
+                      lineHeight: 1.2,
+                      fontSize: '0.6rem',
+                    }}
                   >
                     {GIORNI_BREVI[d.getDay()]}
                   </Typography>
                   <Typography
                     variant="body2"
-                    sx={{ fontWeight: isOggi ? 800 : 500, color: isOggi ? 'primary.contrastText' : 'text.primary', lineHeight: 1.4 }}
+                    sx={{
+                      fontWeight: isOggi ? 800 : 500,
+                      color: isOggi ? 'primary.contrastText' : 'text.primary',
+                      lineHeight: 1.4,
+                    }}
                   >
                     {d.getDate()}
                   </Typography>
@@ -303,10 +353,15 @@ function Home() {
                       <Box
                         key={idx}
                         sx={{
-                          width: 4, height: 4, borderRadius: '50%',
-                          bgcolor: nome === '__tutti__'
-                            ? (isOggi ? 'rgba(255,255,255,0.7)' : 'text.disabled')
-                            : getColoreUtente(nome),
+                          width: 4,
+                          height: 4,
+                          borderRadius: '50%',
+                          bgcolor:
+                            nome === '__tutti__'
+                              ? isOggi
+                                ? 'rgba(255,255,255,0.7)'
+                                : 'text.disabled'
+                              : getColoreUtente(nome),
                         }}
                       />
                     ))}
@@ -319,31 +374,42 @@ function Home() {
       </Card>
 
       {/* Attività di oggi — cliccabile → /attivita */}
-      <Card elevation={0} sx={{
-        mb: 2, borderRadius: 3, border: '1px solid', borderColor: 'divider',
-        animationName: 'itemEnter',
-        animationDuration: 'var(--dur-md)',
-        animationTimingFunction: 'var(--spring-gentle)',
-        animationFillMode: 'both',
-        animationDelay: '240ms',
-        willChange: 'transform, opacity',
-      }}>
+      <Card
+        elevation={0}
+        sx={{
+          mb: 2,
+          borderRadius: 3,
+          border: '1px solid',
+          borderColor: 'divider',
+          animationName: 'itemEnter',
+          animationDuration: 'var(--dur-md)',
+          animationTimingFunction: 'var(--spring-gentle)',
+          animationFillMode: 'both',
+          animationDelay: '240ms',
+          willChange: 'transform, opacity',
+        }}
+      >
         <CardContent sx={{ p: 2.5 }}>
           <Box
             onClick={() => navigate('/attivita')}
             sx={{
-              display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-              mb: 1.5, cursor: 'pointer',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              mb: 1.5,
+              cursor: 'pointer',
             }}
           >
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>☀️ Oggi</Typography>
+              <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+                ☀️ Oggi
+              </Typography>
               <ChevronRightRoundedIcon fontSize="small" sx={{ color: 'text.disabled' }} />
             </Box>
             <Chip
               label={`${completateOggi}/${attivitaOggi.length}`}
               size="small"
-              color={attivitaOggi.every(t => t.completato) ? 'success' : 'default'}
+              color={attivitaOggi.every((t) => t.completato) ? 'success' : 'default'}
             />
           </Box>
 
@@ -365,7 +431,10 @@ function Home() {
                     />
                     <Typography
                       variant="body2"
-                      sx={{ color: task.completato ? 'text.secondary' : 'text.primary', textDecoration: task.completato ? 'line-through' : 'none' }}
+                      sx={{
+                        color: task.completato ? 'text.secondary' : 'text.primary',
+                        textDecoration: task.completato ? 'line-through' : 'none',
+                      }}
                     >
                       {task.titolo}
                     </Typography>
@@ -384,53 +453,90 @@ function Home() {
 
       {/* In arrivo — cliccabile → /attivita */}
       {prossimeAttivita.length > 0 && (
-        <Card elevation={0} sx={{
-          mb: 2, borderRadius: 3, border: '1px solid', borderColor: 'divider',
-          animationName: 'itemEnter',
-          animationDuration: 'var(--dur-md)',
-          animationTimingFunction: 'var(--spring-gentle)',
-          animationFillMode: 'both',
-          animationDelay: '300ms',
-          willChange: 'transform, opacity',
-        }}>
+        <Card
+          elevation={0}
+          sx={{
+            mb: 2,
+            borderRadius: 3,
+            border: '1px solid',
+            borderColor: 'divider',
+            animationName: 'itemEnter',
+            animationDuration: 'var(--dur-md)',
+            animationTimingFunction: 'var(--spring-gentle)',
+            animationFillMode: 'both',
+            animationDelay: '300ms',
+            willChange: 'transform, opacity',
+          }}
+        >
           <CardContent sx={{ p: 2.5 }}>
             <Box
               onClick={() => navigate('/attivita')}
               sx={{
-                display: 'flex', alignItems: 'center', gap: 1,
-                mb: 1.5, cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+                mb: 1.5,
+                cursor: 'pointer',
               }}
             >
-              <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>📅 In arrivo</Typography>
+              <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+                📅 In arrivo
+              </Typography>
               <ChevronRightRoundedIcon fontSize="small" sx={{ color: 'text.disabled' }} />
             </Box>
             {prossimeAttivita.map(({ task, data: nextData }, i) => {
               return (
                 <Box key={task.id}>
                   {i > 0 && <Divider sx={{ my: 1 }} />}
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                  <Box
+                    sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}
+                  >
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0, flex: 1 }}>
                       {/* Avatar accanto al titolo */}
                       {task.assegnato === 'entrambi' ? (
                         <Box sx={{ display: 'flex', gap: '2px', flexShrink: 0 }}>
-                          {utenti.map(u => (
-                            <Box key={u.id} sx={{
-                              width: 20, height: 20, borderRadius: '50%',
-                              bgcolor: u.coloreAvatar || '#9E9E9E',
-                              display: 'flex', alignItems: 'center', justifyContent: 'center',
-                              fontSize: '0.6rem', fontWeight: 700, color: 'white',
-                            }}>{u.nome[0]}</Box>
+                          {utenti.map((u) => (
+                            <Box
+                              key={u.id}
+                              sx={{
+                                width: 20,
+                                height: 20,
+                                borderRadius: '50%',
+                                bgcolor: u.coloreAvatar || '#9E9E9E',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                fontSize: '0.6rem',
+                                fontWeight: 700,
+                                color: 'white',
+                              }}
+                            >
+                              {u.nome[0]}
+                            </Box>
                           ))}
                         </Box>
                       ) : (
-                        <Box sx={{
-                          width: 20, height: 20, borderRadius: '50%', flexShrink: 0,
-                          bgcolor: getColoreUtente(task.assegnato),
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          fontSize: '0.6rem', fontWeight: 700, color: 'white',
-                        }}>{task.assegnato[0]}</Box>
+                        <Box
+                          sx={{
+                            width: 20,
+                            height: 20,
+                            borderRadius: '50%',
+                            flexShrink: 0,
+                            bgcolor: getColoreUtente(task.assegnato),
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '0.6rem',
+                            fontWeight: 700,
+                            color: 'white',
+                          }}
+                        >
+                          {task.assegnato[0]}
+                        </Box>
                       )}
-                      <Typography variant="body2" noWrap>{task.titolo}</Typography>
+                      <Typography variant="body2" noWrap>
+                        {task.titolo}
+                      </Typography>
                     </Box>
                     <Chip
                       label={nextData ? etichettaData(nextData, oggiStr) : '—'}
@@ -444,7 +550,6 @@ function Home() {
           </CardContent>
         </Card>
       )}
-
     </Box>
   );
 }

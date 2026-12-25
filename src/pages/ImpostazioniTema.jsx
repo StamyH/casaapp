@@ -12,13 +12,18 @@ function SelettoreColore({ valore, nome, selezionato, onClick }) {
       onClick={onClick}
       sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, cursor: 'pointer' }}
     >
-      <Box sx={{
-        width: 48, height: 48, borderRadius: '50%', bgcolor: valore,
-        border: selezionato ? '3px solid' : '3px solid transparent',
-        borderColor: selezionato ? 'text.primary' : 'transparent',
-        transition: 'all 0.2s ease',
-        '&:hover': { transform: 'scale(1.1)' },
-      }} />
+      <Box
+        sx={{
+          width: 48,
+          height: 48,
+          borderRadius: '50%',
+          bgcolor: valore,
+          border: selezionato ? '3px solid' : '3px solid transparent',
+          borderColor: selezionato ? 'text.primary' : 'transparent',
+          transition: 'all 0.2s ease',
+          '&:hover': { transform: 'scale(1.1)' },
+        }}
+      />
       <Typography variant="caption">{nome}</Typography>
     </Box>
   );
@@ -32,15 +37,14 @@ function ImpostazioniTema() {
   const aggiorna = (dati) => modificaUtente(utenteAttivo.id, dati);
 
   // Colori avatar già usati dagli ALTRI utenti (non modificabile dal corrente)
-  const coloriAvatarAltri = utenti
-    .filter(u => u.id !== utenteAttivo.id)
-    .map(u => u.coloreAvatar);
+  const coloriAvatarAltri = utenti.filter((u) => u.id !== utenteAttivo.id).map((u) => u.coloreAvatar);
 
   return (
     <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 3 }}>
-
       <Box>
-        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5 }}>Modalità</Typography>
+        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5 }}>
+          Modalità
+        </Typography>
         <ToggleButtonGroup
           value={utenteAttivo.modalita}
           exclusive
@@ -60,12 +64,14 @@ function ImpostazioniTema() {
       </Box>
 
       <Box>
-        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>Colore dell'app</Typography>
+        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>
+          Colore dell'app
+        </Typography>
         <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 2 }}>
           Colore dei pulsanti e degli elementi principali
         </Typography>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
-          {COLORI_TEMA.map(colore => (
+          {COLORI_TEMA.map((colore) => (
             <SelettoreColore
               key={colore.valore}
               valore={colore.valore}
@@ -78,7 +84,9 @@ function ImpostazioniTema() {
       </Box>
 
       <Box>
-        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>Colore del tuo avatar</Typography>
+        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>
+          Colore del tuo avatar
+        </Typography>
         <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 2 }}>
           Come appari nei task e nelle spese condivise. I colori già usati da altri non sono disponibili.
         </Typography>
@@ -86,10 +94,12 @@ function ImpostazioniTema() {
           <Avatar sx={{ bgcolor: utenteAttivo.coloreAvatar, width: 40, height: 40, fontWeight: 700 }}>
             {utenteAttivo.nome?.[0]}
           </Avatar>
-          <Typography variant="body2" sx={{ color: 'text.secondary' }}>{utenteAttivo.nome}</Typography>
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+            {utenteAttivo.nome}
+          </Typography>
         </Box>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
-          {COLORI_TEMA.map(colore => {
+          {COLORI_TEMA.map((colore) => {
             const usatoDaAltro = coloriAvatarAltri.includes(colore.valore);
             const selezionato = utenteAttivo.coloreAvatar === colore.valore;
             return (
@@ -101,12 +111,21 @@ function ImpostazioniTema() {
                   onClick={() => !usatoDaAltro && aggiorna({ coloreAvatar: colore.valore })}
                 />
                 {usatoDaAltro && !selezionato && (
-                  <Box sx={{
-                    position: 'absolute', top: 0, left: 0, right: 0, bottom: 14,
-                    borderRadius: '50%', bgcolor: 'rgba(0,0,0,0.35)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    pointerEvents: 'none',
-                  }}>
+                  <Box
+                    sx={{
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      bottom: 14,
+                      borderRadius: '50%',
+                      bgcolor: 'rgba(0,0,0,0.35)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      pointerEvents: 'none',
+                    }}
+                  >
                     <Typography sx={{ fontSize: '0.9rem' }}>🔒</Typography>
                   </Box>
                 )}
@@ -115,7 +134,6 @@ function ImpostazioniTema() {
           })}
         </Box>
       </Box>
-
     </Box>
   );
 }

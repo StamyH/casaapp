@@ -19,15 +19,24 @@ const PRIORITA = {
 };
 
 function AvatarUtente({ nome, utenti, size = 22 }) {
-  const utente = utenti.find(u => u.nome === nome);
+  const utente = utenti.find((u) => u.nome === nome);
   const colore = utente?.coloreAvatar || '#90A4AE';
   return (
-    <Box sx={{
-      width: size, height: size, borderRadius: '50%',
-      bgcolor: colore,
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      fontSize: size * 0.4, fontWeight: 700, color: 'white', flexShrink: 0,
-    }}>
+    <Box
+      sx={{
+        width: size,
+        height: size,
+        borderRadius: '50%',
+        bgcolor: colore,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: size * 0.4,
+        fontWeight: 700,
+        color: 'white',
+        flexShrink: 0,
+      }}
+    >
       {nome[0]}
     </Box>
   );
@@ -38,7 +47,11 @@ function TaskCard({ task, onModifica, animIndex = 0 }) {
   const { toggleAttivita } = useAttivita();
   const frequenza = FREQUENZE[task.frequenza] || FREQUENZE.giornaliera;
   const priorita = task.priorita ? PRIORITA[task.priorita] : null;
-  const inRitardo = task.frequenza === 'specifica' && task.dataSpecifica && task.dataSpecifica < oggiLocale() && !task.completato;
+  const inRitardo =
+    task.frequenza === 'specifica' &&
+    task.dataSpecifica &&
+    task.dataSpecifica < oggiLocale() &&
+    !task.completato;
   const checkboxRef = useRef(null);
 
   const handleToggle = () => {
@@ -56,10 +69,15 @@ function TaskCard({ task, onModifica, animIndex = 0 }) {
     <Card
       elevation={0}
       sx={{
-        mb: 1.5, borderRadius: 3,
+        mb: 1.5,
+        borderRadius: 3,
         border: '1px solid',
         borderColor: inRitardo ? 'error.light' : task.completato ? 'success.light' : 'divider',
-        borderLeft: inRitardo ? '4px solid #EF5350' : priorita && !task.completato ? `4px solid ${priorita.colore}` : undefined,
+        borderLeft: inRitardo
+          ? '4px solid #EF5350'
+          : priorita && !task.completato
+            ? `4px solid ${priorita.colore}`
+            : undefined,
         opacity: task.completato ? 0.6 : 1,
         transform: task.completato ? 'scale(0.98)' : 'scale(1)',
         /* Solo transform e opacity: GPU-accelerated, 60fps garantiti */
@@ -75,7 +93,6 @@ function TaskCard({ task, onModifica, animIndex = 0 }) {
     >
       <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-
           <Checkbox
             ref={checkboxRef}
             checked={task.completato}
@@ -83,7 +100,8 @@ function TaskCard({ task, onModifica, animIndex = 0 }) {
             sx={{
               color: frequenza.colore,
               '&.Mui-checked': { color: 'success.main' },
-              p: 0.5, flexShrink: 0,
+              p: 0.5,
+              flexShrink: 0,
               '& .MuiSvgIcon-root': { transition: 'color 280ms var(--ease-out)' },
             }}
           />
@@ -93,7 +111,9 @@ function TaskCard({ task, onModifica, animIndex = 0 }) {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
               {task.assegnato === 'entrambi' ? (
                 <Box sx={{ display: 'flex', gap: '2px', flexShrink: 0 }}>
-                  {utenti.map(u => <AvatarUtente key={u.id} nome={u.nome} utenti={utenti} size={18} />)}
+                  {utenti.map((u) => (
+                    <AvatarUtente key={u.id} nome={u.nome} utenti={utenti} size={18} />
+                  ))}
                 </Box>
               ) : (
                 <AvatarUtente nome={task.assegnato} utenti={utenti} size={20} />
@@ -111,7 +131,9 @@ function TaskCard({ task, onModifica, animIndex = 0 }) {
                 {task.titolo}
               </Typography>
               {priorita && task.priorita === 'alta' && !task.completato && (
-                <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: priorita.colore, flexShrink: 0 }} />
+                <Box
+                  sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: priorita.colore, flexShrink: 0 }}
+                />
               )}
             </Box>
 
@@ -119,23 +141,42 @@ function TaskCard({ task, onModifica, animIndex = 0 }) {
             {!task.completato && (
               <Box sx={{ display: 'flex', gap: 1, mt: 0.5, flexWrap: 'wrap', alignItems: 'center' }}>
                 {task.frequenza === 'settimanale' && task.giornoSettimana !== null && (
-                  <Chip label={`ogni ${['Dom','Lun','Mar','Mer','Gio','Ven','Sab'][task.giornoSettimana]}`} size="small" sx={{ fontSize: '0.7rem' }} />
+                  <Chip
+                    label={`ogni ${['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'][task.giornoSettimana]}`}
+                    size="small"
+                    sx={{ fontSize: '0.7rem' }}
+                  />
                 )}
                 {task.frequenza === 'mensile' && task.giornoMese && (
-                  <Chip label={`ogni ${task.giornoMese}° del mese`} size="small" sx={{ fontSize: '0.7rem' }} />
+                  <Chip
+                    label={`ogni ${task.giornoMese}° del mese`}
+                    size="small"
+                    sx={{ fontSize: '0.7rem' }}
+                  />
                 )}
                 {task.frequenza === 'specifica' && task.dataSpecifica && (
                   <Chip
-                    label={new Date(task.dataSpecifica + 'T00:00:00').toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' })}
+                    label={new Date(task.dataSpecifica + 'T00:00:00').toLocaleDateString('it-IT', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
+                    })}
                     size="small"
-                    sx={{ fontSize: '0.7rem', ...(inRitardo && { bgcolor: 'error.light', color: 'error.contrastText' }) }}
+                    sx={{
+                      fontSize: '0.7rem',
+                      ...(inRitardo && { bgcolor: 'error.light', color: 'error.contrastText' }),
+                    }}
                   />
                 )}
                 {inRitardo && (
                   <Chip label="⚠️ In ritardo" size="small" color="error" sx={{ fontSize: '0.7rem' }} />
                 )}
                 {task.dataFine && (
-                  <Chip label={`fino al ${new Date(task.dataFine + 'T00:00:00').toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })}`} size="small" sx={{ fontSize: '0.7rem', color: 'text.secondary' }} />
+                  <Chip
+                    label={`fino al ${new Date(task.dataFine + 'T00:00:00').toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })}`}
+                    size="small"
+                    sx={{ fontSize: '0.7rem', color: 'text.secondary' }}
+                  />
                 )}
               </Box>
             )}
@@ -148,10 +189,13 @@ function TaskCard({ task, onModifica, animIndex = 0 }) {
             )}
           </Box>
 
-          <IconButton size="small" onClick={() => onModifica(task)} sx={{ color: 'primary.main', flexShrink: 0 }}>
+          <IconButton
+            size="small"
+            onClick={() => onModifica(task)}
+            sx={{ color: 'primary.main', flexShrink: 0 }}
+          >
             <EditRoundedIcon fontSize="small" />
           </IconButton>
-
         </Box>
       </CardContent>
     </Card>

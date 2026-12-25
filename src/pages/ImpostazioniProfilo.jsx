@@ -34,29 +34,44 @@ function ImpostazioniProfilo() {
 
   return (
     <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 3 }}>
-
       <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-        <Avatar sx={{ width: 80, height: 80, bgcolor: utenteAttivo?.coloreAvatar, fontSize: '2rem', fontWeight: 700 }}>
+        <Avatar
+          sx={{
+            width: 80,
+            height: 80,
+            bgcolor: utenteAttivo?.coloreAvatar,
+            fontSize: '2rem',
+            fontWeight: 700,
+          }}
+        >
           {nome.trim()[0] || utenteAttivo?.nome?.[0]}
         </Avatar>
       </Box>
 
       <Box>
-        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>Nome</Typography>
+        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
+          Nome
+        </Typography>
         <TextField
           fullWidth
           size="small"
           value={nome}
-          onChange={e => { if (e.target.value.length <= MAX_NOME) setNome(e.target.value); setErrore(''); }}
+          onChange={(e) => {
+            if (e.target.value.length <= MAX_NOME) setNome(e.target.value);
+            setErrore('');
+          }}
           error={!!errore}
           helperText={errore}
-          onKeyDown={e => e.key === 'Enter' && nomeCambiato && salva()}
+          onKeyDown={(e) => e.key === 'Enter' && nomeCambiato && salva()}
           slotProps={{
             htmlInput: { maxLength: MAX_NOME },
             input: {
               endAdornment: (
                 <InputAdornment position="end">
-                  <Typography variant="caption" sx={{ color: nome.length >= MAX_NOME ? 'error.main' : 'text.disabled' }}>
+                  <Typography
+                    variant="caption"
+                    sx={{ color: nome.length >= MAX_NOME ? 'error.main' : 'text.disabled' }}
+                  >
                     {nome.length}/{MAX_NOME}
                   </Typography>
                 </InputAdornment>
@@ -77,7 +92,6 @@ function ImpostazioniProfilo() {
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         Per cambiare il colore del tuo avatar vai su Tema.
       </Typography>
-
     </Box>
   );
 }

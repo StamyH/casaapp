@@ -6,11 +6,10 @@ export function useFilters(filtriVuoti, contaAttivi) {
 
   const filtriModificati = useMemo(
     () => JSON.stringify(filtriStaged) !== JSON.stringify(filtriAttivi),
-    [filtriStaged, filtriAttivi]
+    [filtriStaged, filtriAttivi],
   );
 
-  const aggiornaStagedFiltro = (campo, valore) =>
-    setFiltriStaged(prev => ({ ...prev, [campo]: valore }));
+  const aggiornaStagedFiltro = (campo, valore) => setFiltriStaged((prev) => ({ ...prev, [campo]: valore }));
 
   const applicaFiltri = () => setFiltriAttivi({ ...filtriStaged });
 

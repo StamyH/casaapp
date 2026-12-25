@@ -1,8 +1,8 @@
 const { test, expect, leggi, spesa } = require('./helpers');
 
 const DOPPIO = 'Esiste già un utente con questo nome';
-const nomi = async page => (await leggi(page, 'casaapp_utenti')).map(u => u.nome);
-const apriMenu = page => page.locator('header button').last().click();
+const nomi = async (page) => (await leggi(page, 'casaapp_utenti')).map((u) => u.nome);
+const apriMenu = (page) => page.locator('header button').last().click();
 
 test('chi ha conti aperti non si può eliminare', async ({ page, apri }) => {
   await apri({ casaapp_spese: [spesa()] }, 'impostazioni/utenti');
@@ -48,7 +48,9 @@ test('cambiare nome aggiorna le sue spese', async ({ page, apri }) => {
   await apri({ casaapp_spese: [spesa()] }, 'impostazioni/profilo');
   await page.getByRole('textbox').fill('Annalisa');
   await page.getByRole('button', { name: 'Salva nome' }).click();
-  await expect.poll(async () => (await leggi(page, 'casaapp_spese'))[0].partecipanti).toEqual(['Annalisa', 'Bruno']);
+  await expect
+    .poll(async () => (await leggi(page, 'casaapp_spese'))[0].partecipanti)
+    .toEqual(['Annalisa', 'Bruno']);
 });
 
 test('da Benvenuto un nome già usato si segnala', async ({ page, apri }) => {
@@ -61,7 +63,7 @@ test('da Benvenuto un nome già usato si segnala', async ({ page, apri }) => {
 
 test('il primo avvio è vuoto e si entra creando una persona', async ({ page }) => {
   const errori = [];
-  page.on('pageerror', e => errori.push(e.message));
+  page.on('pageerror', (e) => errori.push(e.message));
   await page.goto('spese');
   await expect(page.getByText('Chi sei?')).toBeVisible();
   await page.getByText('Nuovo utente').click();

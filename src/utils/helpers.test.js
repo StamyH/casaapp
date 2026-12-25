@@ -1,9 +1,22 @@
 import {
-  cadeIl, calcolaAttesi, calcolaQuote, calcolaBilancio, completataIl, periodo, formattaImporto, haContiAperti,
+  cadeIl,
+  calcolaAttesi,
+  calcolaQuote,
+  calcolaBilancio,
+  completataIl,
+  periodo,
+  formattaImporto,
+  haContiAperti,
   isSaldo,
+  formattaData,
+  raggruppaPerMese,
+  getAttivitaPerData,
 } from './helpers';
 
-const UTENTI = [{ nome: 'Anna', id: '1' }, { nome: 'Bruno', id: '2' }];
+const UTENTI = [
+  { nome: 'Anna', id: '1' },
+  { nome: 'Bruno', id: '2' },
+];
 
 // --- calcolaQuote ---
 
@@ -61,7 +74,7 @@ describe('calcolaBilancio', () => {
 
   test('una spesa metà — Bruno deve metà a Anna', () => {
     const spese = [
-      { importo: 100, pagatore: 'Anna', altroUtente: 'Bruno', divisione: 'metà', percentuale: 50 }
+      { importo: 100, pagatore: 'Anna', altroUtente: 'Bruno', divisione: 'metà', percentuale: 50 },
     ];
     const bilancio = calcolaBilancio(spese, UTENTI);
     expect(bilancio.debitore).toBe('Bruno');
@@ -80,7 +93,7 @@ describe('calcolaBilancio', () => {
 
   test('spesa tutto_altro — debitore è chi ha pagato', () => {
     const spese = [
-      { importo: 80, pagatore: 'Anna', altroUtente: 'Bruno', divisione: 'tutto_altro', percentuale: 100 }
+      { importo: 80, pagatore: 'Anna', altroUtente: 'Bruno', divisione: 'tutto_altro', percentuale: 100 },
     ];
     const bilancio = calcolaBilancio(spese, UTENTI);
     expect(bilancio.debitore).toBe('Bruno');
@@ -108,9 +121,19 @@ test('percentuale 0 — tutto a carico dell altro', () => {
 
 test('haContiAperti — finché il debito non è saldato', () => {
   const spesa = { importo: 100, pagatore: 'Anna', altroUtente: 'Bruno', divisione: 'metà' };
-  const saldo = { importo: 50, pagatore: 'Bruno', altroUtente: 'Anna', divisione: 'tutto_altro', tipo: 'saldo' };
+  const saldo = {
+    importo: 50,
+    pagatore: 'Bruno',
+    altroUtente: 'Anna',
+    divisione: 'tutto_altro',
+    tipo: 'saldo',
+  };
   const utenti = [...UTENTI, { nome: 'Carla', id: '3' }];
-  expect(['Anna', 'Bruno', 'Carla'].map(n => haContiAperti([spesa], utenti, n))).toEqual([true, true, false]);
+  expect(['Anna', 'Bruno', 'Carla'].map((n) => haContiAperti([spesa], utenti, n))).toEqual([
+    true,
+    true,
+    false,
+  ]);
   expect(haContiAperti([spesa, saldo], utenti, 'Bruno')).toBe(false);
 });
 
@@ -148,8 +171,10 @@ describe('cadeIl', () => {
   const mensile = { frequenza: 'mensile', giornoMese: 31 };
 
   test('mensile del 31 — nei mesi corti cade l ultimo giorno', () => {
-    expect(['2026-11-30', '2027-02-28', '2028-02-29', '2026-12-31'].every(d => cadeIl(mensile, d))).toBe(true);
-    expect(['2026-12-30', '2028-02-28'].some(d => cadeIl(mensile, d))).toBe(false);
+    expect(['2026-11-30', '2027-02-28', '2028-02-29', '2026-12-31'].every((d) => cadeIl(mensile, d))).toBe(
+      true,
+    );
+    expect(['2026-12-30', '2028-02-28'].some((d) => cadeIl(mensile, d))).toBe(false);
     expect(calcolaAttesi(mensile, 2026, 10, '2026-12-25')).toBe(1);
   });
 
@@ -175,19 +200,28 @@ test('periodo — giorno, lunedì, mese o unica', () => {
 
 describe('completataIl', () => {
   const OGGI = '2026-12-25';
-  const fatta = (task, storico, data) => completataIl({ id: 'a', completato: false, ...task }, storico, data, OGGI);
+  const fatta = (task, storico, data) =>
+    completataIl({ id: 'a', completato: false, ...task }, storico, data, OGGI);
 
   test('giornaliera — solo nel giorno in cui è stata fatta', () => {
     const task = { frequenza: 'giornaliera', completato: true };
-    const storico = [{ taskId: 'a', data: OGGI }, { taskId: 'a', data: '2026-12-22' }, { taskId: 'b', data: '2026-12-23' }];
+    const storico = [
+      { taskId: 'a', data: OGGI },
+      { taskId: 'a', data: '2026-12-22' },
+      { taskId: 'b', data: '2026-12-23' },
+    ];
     const giorni = ['2026-12-22', '2026-12-23', '2026-12-24', OGGI, '2026-12-26'];
-    expect(giorni.map(d => fatta(task, storico, d))).toEqual([true, false, false, true, false]);
+    expect(giorni.map((d) => fatta(task, storico, d))).toEqual([true, false, false, true, false]);
   });
 
   test('settimanale del lunedì fatta di mercoledì — vale per quella settimana', () => {
     const task = { frequenza: 'settimanale', giornoSettimana: 1 };
     const storico = [{ taskId: 'a', data: '2026-12-16' }];
-    expect(['2026-12-07', '2026-12-14', '2026-12-21'].map(d => fatta(task, storico, d))).toEqual([false, true, false]);
+    expect(['2026-12-07', '2026-12-14', '2026-12-21'].map((d) => fatta(task, storico, d))).toEqual([
+      false,
+      true,
+      false,
+    ]);
   });
 });
 
@@ -205,4 +239,52 @@ describe('formattaImporto', () => {
   test('formatta decimali', () => {
     expect(formattaImporto(85.5)).toContain('85');
   });
+});
+
+// --- casi con più persone e dati vecchi ---
+
+describe('più di due persone', () => {
+  const TRE = ['Anna', 'Bruno', 'Carla'];
+  const utenti = TRE.map((nome) => ({ id: nome, nome }));
+  const quote = (divisione, perc) => calcolaQuote(90, 'Anna', TRE, divisione, perc);
+
+  test('ogni divisione distribuisce tutto l’importo', () => {
+    expect(quote('equa')).toEqual({ Anna: 30, Bruno: 30, Carla: 30 });
+    expect(quote('tutto_mio')).toEqual({ Anna: 90, Bruno: 0, Carla: 0 });
+    expect(quote('tutto_altro')).toEqual({ Anna: 0, Bruno: 45, Carla: 45 });
+    expect(quote('percentuale', 50)).toEqual({ Anna: 45, Bruno: 22.5, Carla: 22.5 });
+  });
+
+  test('il bilancio elenca un debito per ognuno', () => {
+    const spesa = { importo: 90, pagatore: 'Anna', partecipanti: TRE, divisione: 'equa' };
+    const { tuttiDebiti } = calcolaBilancio([spesa], utenti);
+    expect(tuttiDebiti).toHaveLength(2);
+    expect(tuttiDebiti).toContainEqual({ debitore: 'Bruno', creditore: 'Anna', importo: 30 });
+    expect(tuttiDebiti).toContainEqual({ debitore: 'Carla', creditore: 'Anna', importo: 30 });
+  });
+});
+
+test('una spesa vecchia senza partecipanti si divide con l’altra persona', () => {
+  expect(calcolaBilancio([{ importo: 10, pagatore: 'Anna' }], UTENTI)).toMatchObject({
+    debitore: 'Bruno',
+    importoDebito: 5,
+  });
+  expect(calcolaBilancio([{ importo: 10, pagatore: 'Anna' }], [UTENTI[0]]).tuttiDebiti).toEqual([]);
+});
+
+test('date e mesi sono in italiano', () => {
+  expect(formattaData('2026-12-05')).toBe('05 dic 2026');
+  const spese = [{ data: '2026-12-31' }, { data: '2027-01-01' }, { data: '2026-12-01' }];
+  expect(Object.entries(raggruppaPerMese(spese)).map(([m, s]) => [m, s.length])).toEqual([
+    ['dicembre 2026', 2],
+    ['gennaio 2027', 1],
+  ]);
+});
+
+test('un’attività a data specifica scaduta si vede solo se fatta', () => {
+  const task = { id: 1, frequenza: 'specifica', dataSpecifica: '2020-01-01', completato: false };
+  expect(getAttivitaPerData([task], '2020-01-01')).toEqual([]);
+  expect(getAttivitaPerData([{ ...task, completato: true }], '2020-01-01')).toHaveLength(1);
+  expect(calcolaAttesi(task, 2020, 0, '2026-12-25')).toBe(1);
+  expect(calcolaAttesi(task, 2020, 1, '2026-12-25')).toBe(0);
 });

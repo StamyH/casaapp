@@ -4,40 +4,19 @@ on:
   push:
     branches: [main]
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+permissions:
+  contents: read
+
+# Una pubblicazione alla volta: una vecchia non può finire dopo una nuova
+concurrency:
+  group: pubblicazione
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: 'npm'
-
-      - name: Installa dipendenze
-        run: npm ci
-
-      - name: Esegui test
-        run: npm test -- --watchAll=false
-
-      - name: Prove nel browser (compresa la build)
-        run: |
-          npx playwright install --with-deps --only-shell chromium
-          npm run test:e2e
-
-      - name: Carica artefatto Pages
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./build
+  controlli:
+    uses: ./.github/workflows/ci.yml
 
   deploy:
-    needs: build
+    needs: controlli
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -46,6 +25,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - name: Deploy su GitHub Pages
-        id: deploy
+      - id: deploy
         uses: actions/deploy-pages@v4

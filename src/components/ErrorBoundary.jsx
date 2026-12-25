@@ -20,7 +20,7 @@ class ErrorBoundary extends React.Component {
     const { tentativi } = this.state;
     // Dopo 2 tentativi falliti naviga alla root invece di ri-crashare
     if (tentativi >= 1) {
-      window.location.href = `${process.env.PUBLIC_URL}/`;
+      window.location.href = import.meta.env.BASE_URL;
     } else {
       this.setState({ errore: null, tentativi: tentativi + 1 });
     }
@@ -28,24 +28,26 @@ class ErrorBoundary extends React.Component {
 
   handleReimpostaApp = () => {
     // Cancella tutti i dati dell'app e ricarica da zero
-    const chiavi = Object.keys(localStorage).filter(k => k.startsWith('casaapp_'));
-    chiavi.forEach(k => localStorage.removeItem(k));
-    window.location.href = `${process.env.PUBLIC_URL}/`;
+    const chiavi = Object.keys(localStorage).filter((k) => k.startsWith('casaapp_'));
+    chiavi.forEach((k) => localStorage.removeItem(k));
+    window.location.href = import.meta.env.BASE_URL;
   };
 
   render() {
     if (this.state.errore) {
       return (
-        <Box sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          height: '100vh',
-          p: 4,
-          textAlign: 'center',
-          gap: 2,
-        }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: '100vh',
+            p: 4,
+            textAlign: 'center',
+            gap: 2,
+          }}
+        >
           <Typography variant="h2">😕</Typography>
           <Typography variant="h6" sx={{ fontWeight: 700 }}>
             Qualcosa è andato storto
@@ -53,11 +55,7 @@ class ErrorBoundary extends React.Component {
           <Typography variant="body2" sx={{ color: 'text.secondary', maxWidth: 320 }}>
             {this.state.errore.message}
           </Typography>
-          <Button
-            variant="contained"
-            onClick={this.handleRiprova}
-            sx={{ borderRadius: 3, mt: 1 }}
-          >
+          <Button variant="contained" onClick={this.handleRiprova} sx={{ borderRadius: 3, mt: 1 }}>
             {this.state.tentativi >= 1 ? 'Torna alla Home' : 'Riprova'}
           </Button>
           <Button

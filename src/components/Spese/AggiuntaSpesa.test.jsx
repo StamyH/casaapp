@@ -18,7 +18,7 @@ describe('AggiuntaSpesa', () => {
   });
 
   test('chiama onChiudi dopo submit valido', () => {
-    const onChiudi = jest.fn();
+    const onChiudi = vi.fn();
     renderConContesti(<AggiuntaSpesa aperto={true} onChiudi={onChiudi} />);
     fireEvent.change(screen.getByLabelText('Descrizione'), { target: { value: 'Spesa test' } });
     fireEvent.change(screen.getByLabelText('Importo (€)'), { target: { value: '50' } });

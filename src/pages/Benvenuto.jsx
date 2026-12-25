@@ -1,6 +1,17 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Box, Typography, Button, Avatar, IconButton, TextField, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
+import {
+  Box,
+  Typography,
+  Button,
+  Avatar,
+  IconButton,
+  TextField,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+} from '@mui/material';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import { useApp, MAX_UTENTI } from '../context/AppContext';
 import { useImpostazioni } from '../context/ImpostazioniContext';
@@ -19,7 +30,10 @@ function Benvenuto() {
     navigate('/');
   };
 
-  const chiudiDialog = () => { setDialogAperto(false); setErrore(''); };
+  const chiudiDialog = () => {
+    setDialogAperto(false);
+    setErrore('');
+  };
 
   const creaUtente = () => {
     const nome = nuovoNome.trim();
@@ -36,26 +50,37 @@ function Benvenuto() {
   };
 
   return (
-    <Box sx={{
-      minHeight: '100vh',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      background: 'linear-gradient(135deg, #5C6BC0 0%, #26A69A 100%)',
-      gap: 4,
-      p: 3,
-    }}>
-      <Box sx={{
-        textAlign: 'center', color: 'white',
-        animationName: 'pageEnter',
-        animationDuration: 'var(--dur-md)',
-        animationTimingFunction: 'var(--spring-gentle)',
-        animationFillMode: 'both',
-      }}>
-        <Typography variant="h3" sx={{ fontWeight: 800, mb: 1 }}>🏠</Typography>
-        <Typography variant="h5" sx={{ fontWeight: 700 }}>{impostazioni.nomeCasa}</Typography>
-        <Typography variant="body1" sx={{ opacity: 0.8, mt: 1 }}>Chi sei?</Typography>
+    <Box
+      sx={{
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: 'linear-gradient(135deg, #5C6BC0 0%, #26A69A 100%)',
+        gap: 4,
+        p: 3,
+      }}
+    >
+      <Box
+        sx={{
+          textAlign: 'center',
+          color: 'white',
+          animationName: 'pageEnter',
+          animationDuration: 'var(--dur-md)',
+          animationTimingFunction: 'var(--spring-gentle)',
+          animationFillMode: 'both',
+        }}
+      >
+        <Typography variant="h3" sx={{ fontWeight: 800, mb: 1 }}>
+          🏠
+        </Typography>
+        <Typography variant="h5" sx={{ fontWeight: 700 }}>
+          {impostazioni.nomeCasa}
+        </Typography>
+        <Typography variant="body1" sx={{ opacity: 0.8, mt: 1 }}>
+          Chi sei?
+        </Typography>
       </Box>
 
       <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 2 }}>
@@ -120,7 +145,9 @@ function Benvenuto() {
             }}
           >
             <AddRoundedIcon sx={{ fontSize: 32 }} />
-            <Typography variant="caption" sx={{ fontWeight: 600 }}>Nuovo utente</Typography>
+            <Typography variant="caption" sx={{ fontWeight: 600 }}>
+              Nuovo utente
+            </Typography>
           </IconButton>
         )}
       </Box>
@@ -133,16 +160,21 @@ function Benvenuto() {
             fullWidth
             label="Nome"
             value={nuovoNome}
-            onChange={e => { setNuovoNome(e.target.value); setErrore(''); }}
+            onChange={(e) => {
+              setNuovoNome(e.target.value);
+              setErrore('');
+            }}
             error={!!errore}
             helperText={errore}
-            onKeyDown={e => e.key === 'Enter' && creaUtente()}
+            onKeyDown={(e) => e.key === 'Enter' && creaUtente()}
             sx={{ mt: 1 }}
           />
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button onClick={chiudiDialog}>Annulla</Button>
-          <Button variant="contained" onClick={creaUtente} disabled={!nuovoNome.trim()}>Crea</Button>
+          <Button variant="contained" onClick={creaUtente} disabled={!nuovoNome.trim()}>
+            Crea
+          </Button>
         </DialogActions>
       </Dialog>
     </Box>

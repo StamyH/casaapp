@@ -1,7 +1,18 @@
 import React, { useState } from 'react';
 import {
-  Box, Typography, Card, CardContent, Avatar, IconButton,
-  TextField, Button, Dialog, DialogTitle, DialogContent, DialogActions, Divider,
+  Box,
+  Typography,
+  Card,
+  CardContent,
+  Avatar,
+  IconButton,
+  TextField,
+  Button,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Divider,
 } from '@mui/material';
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
@@ -71,13 +82,18 @@ function ImpostazioniUtenti() {
                 <Box sx={{ flex: 1 }}>
                   <Typography sx={{ fontWeight: 600 }}>{u.nome}</Typography>
                   {u.id === utenteAttivo?.id && (
-                    <Typography variant="caption" color="primary">Sei tu</Typography>
+                    <Typography variant="caption" color="primary">
+                      Sei tu
+                    </Typography>
                   )}
                 </Box>
                 <IconButton
                   size="small"
                   aria-label={`Modifica nome di ${u.nome}`}
-                  onClick={() => { setDialogModifica(u); setNomeModifica(u.nome); }}
+                  onClick={() => {
+                    setDialogModifica(u);
+                    setNomeModifica(u.nome);
+                  }}
                   sx={{ color: 'text.secondary' }}
                 >
                   <EditRoundedIcon fontSize="small" />
@@ -116,42 +132,86 @@ function ImpostazioniUtenti() {
       )}
 
       {/* Dialog aggiungi */}
-      <Dialog open={dialogAggiungi} onClose={() => { setDialogAggiungi(false); setErroreNome(''); }} fullWidth maxWidth="xs">
+      <Dialog
+        open={dialogAggiungi}
+        onClose={() => {
+          setDialogAggiungi(false);
+          setErroreNome('');
+        }}
+        fullWidth
+        maxWidth="xs"
+      >
         <DialogTitle sx={{ fontWeight: 700 }}>Nuovo utente</DialogTitle>
         <DialogContent>
           <TextField
-            autoFocus fullWidth label="Nome"
+            autoFocus
+            fullWidth
+            label="Nome"
             value={nuovoNome}
-            onChange={e => { setNuovoNome(e.target.value); setErroreNome(''); }}
-            onKeyDown={e => e.key === 'Enter' && handleAggiungi()}
+            onChange={(e) => {
+              setNuovoNome(e.target.value);
+              setErroreNome('');
+            }}
+            onKeyDown={(e) => e.key === 'Enter' && handleAggiungi()}
             error={!!erroreNome}
             helperText={erroreNome}
             sx={{ mt: 1 }}
           />
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => { setDialogAggiungi(false); setErroreNome(''); }}>Annulla</Button>
-          <Button variant="contained" onClick={handleAggiungi} disabled={!nuovoNome.trim()}>Crea</Button>
+          <Button
+            onClick={() => {
+              setDialogAggiungi(false);
+              setErroreNome('');
+            }}
+          >
+            Annulla
+          </Button>
+          <Button variant="contained" onClick={handleAggiungi} disabled={!nuovoNome.trim()}>
+            Crea
+          </Button>
         </DialogActions>
       </Dialog>
 
       {/* Dialog modifica nome */}
-      <Dialog open={!!dialogModifica} onClose={() => { setDialogModifica(null); setErroreModifica(''); }} fullWidth maxWidth="xs">
+      <Dialog
+        open={!!dialogModifica}
+        onClose={() => {
+          setDialogModifica(null);
+          setErroreModifica('');
+        }}
+        fullWidth
+        maxWidth="xs"
+      >
         <DialogTitle sx={{ fontWeight: 700 }}>Modifica nome</DialogTitle>
         <DialogContent>
           <TextField
-            autoFocus fullWidth label="Nome"
+            autoFocus
+            fullWidth
+            label="Nome"
             value={nomeModifica}
-            onChange={e => { setNomeModifica(e.target.value); setErroreModifica(''); }}
-            onKeyDown={e => e.key === 'Enter' && handleModifica()}
+            onChange={(e) => {
+              setNomeModifica(e.target.value);
+              setErroreModifica('');
+            }}
+            onKeyDown={(e) => e.key === 'Enter' && handleModifica()}
             error={!!erroreModifica}
             helperText={erroreModifica}
             sx={{ mt: 1 }}
           />
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => { setDialogModifica(null); setErroreModifica(''); }}>Annulla</Button>
-          <Button variant="contained" onClick={handleModifica} disabled={!nomeModifica.trim()}>Salva</Button>
+          <Button
+            onClick={() => {
+              setDialogModifica(null);
+              setErroreModifica('');
+            }}
+          >
+            Annulla
+          </Button>
+          <Button variant="contained" onClick={handleModifica} disabled={!nomeModifica.trim()}>
+            Salva
+          </Button>
         </DialogActions>
       </Dialog>
 

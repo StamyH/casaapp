@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Box, Typography, IconButton, Divider, Checkbox, Fab,
-} from '@mui/material';
+import { Box, Typography, IconButton, Divider, Checkbox, Fab } from '@mui/material';
 import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
@@ -22,9 +20,7 @@ function generaGiorniMese(anno, mese, primoGiorno = 1) {
 
   const giorni = Array(offset).fill(null);
   for (let d = 1; d <= ultimoDelMese.getDate(); d++) {
-    giorni.push(
-      `${anno}-${String(mese + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
-    );
+    giorni.push(`${anno}-${String(mese + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
   }
   while (giorni.length % 7 !== 0) giorni.push(null);
   return giorni;
@@ -47,20 +43,18 @@ function Calendario() {
   const { impostazioni } = useImpostazioni();
   const primoGiorno = impostazioni.primoGiornoSettimana ?? 1;
 
-  const intestazioniGiorni = Array.from({ length: 7 }, (_, i) =>
-    NOMI_GIORNI[(primoGiorno + i) % 7]
-  );
+  const intestazioniGiorni = Array.from({ length: 7 }, (_, i) => NOMI_GIORNI[(primoGiorno + i) % 7]);
 
   const nomeMese = new Date(anno, mese, 1).toLocaleDateString('it-IT', {
-    month: 'long', year: 'numeric',
+    month: 'long',
+    year: 'numeric',
   });
 
   const giorni = generaGiorniMese(anno, mese, primoGiorno);
   const attivitaGiorno = getAttivitaPerData(attivita, dataSelezionata);
   const fatta = (task, data) => completataIl(task, storicoCompletamenti, data, oggi);
 
-  const getColoreUtente = (nome) =>
-    utenti.find(u => u.nome === nome)?.coloreAvatar || '#9E9E9E';
+  const getColoreUtente = (nome) => utenti.find((u) => u.nome === nome)?.coloreAvatar || '#9E9E9E';
 
   const prevMese = () => {
     const d = new Date(anno, mese - 1, 1);
@@ -86,12 +80,18 @@ function Calendario() {
 
   return (
     <Box sx={{ p: 2, pb: 10 }}>
-
       {/* Navigazione mese */}
-      <Box sx={{
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        bgcolor: 'action.hover', borderRadius: 3, px: 1, mb: 1.5,
-      }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          bgcolor: 'action.hover',
+          borderRadius: 3,
+          px: 1,
+          mb: 1.5,
+        }}
+      >
         <IconButton onClick={prevMese} size="small">
           <ChevronLeftRoundedIcon />
         </IconButton>
@@ -105,8 +105,12 @@ function Calendario() {
 
       {/* Intestazioni giorni */}
       <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', mb: 0.5 }}>
-        {intestazioniGiorni.map(g => (
-          <Typography key={g} variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, textAlign: 'center', fontSize: '0.65rem' }}>
+        {intestazioniGiorni.map((g) => (
+          <Typography
+            key={g}
+            variant="caption"
+            sx={{ color: 'text.secondary', fontWeight: 700, textAlign: 'center', fontSize: '0.65rem' }}
+          >
             {g}
           </Typography>
         ))}
@@ -123,14 +127,14 @@ function Calendario() {
 
           // Per ogni utente/gruppo: calcola completion ratio per opacità del dot
           const dotInfo = [];
-          const assegnatari = [...new Set(tasksDelGiorno.map(t => t.assegnato))];
-          assegnatari.forEach(ass => {
-            const tasksDell = tasksDelGiorno.filter(t => t.assegnato === ass);
-            const completati = tasksDell.filter(t => fatta(t, data)).length;
+          const assegnatari = [...new Set(tasksDelGiorno.map((t) => t.assegnato))];
+          assegnatari.forEach((ass) => {
+            const tasksDell = tasksDelGiorno.filter((t) => t.assegnato === ass);
+            const completati = tasksDell.filter((t) => fatta(t, data)).length;
             const ratio = tasksDell.length > 0 ? completati / tasksDell.length : 0;
 
             if (ass === 'entrambi') {
-              utenti.forEach(u => {
+              utenti.forEach((u) => {
                 dotInfo.push({ colore: u.coloreAvatar, ratio });
               });
             } else {
@@ -143,7 +147,7 @@ function Calendario() {
             dotInfo.reduce((acc, d) => {
               if (!acc[d.colore] || d.ratio > acc[d.colore].ratio) acc[d.colore] = d;
               return acc;
-            }, {})
+            }, {}),
           ).slice(0, 3);
 
           return (
@@ -152,9 +156,12 @@ function Calendario() {
               onClick={() => setDataSelezionata(data)}
               sx={{
                 height: 40,
-                display: 'flex', flexDirection: 'column', alignItems: 'center',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
                 justifyContent: 'center',
-                borderRadius: 1.5, cursor: 'pointer',
+                borderRadius: 1.5,
+                cursor: 'pointer',
                 bgcolor: isSel ? 'primary.main' : isOggi ? 'action.selected' : 'transparent',
                 '&:hover': { bgcolor: isSel ? 'primary.dark' : 'action.hover' },
                 transition: 'background-color 0.15s',
@@ -178,7 +185,9 @@ function Calendario() {
                     <Box
                       key={idx}
                       sx={{
-                        width: 5, height: 5, borderRadius: '50%',
+                        width: 5,
+                        height: 5,
+                        borderRadius: '50%',
                         bgcolor: isSel ? 'rgba(255,255,255,0.9)' : dot.colore,
                         opacity: isSel ? 1 : dot.ratio === 1 ? 1 : dot.ratio > 0 ? 0.55 : 0.3,
                         border: dot.ratio === 0 && !isSel ? `1.5px solid ${dot.colore}` : 'none',
@@ -200,32 +209,46 @@ function Calendario() {
       <Box sx={{ mb: 1.5 }}>
         <Typography variant="subtitle1" sx={{ fontWeight: 700, textTransform: 'capitalize', mb: 0.75 }}>
           {new Date(dataSelezionata + 'T00:00:00').toLocaleDateString('it-IT', {
-            weekday: 'long', day: 'numeric', month: 'long',
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
           })}
         </Typography>
         {attivitaGiorno.length > 0 && (
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-            {utenti.map(u => {
+            {utenti.map((u) => {
               const taskUtente = attivitaGiorno.filter(
-                t => t.assegnato === u.nome || t.assegnato === 'entrambi'
+                (t) => t.assegnato === u.nome || t.assegnato === 'entrambi',
               );
               if (taskUtente.length === 0) return null;
-              const completati = taskUtente.filter(t => fatta(t, dataSelezionata)).length;
+              const completati = taskUtente.filter((t) => fatta(t, dataSelezionata)).length;
               const tuttiCompletati = completati === taskUtente.length;
               return (
                 <Box
                   key={u.id}
                   sx={{
-                    display: 'flex', alignItems: 'center', gap: 0.5,
-                    px: 1, py: 0.25, borderRadius: 2,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 0.5,
+                    px: 1,
+                    py: 0.25,
+                    borderRadius: 2,
                     bgcolor: tuttiCompletati ? 'success.light' : 'action.hover',
                   }}
                 >
-                  <Box sx={{
-                    width: 10, height: 10, borderRadius: '50%', flexShrink: 0,
-                    bgcolor: u.coloreAvatar,
-                  }} />
-                  <Typography variant="caption" sx={{ fontWeight: 700, color: tuttiCompletati ? 'success.dark' : 'text.primary' }}>
+                  <Box
+                    sx={{
+                      width: 10,
+                      height: 10,
+                      borderRadius: '50%',
+                      flexShrink: 0,
+                      bgcolor: u.coloreAvatar,
+                    }}
+                  />
+                  <Typography
+                    variant="caption"
+                    sx={{ fontWeight: 700, color: tuttiCompletati ? 'success.dark' : 'text.primary' }}
+                  >
                     {u.nome}
                   </Typography>
                   <Typography variant="caption" sx={{ color: 'text.secondary' }}>
@@ -247,14 +270,19 @@ function Calendario() {
         </Box>
       ) : (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-          {attivitaGiorno.map(task => (
+          {attivitaGiorno.map((task) => (
             <Box
               key={task.id}
               onClick={() => apriModifica(task)}
               sx={{
-                display: 'flex', alignItems: 'center', gap: 1,
-                p: 1.5, borderRadius: 2, cursor: 'pointer',
-                bgcolor: 'action.hover', opacity: fatta(task, dataSelezionata) ? 0.6 : 1,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+                p: 1.5,
+                borderRadius: 2,
+                cursor: 'pointer',
+                bgcolor: 'action.hover',
+                opacity: fatta(task, dataSelezionata) ? 0.6 : 1,
                 '&:hover': { bgcolor: 'action.selected' },
               }}
             >
@@ -262,7 +290,7 @@ function Calendario() {
                 checked={fatta(task, dataSelezionata)}
                 disabled={periodo(task.frequenza, dataSelezionata) !== periodo(task.frequenza, oggi)}
                 slotProps={{ input: { 'aria-label': task.titolo } }}
-                onClick={e => e.stopPropagation()}
+                onClick={(e) => e.stopPropagation()}
                 onChange={() => toggleAttivita(task.id, utenteAttivo?.nome)}
                 size="small"
                 sx={{ p: 0.5, '&.Mui-checked': { color: 'success.main' } }}
@@ -271,22 +299,30 @@ function Calendario() {
                 <Typography
                   variant="body2"
                   noWrap
-                  sx={{ fontWeight: 600, textDecoration: fatta(task, dataSelezionata) ? 'line-through' : 'none' }}
+                  sx={{
+                    fontWeight: 600,
+                    textDecoration: fatta(task, dataSelezionata) ? 'line-through' : 'none',
+                  }}
                 >
                   {task.titolo}
                 </Typography>
                 <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                  {task.frequenza === 'giornaliera' ? 'Ogni giorno' :
-                   task.frequenza === 'settimanale' ? 'Settimanale' :
-                   task.frequenza === 'mensile' ? 'Mensile' : '📌 Una tantum'}
+                  {task.frequenza === 'giornaliera'
+                    ? 'Ogni giorno'
+                    : task.frequenza === 'settimanale'
+                      ? 'Settimanale'
+                      : task.frequenza === 'mensile'
+                        ? 'Mensile'
+                        : '📌 Una tantum'}
                 </Typography>
               </Box>
               <Box
                 sx={{
-                  width: 10, height: 10, borderRadius: '50%', flexShrink: 0,
-                  bgcolor: task.assegnato === 'entrambi'
-                    ? 'text.disabled'
-                    : getColoreUtente(task.assegnato),
+                  width: 10,
+                  height: 10,
+                  borderRadius: '50%',
+                  flexShrink: 0,
+                  bgcolor: task.assegnato === 'entrambi' ? 'text.disabled' : getColoreUtente(task.assegnato),
                 }}
               />
             </Box>
@@ -298,14 +334,22 @@ function Calendario() {
         color="primary"
         size="medium"
         onClick={apriNuova}
-        sx={{ position: 'fixed', bottom: 'calc(80px + env(safe-area-inset-bottom))', right: 24, boxShadow: 4 }}
+        sx={{
+          position: 'fixed',
+          bottom: 'calc(80px + env(safe-area-inset-bottom))',
+          right: 24,
+          boxShadow: 4,
+        }}
       >
         <AddRoundedIcon />
       </Fab>
 
       <AggiuntaTask
         aperto={drawerAperto}
-        onChiudi={() => { setDrawerAperto(false); setAttivitaInModifica(null); }}
+        onChiudi={() => {
+          setDrawerAperto(false);
+          setAttivitaInModifica(null);
+        }}
         attivitaInModifica={attivitaInModifica}
       />
     </Box>

@@ -18,7 +18,8 @@ test('senza rete si apre dopo una sola visita', async ({ page, context, apri }) 
   await apri();
   await page.evaluate(async () => {
     const { active } = await navigator.serviceWorker.ready;
-    if (active.state !== 'activated') await new Promise(fatto => active.addEventListener('statechange', fatto));
+    if (active.state !== 'activated')
+      await new Promise((fatto) => active.addEventListener('statechange', fatto));
   });
   await context.setOffline(true);
 

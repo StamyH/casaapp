@@ -52,16 +52,33 @@ function Navbar() {
             <Typography
               key={titolo}
               variant="h6"
-              sx={{ fontWeight: 700, color: 'text.primary', animationName: 'titleSlide', animationDuration: 'var(--dur-sm)', animationTimingFunction: 'var(--spring-gentle)', animationFillMode: 'both' }}
+              sx={{
+                fontWeight: 700,
+                color: 'text.primary',
+                animationName: 'titleSlide',
+                animationDuration: 'var(--dur-sm)',
+                animationTimingFunction: 'var(--spring-gentle)',
+                animationFillMode: 'both',
+              }}
             >
               {titolo}
             </Typography>
           </Box>
 
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography variant="body2" sx={{ color: 'text.secondary' }}>{utenteAttivo?.nome}</Typography>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+              {utenteAttivo?.nome}
+            </Typography>
             <IconButton onClick={() => setDrawerAperto(true)} size="small">
-              <Avatar sx={{ width: 34, height: 34, bgcolor: utenteAttivo?.coloreAvatar, fontSize: '0.9rem', fontWeight: 700 }}>
+              <Avatar
+                sx={{
+                  width: 34,
+                  height: 34,
+                  bgcolor: utenteAttivo?.coloreAvatar,
+                  fontSize: '0.9rem',
+                  fontWeight: 700,
+                }}
+              >
                 {utenteAttivo?.nome?.[0]}
               </Avatar>
             </IconButton>

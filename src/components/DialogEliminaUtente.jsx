@@ -17,16 +17,21 @@ function DialogEliminaUtente({ utente, onChiudi }) {
           <Typography>Prima salda i conti con questa persona.</Typography>
         ) : (
           <Typography>
-            Sei sicuro di voler eliminare <strong>{utente?.nome}</strong>?
-            Le sue spese e attività rimarranno registrate.
+            Sei sicuro di voler eliminare <strong>{utente?.nome}</strong>? Le sue spese e attività rimarranno
+            registrate.
           </Typography>
         )}
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2 }}>
         <Button onClick={onChiudi}>Annulla</Button>
         <Button
-          variant="contained" color="error" disabled={bloccato}
-          onClick={() => { eliminaUtente(utente.id); onChiudi(); }}
+          variant="contained"
+          color="error"
+          disabled={bloccato}
+          onClick={() => {
+            eliminaUtente(utente.id);
+            onChiudi();
+          }}
         >
           Elimina
         </Button>

@@ -28,7 +28,16 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/).
 - 25/12 — Grassetti, margini, angoli dei pannelli e limiti dei campi tornano a funzionare: la nuova
   versione di MUI li ignorava in tutta l'app. Le emoji composte non vengono tagliate.
 
+### Sicurezza
+
+- 25/12 — L'app esegue solo il proprio codice e non carica niente da altri siti (Content Security Policy).
+  Fa eccezione la pagina della sincronizzazione, che si collega all'indirizzo scelto da chi la usa.
+- 25/12 — Aggiornate le librerie con vulnerabilità note, tra cui React Router.
+- 25/12 — "Importa" rifiuta anche i colori non validi.
+
 ### Modificato
 
+- 25/12 — Vite e Vitest al posto di Create React App; TypeScript per la logica; ESLint e Prettier.
+- 25/12 — Ogni pull request passa anche da Lighthouse, controllo delle librerie e prove su Safari simulato.
 - 25/12 — Statistiche mostra le quote delle spese del mese, senza i saldi: per i debiti si guarda la Home.
 - 25/12 — Al primo avvio l'app è vuota: niente più persone, spese e attività d'esempio.

@@ -19,49 +19,62 @@ export function SpeseProvider({ children }) {
 
       // Segna subito il mese come elaborato per evitare doppia esecuzione in Strict Mode
       localStorage.setItem(ULTIMO_MESE, meseCorrente);
-      setSpese(prev => [...prev, ...ricorrentiMancanti(prev, ultimoMese, meseCorrente)]);
+      setSpese((prev) => [...prev, ...ricorrentiMancanti(prev, ultimoMese, meseCorrente)]);
     };
 
     aggiungiRicorrenti();
-    const seVisibile = () => { if (!document.hidden) aggiungiRicorrenti(); };
+    const seVisibile = () => {
+      if (!document.hidden) aggiungiRicorrenti();
+    };
     document.addEventListener('visibilitychange', seVisibile);
     return () => document.removeEventListener('visibilitychange', seVisibile);
   }, [setSpese]);
 
   const aggiungiSpesa = (nuovaSpesa) => {
-    setSpese(prev => [...prev, { ...nuovaSpesa, id: crypto.randomUUID() }]);
+    setSpese((prev) => [...prev, { ...nuovaSpesa, id: crypto.randomUUID() }]);
   };
 
   const eliminaSpesa = (id) => {
-    setSpese(prev => prev.filter(s => s.id !== id));
+    setSpese((prev) => prev.filter((s) => s.id !== id));
   };
 
   const modificaSpesa = (id, datiAggiornati) => {
-    setSpese(prev => prev.map(s => {
-      if (s.id !== id) return s;
-      const nuova = { ...s, ...datiAggiornati };
-      if (nuova.data !== s.data) delete nuova.giornoRicorrenza;
-      return nuova;
-    }));
+    setSpese((prev) =>
+      prev.map((s) => {
+        if (s.id !== id) return s;
+        const nuova = { ...s, ...datiAggiornati };
+        if (nuova.data !== s.data) delete nuova.giornoRicorrenza;
+        return nuova;
+      }),
+    );
   };
 
   const riassegnaCategoria = (vecchia, nuova) => {
-    setSpese(prev => prev.map(s =>
-      s.categoria === vecchia ? { ...s, categoria: nuova } : s
-    ));
+    setSpese((prev) => prev.map((s) => (s.categoria === vecchia ? { ...s, categoria: nuova } : s)));
   };
 
   const aggiornaRiferimentiUtente = (vecchioNome, nuovoNome) => {
-    setSpese(prev => prev.map(s => ({
-      ...s,
-      pagatore: s.pagatore === vecchioNome ? nuovoNome : s.pagatore,
-      altroUtente: s.altroUtente === vecchioNome ? nuovoNome : s.altroUtente,
-      partecipanti: s.partecipanti?.map(p => p === vecchioNome ? nuovoNome : p),
-    })));
+    setSpese((prev) =>
+      prev.map((s) => ({
+        ...s,
+        pagatore: s.pagatore === vecchioNome ? nuovoNome : s.pagatore,
+        altroUtente: s.altroUtente === vecchioNome ? nuovoNome : s.altroUtente,
+        partecipanti: s.partecipanti?.map((p) => (p === vecchioNome ? nuovoNome : p)),
+      })),
+    );
   };
 
   return (
-    <SpeseContext.Provider value={{ spese, aggiungiSpesa, eliminaSpesa, riassegnaCategoria, modificaSpesa, aggiornaRiferimentiUtente }}>
+    <SpeseContext.Provider
+      value={{
+        spese,
+        aggiungiSpesa,
+        eliminaSpesa,
+        riassegnaCategoria,
+        modificaSpesa,
+        aggiornaRiferimentiUtente,
+      }}
+    >
       {children}
     </SpeseContext.Provider>
   );

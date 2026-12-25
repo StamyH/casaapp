@@ -2,9 +2,9 @@
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans',
+    'Droid Sans', 'Helvetica Neue', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
@@ -17,7 +17,16 @@ body {
 }
 
 /* Permetti selezione testo solo dove ha senso */
-input, textarea, p, span, h1, h2, h3, h4, h5, h6 {
+input,
+textarea,
+p,
+span,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   -webkit-user-select: text;
   user-select: text;
 }
@@ -28,7 +37,9 @@ input, textarea, p, span, h1, h2, h3, h4, h5, h6 {
 }
 
 /* Previene zoom automatico al focus su input (iOS zooma se font-size < 16px) */
-input, textarea, select {
+input,
+textarea,
+select {
   font-size: 16px;
 }
 

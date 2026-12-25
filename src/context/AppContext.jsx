@@ -18,18 +18,21 @@ export function AppProvider({ children }) {
     else localStorage.removeItem('casaapp_utente');
   }, [utenteAttivoId]);
 
-  const utenteAttivo = utenti.find(u => u.id === utenteAttivoId) || null;
+  const utenteAttivo = utenti.find((u) => u.id === utenteAttivoId) || null;
 
   const aggiungiUtente = (nome) => {
     if (utenti.length >= MAX_UTENTI) return null; // limite massimo raggiunto
     // Validazione: nome non può essere duplicato (case-insensitive)
     const nomeTrim = nome.trim();
-    if (utenti.some(u => u.nome.trim().toLowerCase() === nomeTrim.toLowerCase())) return null;
+    if (utenti.some((u) => u.nome.trim().toLowerCase() === nomeTrim.toLowerCase())) return null;
     const id = `u_${crypto.randomUUID()}`;
-    const coloriUsati = utenti.map(u => u.coloreAvatar);
-    const colore = COLORI_DEFAULT.find(c => !coloriUsati.includes(c)) || COLORI_DEFAULT[0];
-    const coloreSecondario = COLORI_DEFAULT.find(c => c !== colore) || COLORI_DEFAULT[1];
-    setUtenti(prev => [...prev, { id, nome: nomeTrim, coloreAvatar: colore, coloreApp: colore, coloreSecondario, modalita: 'auto' }]);
+    const coloriUsati = utenti.map((u) => u.coloreAvatar);
+    const colore = COLORI_DEFAULT.find((c) => !coloriUsati.includes(c)) || COLORI_DEFAULT[0];
+    const coloreSecondario = COLORI_DEFAULT.find((c) => c !== colore) || COLORI_DEFAULT[1];
+    setUtenti((prev) => [
+      ...prev,
+      { id, nome: nomeTrim, coloreAvatar: colore, coloreApp: colore, coloreSecondario, modalita: 'auto' },
+    ]);
     return id;
   };
 
@@ -37,22 +40,32 @@ export function AppProvider({ children }) {
   const modificaUtente = (id, dati) => {
     if (dati.nome !== undefined) {
       const nomeTrim = dati.nome.trim();
-      if (utenti.some(u => u.id !== id && u.nome.trim().toLowerCase() === nomeTrim.toLowerCase())) {
+      if (utenti.some((u) => u.id !== id && u.nome.trim().toLowerCase() === nomeTrim.toLowerCase())) {
         return false;
       }
       dati = { ...dati, nome: nomeTrim };
     }
-    setUtenti(prev => prev.map(u => u.id === id ? { ...u, ...dati } : u));
+    setUtenti((prev) => prev.map((u) => (u.id === id ? { ...u, ...dati } : u)));
     return true;
   };
 
   const eliminaUtente = (id) => {
-    setUtenti(prev => prev.filter(u => u.id !== id));
+    setUtenti((prev) => prev.filter((u) => u.id !== id));
     if (utenteAttivoId === id) setUtenteAttivoId(null);
   };
 
   return (
-    <AppContext.Provider value={{ utenti, utenteAttivo, utenteAttivoId, setUtenteAttivoId, aggiungiUtente, modificaUtente, eliminaUtente }}>
+    <AppContext.Provider
+      value={{
+        utenti,
+        utenteAttivo,
+        utenteAttivoId,
+        setUtenteAttivoId,
+        aggiungiUtente,
+        modificaUtente,
+        eliminaUtente,
+      }}
+    >
       {children}
     </AppContext.Provider>
   );

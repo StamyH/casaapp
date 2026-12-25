@@ -11,7 +11,7 @@ describe('AggiuntaTask', () => {
   });
 
   test('chiama onChiudi dopo submit valido', () => {
-    const onChiudi = jest.fn();
+    const onChiudi = vi.fn();
     renderConContesti(<AggiuntaTask aperto={true} onChiudi={onChiudi} />);
     fireEvent.change(screen.getByLabelText('Titolo attività'), { target: { value: 'Pulire il bagno' } });
     fireEvent.click(screen.getByText('Aggiungi attività'));

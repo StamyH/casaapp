@@ -8,23 +8,27 @@ import CalendarMonthRoundedIcon from '@mui/icons-material/CalendarMonthRounded';
 import BarChartRoundedIcon from '@mui/icons-material/BarChartRounded';
 
 const TABS = [
-  { path: '/',            Icon: HomeRoundedIcon,          label: 'Home'       },
-  { path: '/spese',       Icon: ReceiptRoundedIcon,       label: 'Spese'      },
-  { path: '/attivita',    Icon: CheckCircleRoundedIcon,   label: 'Attività'   },
-  { path: '/calendario',  Icon: CalendarMonthRoundedIcon, label: 'Calendario' },
-  { path: '/statistiche', Icon: BarChartRoundedIcon,      label: 'Statistiche'},
+  { path: '/', Icon: HomeRoundedIcon, label: 'Home' },
+  { path: '/spese', Icon: ReceiptRoundedIcon, label: 'Spese' },
+  { path: '/attivita', Icon: CheckCircleRoundedIcon, label: 'Attività' },
+  { path: '/calendario', Icon: CalendarMonthRoundedIcon, label: 'Calendario' },
+  { path: '/statistiche', Icon: BarChartRoundedIcon, label: 'Statistiche' },
 ];
 
 function BottomNav() {
   const navigate = useNavigate();
   const location = useLocation();
-  const tabAttivo = TABS.map(t => t.path).findLast(p => location.pathname.startsWith(p));
+  const tabAttivo = TABS.map((t) => t.path).findLast((p) => location.pathname.startsWith(p));
 
   return (
     <Paper
       elevation={0}
       sx={{
-        position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 100,
+        position: 'fixed',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        zIndex: 100,
         paddingBottom: 'env(safe-area-inset-bottom)',
         borderTop: '0.5px solid',
         borderColor: 'divider',
@@ -51,9 +55,7 @@ function BottomNav() {
                 /* Press feedback: comprimi leggermente tutta la tab */
                 '&:active': {
                   '& .tab-icon-wrap': {
-                    transform: isAttivo
-                      ? 'scale(0.88) translateY(-2px)'
-                      : 'scale(0.88)',
+                    transform: isAttivo ? 'scale(0.88) translateY(-2px)' : 'scale(0.88)',
                   },
                 },
               }}

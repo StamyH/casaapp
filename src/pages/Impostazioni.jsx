@@ -1,9 +1,23 @@
 import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Box, Typography, Card, CardContent, List, ListItem, ListItemText, ListItemIcon,
-  ListItemButton, Divider, IconButton, Button, Dialog, DialogTitle,
-  DialogContent, DialogActions, Alert,
+  Box,
+  Typography,
+  Card,
+  CardContent,
+  List,
+  ListItem,
+  ListItemText,
+  ListItemIcon,
+  ListItemButton,
+  Divider,
+  IconButton,
+  Button,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Alert,
 } from '@mui/material';
 import PersonRoundedIcon from '@mui/icons-material/PersonRounded';
 import PaletteRoundedIcon from '@mui/icons-material/PaletteRounded';
@@ -21,12 +35,48 @@ import { creaBackup, leggiBackup, ripristinaBackup } from '../utils/backup';
 import { oggiLocale } from '../utils/helpers';
 
 const VOCI = [
-  { path: '/impostazioni/profilo', icona: <PersonRoundedIcon />, titolo: 'Profilo', descrizione: 'Visualizza nome e avatar', colore: '#5C6BC0' },
-  { path: '/impostazioni/tema', icona: <PaletteRoundedIcon />, titolo: 'Tema', descrizione: 'Colori e modalità chiara/scura', colore: '#26A69A' },
-  { path: '/impostazioni/utenti', icona: <GroupRoundedIcon />, titolo: 'Utenti', descrizione: 'Gestisci gli utenti della casa', colore: '#AB47BC' },
-  { path: '/impostazioni/categorie', icona: <CategoryRoundedIcon />, titolo: 'Categorie spese', descrizione: 'Gestisci le categorie personalizzate', colore: '#FF7043' },
-  { path: '/impostazioni/casa', icona: <HomeRoundedIcon />, titolo: 'La tua casa', descrizione: 'Modifica il nome della casa', colore: '#FFA726' },
-  { path: '/impostazioni/backend', icona: <StorageRoundedIcon />, titolo: 'Backend & Sincronizzazione', descrizione: 'Locale, Firebase o Raspberry Pi', colore: '#546E7A' },
+  {
+    path: '/impostazioni/profilo',
+    icona: <PersonRoundedIcon />,
+    titolo: 'Profilo',
+    descrizione: 'Visualizza nome e avatar',
+    colore: '#5C6BC0',
+  },
+  {
+    path: '/impostazioni/tema',
+    icona: <PaletteRoundedIcon />,
+    titolo: 'Tema',
+    descrizione: 'Colori e modalità chiara/scura',
+    colore: '#26A69A',
+  },
+  {
+    path: '/impostazioni/utenti',
+    icona: <GroupRoundedIcon />,
+    titolo: 'Utenti',
+    descrizione: 'Gestisci gli utenti della casa',
+    colore: '#AB47BC',
+  },
+  {
+    path: '/impostazioni/categorie',
+    icona: <CategoryRoundedIcon />,
+    titolo: 'Categorie spese',
+    descrizione: 'Gestisci le categorie personalizzate',
+    colore: '#FF7043',
+  },
+  {
+    path: '/impostazioni/casa',
+    icona: <HomeRoundedIcon />,
+    titolo: 'La tua casa',
+    descrizione: 'Modifica il nome della casa',
+    colore: '#FFA726',
+  },
+  {
+    path: '/impostazioni/backend',
+    icona: <StorageRoundedIcon />,
+    titolo: 'Backend & Sincronizzazione',
+    descrizione: 'Locale, Firebase o Raspberry Pi',
+    colore: '#546E7A',
+  },
 ];
 
 function Impostazioni() {
@@ -83,21 +133,31 @@ function Impostazioni() {
 
   return (
     <Box sx={{ p: 2 }}>
-
       <Card
         elevation={0}
         sx={{
-          mb: 3, borderRadius: 3,
+          mb: 3,
+          borderRadius: 3,
           background: `linear-gradient(135deg, ${coloreApp} 0%, ${coloreSecondario} 100%)`,
           color: 'white',
         }}
       >
         <CardContent sx={{ p: 2.5 }}>
-          <Typography variant="caption" sx={{ opacity: 0.8 }}>Utente attivo</Typography>
-          <Typography variant="h6" sx={{ fontWeight: 700 }}>👤 {utenteAttivo?.nome}</Typography>
+          <Typography variant="caption" sx={{ opacity: 0.8 }}>
+            Utente attivo
+          </Typography>
+          <Typography variant="h6" sx={{ fontWeight: 700 }}>
+            👤 {utenteAttivo?.nome}
+          </Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <Typography variant="caption" sx={{ opacity: 0.8 }}>{impostazioni.nomeCasa}</Typography>
-            <IconButton size="small" onClick={() => navigate('/impostazioni/casa')} sx={{ color: 'rgba(255,255,255,0.7)', p: 0.25 }}>
+            <Typography variant="caption" sx={{ opacity: 0.8 }}>
+              {impostazioni.nomeCasa}
+            </Typography>
+            <IconButton
+              size="small"
+              onClick={() => navigate('/impostazioni/casa')}
+              sx={{ color: 'rgba(255,255,255,0.7)', p: 0.25 }}
+            >
               <EditRoundedIcon sx={{ fontSize: 14 }} />
             </IconButton>
           </Box>
@@ -112,11 +172,18 @@ function Impostazioni() {
               <ListItem disablePadding>
                 <ListItemButton onClick={() => navigate(voce.path)} sx={{ py: 1.5, px: 2 }}>
                   <ListItemIcon sx={{ minWidth: 44 }}>
-                    <Box sx={{
-                      width: 36, height: 36, borderRadius: 2,
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      bgcolor: `${voce.colore}20`, color: voce.colore,
-                    }}>
+                    <Box
+                      sx={{
+                        width: 36,
+                        height: 36,
+                        borderRadius: 2,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        bgcolor: `${voce.colore}20`,
+                        color: voce.colore,
+                      }}
+                    >
                       {voce.icona}
                     </Box>
                   </ListItemIcon>
@@ -135,12 +202,16 @@ function Impostazioni() {
       {/* Backup & Ripristino */}
       <Card elevation={0} sx={{ mt: 2, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
         <CardContent sx={{ p: 2.5 }}>
-          <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>💾 Backup & Ripristino</Typography>
+          <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>
+            💾 Backup & Ripristino
+          </Typography>
           <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 2 }}>
             Esporta tutti i dati dell'app in un file JSON o ripristinali da un backup precedente.
           </Typography>
           {erroreImport && (
-            <Alert severity="error" sx={{ mb: 1.5, borderRadius: 2 }}>{erroreImport}</Alert>
+            <Alert severity="error" sx={{ mb: 1.5, borderRadius: 2 }}>
+              {erroreImport}
+            </Alert>
           )}
           <Box sx={{ display: 'flex', gap: 1.5 }}>
             <Button
@@ -171,7 +242,12 @@ function Impostazioni() {
         <DialogContent>
           <Typography variant="body2" sx={{ mb: 1 }}>
             Stai per sostituire <strong>tutti i dati</strong> dell'app con quelli del backup del{' '}
-            <strong>{dialogRipristino?.esportato ? new Date(dialogRipristino.esportato).toLocaleDateString('it-IT') : '—'}</strong>.
+            <strong>
+              {dialogRipristino?.esportato
+                ? new Date(dialogRipristino.esportato).toLocaleDateString('it-IT')
+                : '—'}
+            </strong>
+            .
           </Typography>
           <Typography variant="body2" sx={{ color: 'error.main' }}>
             I dati attuali andranno persi. L'app si ricaricherà automaticamente.
@@ -179,10 +255,11 @@ function Impostazioni() {
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button onClick={() => setDialogRipristino(null)}>Annulla</Button>
-          <Button variant="contained" color="error" onClick={confermaRipristino}>Ripristina</Button>
+          <Button variant="contained" color="error" onClick={confermaRipristino}>
+            Ripristina
+          </Button>
         </DialogActions>
       </Dialog>
-
     </Box>
   );
 }
