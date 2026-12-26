@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { AppBar, Toolbar, Typography, Avatar, IconButton, Box } from '@mui/material';
+import { AppBar, Toolbar, Typography, IconButton, Box } from '@mui/material';
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import { useApp } from '../../context/AppContext';
 import ImpostazioniDrawer from '../ImpostazioniDrawer';
+import AvatarPersona from '../AvatarPersona';
 
 const TITOLI = {
   '/': 'Home',
@@ -11,12 +12,14 @@ const TITOLI = {
   '/attivita': 'Attività',
   '/calendario': 'Calendario',
   '/statistiche': 'Statistiche',
+  '/lista': 'Lista della spesa',
   '/impostazioni': 'Impostazioni',
   '/impostazioni/profilo': 'Profilo',
   '/impostazioni/tema': 'Tema',
   '/impostazioni/utenti': 'Utenti',
   '/impostazioni/categorie': 'Categorie spese',
   '/impostazioni/casa': 'La tua casa',
+  '/impostazioni/backend': 'Sincronizzazione',
 };
 
 function Navbar() {
@@ -26,7 +29,7 @@ function Navbar() {
   const [drawerAperto, setDrawerAperto] = useState(false);
 
   const titolo = TITOLI[location.pathname] || 'CasaApp';
-  const isSottoPagina = location.pathname.split('/').length > 2;
+  const isSottoPagina = location.pathname.split('/').length > 2 || location.pathname === '/lista';
 
   return (
     <>
@@ -45,28 +48,45 @@ function Navbar() {
         <Toolbar sx={{ justifyContent: 'space-between' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             {isSottoPagina && (
-              <IconButton onClick={() => navigate(-1)} size="small" sx={{ color: 'text.primary' }}>
+              <IconButton
+                aria-label="Indietro"
+                onClick={() => navigate(-1)}
+                size="small"
+                sx={{ color: 'text.primary' }}
+              >
                 <ArrowBackRoundedIcon />
               </IconButton>
             )}
             <Typography
               key={titolo}
               variant="h6"
-              fontWeight={700}
-              color="text.primary"
-              sx={{ animationName: 'titleSlide', animationDuration: 'var(--dur-sm)', animationTimingFunction: 'var(--spring-gentle)', animationFillMode: 'both' }}
+              component="h1"
+              sx={{
+                fontWeight: 700,
+                color: 'text.primary',
+                animationName: 'titleSlide',
+                animationDuration: 'var(--dur-sm)',
+                animationTimingFunction: 'var(--spring-gentle)',
+                animationFillMode: 'both',
+              }}
             >
               {titolo}
             </Typography>
           </Box>
 
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography variant="body2" color="text.secondary">{utenteAttivo?.nome}</Typography>
-            <IconButton onClick={() => setDrawerAperto(true)} size="small">
-              <Avatar sx={{ width: 34, height: 34, bgcolor: utenteAttivo?.coloreAvatar, fontSize: '0.9rem', fontWeight: 700 }}>
-                {utenteAttivo?.nome?.[0]}
-              </Avatar>
-            </IconButton>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+              {utenteAttivo?.nome}
+            </Typography>
+            {utenteAttivo && (
+              <IconButton
+                aria-label={`Menu di ${utenteAttivo.nome}`}
+                onClick={() => setDrawerAperto(true)}
+                size="small"
+              >
+                <AvatarPersona persona={utenteAttivo} size={34} />
+              </IconButton>
+            )}
           </Box>
         </Toolbar>
       </AppBar>

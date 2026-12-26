@@ -6,32 +6,21 @@ import ExpandLessRoundedIcon from '@mui/icons-material/ExpandLessRounded';
 import { useAttivita } from '../../context/AttivitaContext';
 import { useApp } from '../../context/AppContext';
 import { useImpostazioni } from '../../context/ImpostazioniContext';
-import { oggiLocale } from '../../utils/helpers';
+import { cadeIl, oggiLocale } from '../../utils/helpers';
+import { sfumatura } from '../../tema';
 
 function RiepilogoAttivita() {
   const { attivita, storicoCompletamenti } = useAttivita();
   const { utenteAttivo, utenti } = useApp();
   const { impostazioni } = useImpostazioni();
 
-  const coloreApp = utenteAttivo?.coloreApp || '#5C6BC0';
-  const coloreSecondario = utenteAttivo?.coloreSecondario || '#26A69A';
-
   const oggi = new Date();
   const oggiStr = oggiLocale();
-  const giornoOggi = oggi.getDay();
-  const giornoMeseOggi = oggi.getDate();
 
   // Task di oggi
-  const taskOggi = attivita.filter(t => {
-    if (t.dataFine && t.dataFine < oggiStr) return false;
-    if (t.frequenza === 'giornaliera') return true;
-    if (t.frequenza === 'settimanale' && t.giornoSettimana === giornoOggi) return true;
-    if (t.frequenza === 'mensile' && t.giornoMese === giornoMeseOggi) return true;
-    if (t.frequenza === 'specifica' && t.dataSpecifica === oggiStr) return true;
-    return false;
-  });
+  const taskOggi = attivita.filter((t) => cadeIl(t, oggiStr));
 
-  const completateOggi = taskOggi.filter(t => t.completato).length;
+  const completateOggi = taskOggi.filter((t) => t.completato).length;
   const totaleOggi = taskOggi.length;
   const tuttoFatto = totaleOggi > 0 && completateOggi === totaleOggi;
 
@@ -42,12 +31,8 @@ function RiepilogoAttivita() {
   }, [tuttoFatto]);
 
   // Completamenti di oggi dallo storico (per sapere chi ha fatto cosa)
-  const storicoOggi = storicoCompletamenti.filter(s => s.data === oggiStr);
-  const perUtente = {};
-  utenti.forEach(u => { perUtente[u.nome] = 0; });
-  storicoOggi.forEach(s => {
-    if (perUtente[s.completatoDa] !== undefined) perUtente[s.completatoDa]++;
-  });
+  const storicoOggi = storicoCompletamenti.filter((s) => s.data === oggiStr);
+  const fatteDa = (id) => storicoOggi.filter((s) => s.utenteId === id).length;
 
   // Completamenti della settimana (dal primo giorno impostato)
   const primoGiorno = impostazioni.primoGiornoSettimana ?? 1;
@@ -55,7 +40,7 @@ function RiepilogoAttivita() {
   const offsetSettimana = (oggi.getDay() - primoGiorno + 7) % 7;
   inizioSettimana.setDate(oggi.getDate() - offsetSettimana);
   const inizioStr = `${inizioSettimana.getFullYear()}-${String(inizioSettimana.getMonth() + 1).padStart(2, '0')}-${String(inizioSettimana.getDate()).padStart(2, '0')}`;
-  const totaleSettimana = storicoCompletamenti.filter(s => s.data >= inizioStr && s.data <= oggiStr).length;
+  const totaleSettimana = storicoCompletamenti.filter((s) => s.data >= inizioStr && s.data <= oggiStr).length;
 
   const nomeGiorno = oggi.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -63,8 +48,9 @@ function RiepilogoAttivita() {
     <Card
       elevation={0}
       sx={{
-        mb: 3, borderRadius: 3,
-        background: `linear-gradient(135deg, ${coloreApp} 0%, ${coloreSecondario} 100%)`,
+        mb: 3,
+        borderRadius: 3,
+        background: sfumatura(utenteAttivo?.coloreApp, utenteAttivo?.coloreSecondario),
         color: 'white',
       }}
     >
@@ -73,13 +59,29 @@ function RiepilogoAttivita() {
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             {tuttoFatto && !espanso && <CheckCircleOutlineRoundedIcon fontSize="small" />}
-            <Typography variant="subtitle2" sx={{ opacity: tuttoFatto && !espanso ? 1 : 0.8, textTransform: 'capitalize', fontWeight: tuttoFatto && !espanso ? 700 : 400 }}>
+            <Typography
+              variant="subtitle2"
+              sx={{
+                textTransform: 'capitalize',
+                fontWeight: tuttoFatto && !espanso ? 700 : 400,
+              }}
+            >
               {tuttoFatto && !espanso ? 'Tutto fatto oggi! 🎉' : `✅ ${nomeGiorno}`}
             </Typography>
           </Box>
           {tuttoFatto && (
-            <IconButton size="small" onClick={() => setEspanso(p => !p)} sx={{ color: 'rgba(255,255,255,0.8)', p: 0.5 }}>
-              {espanso ? <ExpandLessRoundedIcon fontSize="small" /> : <ExpandMoreRoundedIcon fontSize="small" />}
+            <IconButton
+              size="small"
+              aria-label="Dettagli di oggi"
+              aria-expanded={espanso}
+              onClick={() => setEspanso((p) => !p)}
+              sx={{ color: 'white' }}
+            >
+              {espanso ? (
+                <ExpandLessRoundedIcon fontSize="small" />
+              ) : (
+                <ExpandMoreRoundedIcon fontSize="small" />
+              )}
             </IconButton>
           )}
         </Box>
@@ -87,16 +89,20 @@ function RiepilogoAttivita() {
         {/* Contenuto collassabile */}
         <Collapse in={espanso}>
           <Box>
-            <Box mt={1.5} mb={2}>
+            <Box sx={{ mt: 1.5, mb: 2 }}>
               {totaleOggi === 0 ? (
-                <Typography variant="h6" fontWeight={700}>Nessuna attività per oggi 🎉</Typography>
+                <Typography variant="h6" sx={{ fontWeight: 700 }}>
+                  Nessuna attività per oggi 🎉
+                </Typography>
               ) : tuttoFatto ? (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <CheckCircleOutlineRoundedIcon />
-                  <Typography variant="h6" fontWeight={700}>Tutto fatto oggi! 🎉</Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 700 }}>
+                    Tutto fatto oggi! 🎉
+                  </Typography>
                 </Box>
               ) : (
-                <Typography variant="h6" fontWeight={700}>
+                <Typography variant="h6" sx={{ fontWeight: 700 }}>
                   {completateOggi}/{totaleOggi} attività completate
                 </Typography>
               )}
@@ -105,15 +111,15 @@ function RiepilogoAttivita() {
             <Divider sx={{ borderColor: 'rgba(255,255,255,0.2)', mb: 2 }} />
 
             <Box sx={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
-              {utenti.map(u => (
+              {utenti.map((u) => (
                 <Box key={u.id}>
-                  <Typography variant="caption" sx={{ opacity: 0.8 }}>Completate da {u.nome}</Typography>
-                  <Typography fontWeight={700}>{perUtente[u.nome] ?? 0} oggi</Typography>
+                  <Typography variant="caption">Completate da {u.nome}</Typography>
+                  <Typography sx={{ fontWeight: 700 }}>{fatteDa(u.id)} oggi</Typography>
                 </Box>
               ))}
               <Box>
-                <Typography variant="caption" sx={{ opacity: 0.8 }}>Questa settimana</Typography>
-                <Typography fontWeight={700}>{totaleSettimana} totali</Typography>
+                <Typography variant="caption">Questa settimana</Typography>
+                <Typography sx={{ fontWeight: 700 }}>{totaleSettimana} totali</Typography>
               </Box>
             </Box>
           </Box>

@@ -3,8 +3,10 @@ import { ImpostazioniProvider, useImpostazioni } from './ImpostazioniContext';
 
 describe('ImpostazioniContext', () => {
   test('useImpostazioni lancia errore fuori dal provider', () => {
-    const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
-    expect(() => renderHook(() => useImpostazioni())).toThrow('useImpostazioni deve essere usato dentro ImpostazioniProvider');
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(() => renderHook(() => useImpostazioni())).toThrow(
+      'useImpostazioni deve essere usato dentro ImpostazioniProvider',
+    );
     spy.mockRestore();
   });
 
@@ -12,7 +14,9 @@ describe('ImpostazioniContext', () => {
     const { result } = renderHook(() => useImpostazioni(), { wrapper: ImpostazioniProvider });
     const nomeOriginale = result.current.impostazioni.nomeCasa;
 
-    act(() => { result.current.aggiornaImpostazioni({ colore: '#FF0000' }); });
+    act(() => {
+      result.current.aggiornaImpostazioni({ colore: '#FF0000' });
+    });
 
     expect(result.current.impostazioni.colore).toBe('#FF0000');
     expect(result.current.impostazioni.nomeCasa).toBe(nomeOriginale);
@@ -21,7 +25,9 @@ describe('ImpostazioniContext', () => {
   test('aggiornaImpostazioni aggiorna il nome della casa', () => {
     const { result } = renderHook(() => useImpostazioni(), { wrapper: ImpostazioniProvider });
 
-    act(() => { result.current.aggiornaImpostazioni({ nomeCasa: 'Casa Test' }); });
+    act(() => {
+      result.current.aggiornaImpostazioni({ nomeCasa: 'Casa Test' });
+    });
 
     expect(result.current.impostazioni.nomeCasa).toBe('Casa Test');
   });

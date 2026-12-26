@@ -4,12 +4,12 @@ import { renderConContesti } from '../../utils/testUtils';
 import SpesaCard from './SpesaCard';
 
 const spesaTest = {
-  id: 1,
+  id: 'a',
   descrizione: 'Spesa test supermercato',
-  importo: 100,
+  centesimi: 10000,
   categoria: 'spesa',
-  pagatore: 'Riccardo',
-  altroUtente: 'Federico',
+  pagatoreId: 'u_a',
+  partecipantiId: ['u_a', 'u_b'],
   divisione: 'metà',
   percentuale: 50,
   data: '2024-01-15',
@@ -34,5 +34,13 @@ describe('SpesaCard', () => {
   test('mostra l importo correttamente', () => {
     renderConContesti(<SpesaCard spesa={spesaTest} onModifica={() => {}} />);
     expect(screen.getByText(/100/)).toBeInTheDocument();
+  });
+
+  test('in tre si vedono tutte le quote', () => {
+    const casa = [...'abc'].map((l) => ({ id: `u_${l}`, nome: { a: 'Anna', b: 'Bruno', c: 'Carla' }[l] }));
+    const spesa = { ...spesaTest, centesimi: 9000, partecipantiId: casa.map((u) => u.id), divisione: 'equa' };
+    renderConContesti(<SpesaCard spesa={spesa} onModifica={() => {}} />, { casaapp_utenti: casa });
+    expect(screen.getByText(/Anna: 30,00.*Bruno: 30,00.*Carla: 30,00/)).toBeInTheDocument();
+    expect(screen.getByText('Parti uguali')).toBeInTheDocument();
   });
 });

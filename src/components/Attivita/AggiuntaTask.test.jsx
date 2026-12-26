@@ -11,7 +11,7 @@ describe('AggiuntaTask', () => {
   });
 
   test('chiama onChiudi dopo submit valido', () => {
-    const onChiudi = jest.fn();
+    const onChiudi = vi.fn();
     renderConContesti(<AggiuntaTask aperto={true} onChiudi={onChiudi} />);
     fireEvent.change(screen.getByLabelText('Titolo attività'), { target: { value: 'Pulire il bagno' } });
     fireEvent.click(screen.getByText('Aggiungi attività'));
@@ -24,5 +24,10 @@ describe('AggiuntaTask', () => {
     fireEvent.click(screen.getByText('📌 Data specifica'));
     fireEvent.click(screen.getByText('Aggiungi attività'));
     expect(screen.getByText('Seleziona una data')).toBeInTheDocument();
+  });
+
+  test('il titolo ha un limite di 80 caratteri', () => {
+    renderConContesti(<AggiuntaTask aperto={true} onChiudi={() => {}} />);
+    expect(screen.getByLabelText('Titolo attività')).toHaveAttribute('maxlength', '80');
   });
 });

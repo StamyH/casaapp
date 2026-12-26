@@ -1,23 +1,25 @@
-/* eslint-disable no-restricted-globals */
 import { clientsClaim } from 'workbox-core';
-import { precacheAndRoute } from 'workbox-precaching';
+import { matchPrecache, precacheAndRoute } from 'workbox-precaching';
 import { registerRoute } from 'workbox-routing';
-import { StaleWhileRevalidate, NetworkFirst } from 'workbox-strategies';
+import { NetworkOnly, StaleWhileRevalidate } from 'workbox-strategies';
 import { ExpirationPlugin } from 'workbox-expiration';
 
 clientsClaim();
 
-// Precache tutti gli asset generati dal build (JS, CSS, ecc.) ma NON index.html
-precacheAndRoute(self.__WB_MANIFEST.filter(entry => !entry.url.endsWith('index.html')));
-
-// index.html: sempre dal network (network-first) così i meta tag Apple sono sempre aggiornati
+// Le pagine arrivano dalla rete; senza rete, o se è troppo lenta, si apre la copia salvata.
+// Va registrata prima di precacheAndRoute, che altrimenti risponderebbe sempre con la copia.
 registerRoute(
   ({ request }) => request.mode === 'navigate',
-  new NetworkFirst({
-    cacheName: 'html-cache',
-    plugins: [new ExpirationPlugin({ maxEntries: 1, maxAgeSeconds: 60 * 60 * 24 })],
-  })
+  new NetworkOnly({
+    networkTimeoutSeconds: 3,
+    plugins: [{ handlerDidError: () => matchPrecache(`${import.meta.env.BASE_URL}index.html`) }],
+  }),
 );
+
+precacheAndRoute(self.__WB_MANIFEST);
+
+// Copia delle pagine usata dalle versioni precedenti
+self.addEventListener('activate', (event) => event.waitUntil(caches.delete('html-cache')));
 
 // Cache immagini con strategia stale-while-revalidate
 registerRoute(
@@ -25,7 +27,7 @@ registerRoute(
   new StaleWhileRevalidate({
     cacheName: 'images',
     plugins: [new ExpirationPlugin({ maxEntries: 50 })],
-  })
+  }),
 );
 
 // Permette all'app di attivare subito il nuovo service worker

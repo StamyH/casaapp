@@ -27,11 +27,11 @@ I context sono wrappati in `App.jsx` nell'ordine `AppProvider → SpeseProvider 
 | Funzione | Firma | Descrizione |
 |---|---|---|
 | `setUtenteAttivoId` | `(id: string \| null) => void` | Seleziona o deseleziona l'utente attivo |
-| `aggiungiUtente` | `(nome: string) => string \| null` | Aggiunge un utente (max 6); restituisce il nuovo ID o null se limite raggiunto |
-| `modificaUtente` | `(id: string, dati: Partial<Utente>) => void` | Aggiorna i campi di un utente |
+| `aggiungiUtente` | `(nome: string) => string \| null` | Aggiunge un utente (max 6); restituisce il nuovo ID, o null se il limite è raggiunto o il nome esiste già |
+| `modificaUtente` | `(id: string, dati: Partial<Utente>) => boolean` | Aggiorna i campi di un utente; false se il nome esiste già |
 | `eliminaUtente` | `(id: string) => void` | Rimuove un utente e fa logout se era attivo |
 
-**Note:** alla prima installazione, inizializza gli utenti default (Riccardo e Federico) e li scrive subito in localStorage in modo sincrono, così gli altri context trovano i nomi reali al loro primo accesso.
+**Note:** alla prima installazione non c'è nessun utente: si crea dalla pagina Benvenuto.
 
 ---
 
@@ -337,130 +337,37 @@ Hook che estende `useState` con persistenza automatica in `localStorage`. Al mou
 
 `initializer` è una funzione (lazy initializer) per evitare di eseguire il parsing JSON ad ogni render.
 
+Se un'altra scheda aperta salva la stessa chiave, lo stato si aggiorna.
+
 ### `useFilters.js`
 
-Hook per la gestione di filtri, ricerca testuale e ordinamento nella pagina Spese. Gestisce lo stato di: testo ricerca, categoria selezionata, campo di ordinamento, direzione (asc/desc).
-
-Espone:
-- `filtri` — stato corrente dei filtri
-- `setFiltri` — setter
-- `speseFiltrate` — array delle spese filtrate e ordinate
+Filtri di Spese e Attività: quelli scelti valgono solo dopo "Applica".
 
 ---
 
-## Utility — `helpers.js`
+## Componenti condivisi
 
-Tutte le funzioni in `helpers.js` sono **pure** (nessun side effect, nessun accesso a localStorage).
+| Componente | Uso |
+|---|---|
+| `AvatarPersona` | cerchio con l'iniziale; `parlante` se il nome non è scritto accanto |
+| `Apribile` | titolo che apre e chiude una sezione |
+| `SelettoreColore` | scelta del colore, con quelli già occupati |
+| `ChipRimovibile` | etichetta con la X |
 
-### `COLORI_TEMA`
-
-Array di 6 oggetti `{ valore, secondario, nome }` con i colori disponibili per il tema.
-
-### `formatoData(date: Date) → string`
-
-Converte un oggetto `Date` in stringa `"YYYY-MM-DD"` usando il fuso orario locale. Evita il bug UTC di `toISOString()`.
-
-### `oggiLocale() → string`
-
-Scorciatoia per `formatoData(new Date())`.
-
-### `formattaImporto(n: number) → string`
-
-Formatta un numero come valuta euro con `Intl.NumberFormat('it-IT')`. Es: `85.5` → `"€ 85,50"`.
-
-### `formattaData(dateStr: string) → string`
-
-Converte una stringa `"YYYY-MM-DD"` in formato leggibile italiano. Es: `"2024-01-15"` → `"15 gen 2024"`.
-
-### `calcolaQuote(importo, pagatore, partecipantiOrAltro, divisione, percentuale) → Record<string, number>`
-
-Calcola la quota di ogni utente per una spesa.
-
-- `partecipantiOrAltro`: array di nomi (multi-utente) o stringa del secondo utente (compatibilità legacy)
-- `divisione`: `'equa'` | `'metà'` | `'tutto_mio'` | `'tutto_altro'` | `'percentuale'`
-- `percentuale`: quota % del pagatore (solo per divisione `'percentuale'`)
-
-Restituisce un oggetto `{ nome: quota }` per ogni partecipante.
-
-### `calcolaBilancio(spese, utenti) → BilancioResult`
-
-Calcola il bilancio complessivo su un array di spese.
-
-```ts
-interface BilancioResult {
-  debitore: string | null;
-  creditore: string | null;
-  importoDebito: number;
-  bilancioPerUtente: Record<string, number>;  // saldo netto per utente
-  tuttiDebiti: { debitore: string; creditore: string; importo: number }[];
-}
-```
-
-Usa l'algoritmo greedy: ad ogni iterazione trova il creditore e il debitore con il saldo assoluto più alto e li accoppia per il minimo tra i due valori.
-
-### `raggruppaPerMese(spese) → Record<string, Spesa[]>`
-
-Raggruppa un array di spese per chiave mese in italiano (es. `"gennaio 2024"`).
+`useAvvisi()` restituisce `avvisa(testo, annulla?)`: il messaggio in basso, con "Annulla" se c'è la funzione.
 
 ---
 
-## Test
+## Logica (`src/utils`)
 
-### `src/utils/helpers.test.js`
+| File | Contenuto |
+|---|---|
+| `helpers.ts` | date, importi, `calcolaQuote`, `calcolaDebiti`, `completamentoDel`, `diTurno` |
+| `ricorrenti.ts` | copie mensili delle spese ricorrenti |
+| `conversione.ts` | dati dal formato 1 al 2 |
+| `backup.ts` | creazione, controllo e ripristino del backup |
+| `csv.ts` | scrittura e lettura dei CSV |
+| `foto.ts` | foto degli scontrini in IndexedDB |
+| `scarica.ts` | salva un testo come file |
 
-Copertura completa delle funzioni in `helpers.js`:
-- `oggiLocale` — formato corretto, fuso locale
-- `formattaImporto` — valori positivi, zero, decimali
-- `calcolaQuote` — tutte le modalità di divisione, 2 e 3 utenti
-- `calcolaBilancio` — 2 e 3 utenti, caso in pari, `tuttiDebiti` con più transazioni
-
-### `src/context/SpeseContext.test.jsx`
-
-- Aggiunta spesa con ID automatico
-- Eliminazione per ID
-- Modifica campi
-- `riassegnaCategoria` — aggiorna tutte le spese con quella categoria
-
-### `src/context/AttivitaContext.test.jsx`
-
-- Aggiunta attività
-- Eliminazione
-- Modifica
-- `toggleAttivita` — completamento con aggiunta a storico
-- Doppio toggle — de-completamento con rimozione da storico
-
-### `src/context/ImpostazioniContext.test.jsx`
-
-- Aggiornamento nome casa
-- Aggiunta e rimozione categorie
-- Cambio primo giorno settimana
-
-### `src/components/Attivita/AggiuntaTask.test.jsx`
-
-- Rendering del form
-- Validazione campi obbligatori
-- Invio dati al context
-
-### `src/components/Attivita/TaskCard.test.jsx`
-
-- Rendering dei dati della task
-- Click checkbox → `toggleAttivita`
-- Menu modifica/elimina
-
-### `src/components/Spese/AggiuntaSpesa.test.jsx`
-
-- Rendering del form
-- Selezione categoria
-- Calcolo anteprima quote
-
-### `src/components/Spese/Bilancio.test.jsx`
-
-- Rendering caso "in pari"
-- Rendering caso con debito
-- Dialog conferma saldo
-
-### `src/components/Spese/SpesaCard.test.jsx`
-
-- Rendering importo e descrizione
-- Rendering icona categoria
-- Azioni modifica/elimina
+I tipi degli argomenti sono nel codice; i casi previsti nei file `.test.js` accanto.

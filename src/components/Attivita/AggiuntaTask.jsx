@@ -1,13 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Drawer, Box, Typography, TextField, Button,
-  ToggleButton, ToggleButtonGroup, IconButton, Divider,
-  Dialog, DialogTitle, DialogContent, DialogActions,
+  Drawer,
+  Box,
+  Typography,
+  TextField,
+  Button,
+  ToggleButton,
+  ToggleButtonGroup,
+  IconButton,
+  Divider,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
 } from '@mui/material';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import { useAttivita } from '../../context/AttivitaContext';
 import { useApp } from '../../context/AppContext';
 import { oggiLocale } from '../../utils/helpers';
+import { useAvvisi } from '../../context/AvvisiContext';
 
 const FREQUENZE = [
   { value: 'giornaliera', label: '☀️ Giornaliera' },
@@ -17,8 +28,13 @@ const FREQUENZE = [
 ];
 
 const GIORNI_SETTIMANA = [
-  { value: 1, label: 'Lun' }, { value: 2, label: 'Mar' }, { value: 3, label: 'Mer' },
-  { value: 4, label: 'Gio' }, { value: 5, label: 'Ven' }, { value: 6, label: 'Sab' }, { value: 0, label: 'Dom' },
+  { value: 1, label: 'Lun' },
+  { value: 2, label: 'Mar' },
+  { value: 3, label: 'Mer' },
+  { value: 4, label: 'Gio' },
+  { value: 5, label: 'Ven' },
+  { value: 6, label: 'Sab' },
+  { value: 0, label: 'Dom' },
 ];
 
 const PRIORITA = [
@@ -27,17 +43,22 @@ const PRIORITA = [
   { value: 'bassa', label: '⚪ Bassa' },
 ];
 
-function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
+const TUTTI = 'tutti';
+const A_TURNO = 'turno';
+
+function AggiuntaTask({ aperto, onChiudi, attivitaInModifica }) {
   const { aggiungiAttivita, modificaAttivita, eliminaAttivita } = useAttivita();
   const { utenti } = useApp();
+  const avvisa = useAvvisi();
   const [errori, setErrori] = useState({});
   const [confermaElimina, setConfermaElimina] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const [confermaChiudi, setConfermaChiudi] = useState(false);
 
   const assegnazioni = [
-    ...utenti.map(u => ({ value: u.nome, label: `👤 ${u.nome}` })),
-    { value: 'entrambi', label: '👥 Tutti' },
+    ...utenti.map((u) => ({ value: u.id, label: `👤 ${u.nome}` })),
+    { value: TUTTI, label: '👥 Tutti' },
+    ...(utenti.length > 1 ? [{ value: A_TURNO, label: '🔄 A turno' }] : []),
   ];
 
   const formIniziale = () => ({
@@ -47,7 +68,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
     giornoMese: 1,
     dataSpecifica: '',
     dataFine: '',
-    assegnato: 'entrambi',
+    assegnato: TUTTI,
     priorita: 'media',
   });
 
@@ -66,7 +87,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
         giornoMese: attivitaInModifica.giornoMese ?? 1,
         dataSpecifica: attivitaInModifica.dataSpecifica ?? '',
         dataFine: attivitaInModifica.dataFine ?? '',
-        assegnato: attivitaInModifica.assegnato,
+        assegnato: attivitaInModifica.aTurno ? A_TURNO : (attivitaInModifica.assegnatoId ?? TUTTI),
         priorita: attivitaInModifica.priorita ?? 'media',
       });
     } else {
@@ -76,7 +97,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
 
   const aggiorna = (campo, valore) => {
     setIsDirty(true);
-    setForm(prev => ({ ...prev, [campo]: valore }));
+    setForm((prev) => ({ ...prev, [campo]: valore }));
   };
 
   const handleChiudi = () => {
@@ -97,7 +118,10 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
         nuoviErrori.dataSpecifica = 'La data non può essere nel passato';
       }
     }
-    if (Object.keys(nuoviErrori).length > 0) { setErrori(nuoviErrori); return; }
+    if (Object.keys(nuoviErrori).length > 0) {
+      setErrori(nuoviErrori);
+      return;
+    }
     setErrori({});
 
     const ricorrente = form.frequenza !== 'specifica';
@@ -109,7 +133,8 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
       giornoMese: form.frequenza === 'mensile' ? form.giornoMese : null,
       dataSpecifica: form.frequenza === 'specifica' ? form.dataSpecifica : null,
       dataFine: ricorrente && form.dataFine ? form.dataFine : null,
-      assegnato: form.assegnato,
+      assegnatoId: [TUTTI, A_TURNO].includes(form.assegnato) ? null : form.assegnato,
+      aTurno: form.assegnato === A_TURNO,
       priorita: form.priorita,
     };
 
@@ -118,7 +143,7 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
     } else {
       aggiungiAttivita(dati);
     }
-    onSuccess?.(attivitaInModifica ? 'Attività aggiornata' : 'Attività aggiunta');
+    avvisa(attivitaInModifica ? 'Attività aggiornata' : 'Attività aggiunta');
     onChiudi();
   };
 
@@ -126,184 +151,265 @@ function AggiuntaTask({ aperto, onChiudi, attivitaInModifica, onSuccess }) {
 
   return (
     <>
-    <Drawer
-      anchor="bottom"
-      open={aperto}
-      onClose={handleChiudi}
-      PaperProps={{ sx: { borderRadius: '24px 24px 0 0', maxHeight: '92vh' } }}
-    >
-      <Box sx={{ p: 3, overflowY: 'auto' }}>
+      <Drawer
+        anchor="bottom"
+        open={aperto}
+        onClose={handleChiudi}
+        slotProps={{
+          paper: { 'aria-label': 'Attività', sx: { borderRadius: '24px 24px 0 0', maxHeight: '92vh' } },
+        }}
+      >
+        <Box sx={{ p: 3, overflowY: 'auto' }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>
+              {attivitaInModifica ? '✏️ Modifica attività' : '✅ Nuova attività'}
+            </Typography>
+            <IconButton aria-label="Chiudi" onClick={handleChiudi} size="small">
+              <CloseRoundedIcon />
+            </IconButton>
+          </Box>
 
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-          <Typography variant="h6" fontWeight={700}>
-            {attivitaInModifica ? '✏️ Modifica attività' : '✅ Nuova attività'}
+          <TextField
+            label="Titolo attività"
+            fullWidth
+            value={form.titolo}
+            onChange={(e) => {
+              aggiorna('titolo', e.target.value);
+              setErrori((p) => ({ ...p, titolo: '' }));
+            }}
+            sx={{ mb: 2 }}
+            placeholder="es. Portare la spazzatura"
+            slotProps={{ htmlInput: { maxLength: 80 } }}
+            error={!!errori.titolo}
+            helperText={errori.titolo}
+          />
+
+          <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
+            Priorità
           </Typography>
-          <IconButton onClick={handleChiudi} size="small"><CloseRoundedIcon /></IconButton>
-        </Box>
+          <ToggleButtonGroup
+            value={form.priorita}
+            aria-label="Priorità"
+            exclusive
+            onChange={(e, val) => val && aggiorna('priorita', val)}
+            fullWidth
+            sx={{ mb: 3 }}
+          >
+            {PRIORITA.map((p) => (
+              <ToggleButton key={p.value} value={p.value} sx={{ fontSize: '0.75rem', py: 1 }}>
+                {p.label}
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
 
-        <TextField
-          label="Titolo attività"
-          fullWidth
-          value={form.titolo}
-          onChange={e => { aggiorna('titolo', e.target.value); setErrori(p => ({ ...p, titolo: '' })); }}
-          sx={{ mb: 2 }}
-          placeholder="es. Portare la spazzatura"
-          inputProps={{ maxLength: 80 }}
-          error={!!errori.titolo}
-          helperText={errori.titolo}
-        />
+          <Divider sx={{ mb: 2 }} />
 
-        <Typography variant="subtitle2" fontWeight={600} mb={1}>Priorità</Typography>
-        <ToggleButtonGroup
-          value={form.priorita}
-          exclusive
-          onChange={(e, val) => val && aggiorna('priorita', val)}
-          fullWidth
-          sx={{ mb: 3 }}
-        >
-          {PRIORITA.map(p => (
-            <ToggleButton key={p.value} value={p.value} sx={{ fontSize: '0.75rem', py: 1 }}>
-              {p.label}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
+          <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
+            Frequenza
+          </Typography>
+          <ToggleButtonGroup
+            value={form.frequenza}
+            aria-label="Frequenza"
+            exclusive
+            onChange={(e, val) => val && aggiorna('frequenza', val)}
+            fullWidth
+            sx={{ mb: 2 }}
+          >
+            {FREQUENZE.map((f) => (
+              <ToggleButton key={f.value} value={f.value} sx={{ fontSize: '0.7rem', py: 1 }}>
+                {f.label}
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
 
-        <Divider sx={{ mb: 2 }} />
-
-        <Typography variant="subtitle2" fontWeight={600} mb={1}>Frequenza</Typography>
-        <ToggleButtonGroup
-          value={form.frequenza}
-          exclusive
-          onChange={(e, val) => val && aggiorna('frequenza', val)}
-          fullWidth
-          sx={{ mb: 2 }}
-        >
-          {FREQUENZE.map(f => (
-            <ToggleButton key={f.value} value={f.value} sx={{ fontSize: '0.7rem', py: 1 }}>
-              {f.label}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-
-        {form.frequenza === 'settimanale' && (
-          <Box sx={{ mb: 2 }}>
-            <Typography variant="caption" color="text.secondary" mb={1} display="block">Quale giorno?</Typography>
-            <ToggleButtonGroup
-              value={form.giornoSettimana}
-              exclusive
-              onChange={(e, val) => val !== null && aggiorna('giornoSettimana', val)}
-              fullWidth
-            >
-              {GIORNI_SETTIMANA.map(g => (
-                <ToggleButton key={g.value} value={g.value} sx={{ fontSize: '0.65rem', py: 0.8, minWidth: 0 }}>
-                  {g.label}
-                </ToggleButton>
-              ))}
-            </ToggleButtonGroup>
-          </Box>
-        )}
-
-        {form.frequenza === 'mensile' && (
-          <Box sx={{ mb: 2 }}>
-            <Typography variant="caption" color="text.secondary" mb={1} display="block">Quale giorno del mese?</Typography>
-            <TextField
-              type="number" fullWidth size="small"
-              value={form.giornoMese}
-              onChange={e => aggiorna('giornoMese', Math.min(31, Math.max(1, parseInt(e.target.value) || 1)))}
-              inputProps={{ min: 1, max: 31 }}
-            />
-          </Box>
-        )}
-
-        {form.frequenza === 'specifica' && (
-          <Box sx={{ mb: 2 }}>
-            <Typography variant="caption" color="text.secondary" mb={1} display="block">Seleziona la data</Typography>
-            <TextField
-              type="date" fullWidth size="small"
-              value={form.dataSpecifica}
-              onChange={e => { aggiorna('dataSpecifica', e.target.value); setErrori(p => ({ ...p, dataSpecifica: '' })); }}
-              inputProps={{ min: oggiLocale() }}
-              error={!!errori.dataSpecifica}
-              helperText={errori.dataSpecifica}
-            />
-          </Box>
-        )}
-
-        {ricorrente && (
-          <Box sx={{ mb: 2 }}>
-            <Typography variant="caption" color="text.secondary" mb={1} display="block">
-              Data di fine (opzionale) — l'attività smette di comparire dopo questa data
-            </Typography>
-            <TextField
-              type="date" fullWidth size="small"
-              value={form.dataFine}
-              onChange={e => aggiorna('dataFine', e.target.value)}
-              inputProps={{ min: oggiLocale() }}
-            />
-          </Box>
-        )}
-
-        <Divider sx={{ mb: 2 }} />
-
-        <Typography variant="subtitle2" fontWeight={600} mb={1}>Assegna a</Typography>
-        <ToggleButtonGroup
-          value={form.assegnato}
-          exclusive
-          onChange={(e, val) => val && aggiorna('assegnato', val)}
-          fullWidth
-          sx={{ mb: 3, flexWrap: 'wrap' }}
-        >
-          {assegnazioni.map(a => (
-            <ToggleButton key={a.value} value={a.value} sx={{ fontSize: '0.75rem', py: 1 }}>
-              {a.label}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-
-        <Button
-          fullWidth variant="contained" size="large"
-          onClick={handleSubmit}
-          sx={{ borderRadius: 3, py: 1.5, fontWeight: 700 }}
-        >
-          {attivitaInModifica ? 'Salva modifiche' : 'Aggiungi attività'}
-        </Button>
-
-        {attivitaInModifica && !confermaElimina && (
-          <Button fullWidth variant="text" color="error" onClick={() => setConfermaElimina(true)} sx={{ mt: 1 }}>
-            Elimina attività
-          </Button>
-        )}
-
-        {confermaElimina && (
-          <Box sx={{ mt: 2, p: 2, borderRadius: 2, bgcolor: 'error.light', display: 'flex', flexDirection: 'column', gap: 1 }}>
-            <Typography variant="body2" fontWeight={700} color="error.contrastText">
-              Sei sicuro di voler eliminare questa attività?
-            </Typography>
-            <Box sx={{ display: 'flex', gap: 1 }}>
-              <Button fullWidth variant="outlined" onClick={() => setConfermaElimina(false)} sx={{ borderColor: 'error.contrastText', color: 'error.contrastText' }}>
-                Annulla
-              </Button>
-              <Button fullWidth variant="contained" color="error" onClick={() => { eliminaAttivita(attivitaInModifica.id); onChiudi(); }}>
-                Elimina
-              </Button>
+          {form.frequenza === 'settimanale' && (
+            <Box sx={{ mb: 2 }}>
+              <Typography variant="caption" sx={{ color: 'text.secondary', mb: 1, display: 'block' }}>
+                Quale giorno?
+              </Typography>
+              <ToggleButtonGroup
+                value={form.giornoSettimana}
+                aria-label="Giorno della settimana"
+                exclusive
+                onChange={(e, val) => val !== null && aggiorna('giornoSettimana', val)}
+                fullWidth
+              >
+                {GIORNI_SETTIMANA.map((g) => (
+                  <ToggleButton
+                    key={g.value}
+                    value={g.value}
+                    sx={{ fontSize: '0.65rem', py: 0.8, minWidth: 0 }}
+                  >
+                    {g.label}
+                  </ToggleButton>
+                ))}
+              </ToggleButtonGroup>
             </Box>
-          </Box>
-        )}
-      </Box>
-    </Drawer>
+          )}
 
-    <Dialog open={confermaChiudi} onClose={() => setConfermaChiudi(false)} maxWidth="xs" fullWidth>
-      <DialogTitle fontWeight={700}>Modifiche non salvate</DialogTitle>
-      <DialogContent>
-        <Typography variant="body2">Hai modificato l'attività ma non hai salvato. Vuoi uscire senza salvare?</Typography>
-      </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2 }}>
-        <Button onClick={() => setConfermaChiudi(false)}>Continua</Button>
-        <Button variant="contained" color="error" onClick={() => { setConfermaChiudi(false); setIsDirty(false); onChiudi(); }}>
-          Esci senza salvare
-        </Button>
-      </DialogActions>
-    </Dialog>
+          {form.frequenza === 'mensile' && (
+            <Box sx={{ mb: 2 }}>
+              <Typography variant="caption" sx={{ color: 'text.secondary', mb: 1, display: 'block' }}>
+                Quale giorno del mese?
+              </Typography>
+              <TextField
+                type="number"
+                fullWidth
+                size="small"
+                value={form.giornoMese}
+                onChange={(e) =>
+                  aggiorna('giornoMese', Math.min(31, Math.max(1, parseInt(e.target.value) || 1)))
+                }
+                slotProps={{ htmlInput: { min: 1, max: 31, 'aria-label': 'Giorno del mese' } }}
+              />
+            </Box>
+          )}
+
+          {form.frequenza === 'specifica' && (
+            <Box sx={{ mb: 2 }}>
+              <Typography variant="caption" sx={{ color: 'text.secondary', mb: 1, display: 'block' }}>
+                Seleziona la data
+              </Typography>
+              <TextField
+                type="date"
+                fullWidth
+                size="small"
+                value={form.dataSpecifica}
+                onChange={(e) => {
+                  aggiorna('dataSpecifica', e.target.value);
+                  setErrori((p) => ({ ...p, dataSpecifica: '' }));
+                }}
+                slotProps={{ htmlInput: { min: oggiLocale(), 'aria-label': 'Data' } }}
+                error={!!errori.dataSpecifica}
+                helperText={errori.dataSpecifica}
+              />
+            </Box>
+          )}
+
+          {ricorrente && (
+            <Box sx={{ mb: 2 }}>
+              <Typography variant="caption" sx={{ color: 'text.secondary', mb: 1, display: 'block' }}>
+                Data di fine (opzionale) — l'attività smette di comparire dopo questa data
+              </Typography>
+              <TextField
+                type="date"
+                fullWidth
+                size="small"
+                value={form.dataFine}
+                onChange={(e) => aggiorna('dataFine', e.target.value)}
+                slotProps={{ htmlInput: { min: oggiLocale(), 'aria-label': 'Data di fine' } }}
+              />
+            </Box>
+          )}
+
+          <Divider sx={{ mb: 2 }} />
+
+          <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
+            Assegna a
+          </Typography>
+          <ToggleButtonGroup
+            value={form.assegnato}
+            aria-label="Assegna a"
+            exclusive
+            onChange={(e, val) => val && aggiorna('assegnato', val)}
+            fullWidth
+            sx={{ mb: 1, flexWrap: 'wrap' }}
+          >
+            {assegnazioni.map((a) => (
+              <ToggleButton key={a.value} value={a.value} sx={{ fontSize: '0.75rem', py: 1 }}>
+                {a.label}
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+          <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 2 }}>
+            {form.assegnato === A_TURNO && 'Ogni volta che è fatta passa alla persona dopo.'}
+          </Typography>
+
+          <Button
+            fullWidth
+            variant="contained"
+            size="large"
+            onClick={handleSubmit}
+            sx={{ borderRadius: 3, py: 1.5, fontWeight: 700 }}
+          >
+            {attivitaInModifica ? 'Salva modifiche' : 'Aggiungi attività'}
+          </Button>
+
+          {attivitaInModifica && !confermaElimina && (
+            <Button
+              fullWidth
+              variant="text"
+              color="error"
+              onClick={() => setConfermaElimina(true)}
+              sx={{ mt: 1 }}
+            >
+              Elimina attività
+            </Button>
+          )}
+
+          {confermaElimina && (
+            <Box
+              sx={{
+                mt: 2,
+                p: 2,
+                borderRadius: 2,
+                bgcolor: 'error.light',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 1,
+              }}
+            >
+              <Typography variant="body2" sx={{ fontWeight: 700, color: 'error.dark' }}>
+                Sei sicuro di voler eliminare questa attività?
+              </Typography>
+              <Box sx={{ display: 'flex', gap: 1 }}>
+                <Button
+                  fullWidth
+                  variant="outlined"
+                  onClick={() => setConfermaElimina(false)}
+                  sx={{ borderColor: 'error.dark', color: 'error.dark' }}
+                >
+                  Annulla
+                </Button>
+                <Button
+                  fullWidth
+                  variant="contained"
+                  color="error"
+                  onClick={() => {
+                    avvisa('Attività eliminata', eliminaAttivita(attivitaInModifica.id));
+                    onChiudi();
+                  }}
+                >
+                  Elimina
+                </Button>
+              </Box>
+            </Box>
+          )}
+        </Box>
+      </Drawer>
+
+      <Dialog open={confermaChiudi} onClose={() => setConfermaChiudi(false)} maxWidth="xs" fullWidth>
+        <DialogTitle sx={{ fontWeight: 700 }}>Modifiche non salvate</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2">
+            Hai modificato l'attività ma non hai salvato. Vuoi uscire senza salvare?
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={() => setConfermaChiudi(false)}>Continua</Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={() => {
+              setConfermaChiudi(false);
+              setIsDirty(false);
+              onChiudi();
+            }}
+          >
+            Esci senza salvare
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }

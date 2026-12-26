@@ -4,13 +4,13 @@ import { renderConContesti } from '../../utils/testUtils';
 import TaskCard from './TaskCard';
 
 const taskTest = {
-  id: 1,
+  id: 'a',
   titolo: 'Lavare i piatti',
   frequenza: 'giornaliera',
   giornoSettimana: null,
   giornoMese: null,
   dataSpecifica: null,
-  assegnato: 'Riccardo',
+  assegnatoId: 'u_a',
   completato: false,
 };
 
@@ -36,7 +36,7 @@ describe('TaskCard', () => {
   });
 
   test('mostra il bottone modifica anche se task assegnato a entrambi', () => {
-    renderConContesti(<TaskCard task={{ ...taskTest, assegnato: 'entrambi' }} onModifica={() => {}} />);
+    renderConContesti(<TaskCard task={{ ...taskTest, assegnatoId: null }} onModifica={() => {}} />);
     expect(screen.getByRole('button')).toBeInTheDocument();
   });
 });

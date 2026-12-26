@@ -1,5 +1,6 @@
 import React from 'react';
 import { Box, Typography, Button } from '@mui/material';
+import { pulisciFoto } from '../utils/foto';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -20,44 +21,46 @@ class ErrorBoundary extends React.Component {
     const { tentativi } = this.state;
     // Dopo 2 tentativi falliti naviga alla root invece di ri-crashare
     if (tentativi >= 1) {
-      window.location.href = '/';
+      window.location.href = import.meta.env.BASE_URL;
     } else {
       this.setState({ errore: null, tentativi: tentativi + 1 });
     }
   };
 
-  handleReimpostaApp = () => {
+  handleReimpostaApp = async () => {
     // Cancella tutti i dati dell'app e ricarica da zero
-    const chiavi = Object.keys(localStorage).filter(k => k.startsWith('casaapp_'));
-    chiavi.forEach(k => localStorage.removeItem(k));
-    window.location.href = '/';
+    const chiavi = Object.keys(localStorage).filter((k) => k.startsWith('casaapp_'));
+    chiavi.forEach((k) => localStorage.removeItem(k));
+    await pulisciFoto().catch(() => {});
+    window.location.href = import.meta.env.BASE_URL;
   };
 
   render() {
     if (this.state.errore) {
       return (
-        <Box sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          height: '100vh',
-          p: 4,
-          textAlign: 'center',
-          gap: 2,
-        }}>
-          <Typography variant="h2">😕</Typography>
-          <Typography variant="h6" fontWeight={700}>
+        <Box
+          component="main"
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: '100vh',
+            p: 4,
+            textAlign: 'center',
+            gap: 2,
+          }}
+        >
+          <Typography variant="h2" component="div" aria-hidden>
+            😕
+          </Typography>
+          <Typography variant="h6" component="h1" sx={{ fontWeight: 700 }}>
             Qualcosa è andato storto
           </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 320 }}>
+          <Typography variant="body2" sx={{ color: 'text.secondary', maxWidth: 320 }}>
             {this.state.errore.message}
           </Typography>
-          <Button
-            variant="contained"
-            onClick={this.handleRiprova}
-            sx={{ borderRadius: 3, mt: 1 }}
-          >
+          <Button variant="contained" onClick={this.handleRiprova} sx={{ borderRadius: 3, mt: 1 }}>
             {this.state.tentativi >= 1 ? 'Torna alla Home' : 'Riprova'}
           </Button>
           <Button
@@ -69,7 +72,7 @@ class ErrorBoundary extends React.Component {
           >
             Reimposta dati app
           </Button>
-          <Typography variant="caption" color="text.disabled">
+          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
             "Reimposta dati" cancella tutti i dati salvati e ricomincia da capo
           </Typography>
         </Box>

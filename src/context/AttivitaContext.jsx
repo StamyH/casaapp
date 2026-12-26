@@ -1,130 +1,78 @@
-import React, { createContext, useContext, useEffect } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { oggiLocale, formatoData } from '../utils/helpers';
+import { completamentoDel, diTurno, oggiLocale } from '../utils/helpers';
+import { useApp } from './AppContext';
 
 const AttivitaContext = createContext();
 
-function inizioSettimana(date) {
-  const inizio = new Date(date);
-  inizio.setDate(inizio.getDate() - (inizio.getDay() || 7) + 1);
-  return formatoData(inizio);
-}
-
-function attivitaIniziali() {
-  const dataFutura = new Date(); dataFutura.setMonth(dataFutura.getMonth() + 1);
-  const traUnMese = formatoData(dataFutura);
-
-  let nomeA = 'Utente 1', nomeB = 'Utente 2';
-  try {
-    const utenti = JSON.parse(localStorage.getItem('casaapp_utenti') || '[]');
-    if (utenti[0]?.nome) nomeA = utenti[0].nome;
-    if (utenti[1]?.nome) nomeB = utenti[1].nome;
-  } catch {}
-
-  return [
-    { id: 1, titolo: 'Lavare i piatti', frequenza: 'giornaliera', giornoSettimana: null, giornoMese: null, dataSpecifica: null, assegnato: nomeA, completato: false },
-    { id: 2, titolo: 'Portare la spazzatura', frequenza: 'settimanale', giornoSettimana: 1, giornoMese: null, dataSpecifica: null, assegnato: nomeB, completato: false },
-    { id: 3, titolo: 'Pulire il bagno', frequenza: 'settimanale', giornoSettimana: 6, giornoMese: null, dataSpecifica: null, assegnato: 'entrambi', completato: false },
-    { id: 4, titolo: 'Pagare affitto', frequenza: 'mensile', giornoSettimana: null, giornoMese: 1, dataSpecifica: null, assegnato: nomeA, completato: false },
-    { id: 5, titolo: 'Controllo caldaia', frequenza: 'specifica', giornoSettimana: null, giornoMese: null, dataSpecifica: traUnMese, assegnato: nomeB, completato: false },
-  ];
-}
-
 export function AttivitaProvider({ children }) {
-  const [attivita, setAttivita] = useLocalStorage('casaapp_attivita', attivitaIniziali);
-  const [storicoCompletamenti, setStoricoCompletamenti] = useLocalStorage('casaapp_storico_attivita', () => []);
+  const { persone } = useApp();
+  const [salvate, setSalvate] = useLocalStorage('casaapp_attivita', () => []);
+  const [storicoCompletamenti, setStorico] = useLocalStorage('casaapp_storico_attivita', () => []);
 
+  // Si aggiorna quando l'app torna in primo piano dopo una notte
+  const [oggi, setOggi] = useState(oggiLocale);
   useEffect(() => {
-    const resetSeNecessario = () => {
-      const oggiStr = oggiLocale();
-      const ultimoReset = localStorage.getItem('casaapp_ultimo_reset');
-      if (ultimoReset === oggiStr) return;
-
-      const oggi = new Date();
-      // Fix UTC bug: parse ultimoReset as local midnight
-      const ultima = ultimoReset ? new Date(ultimoReset + 'T00:00:00') : null;
-
-      const nuovaSettimana = !ultima || inizioSettimana(oggi) !== inizioSettimana(ultima);
-      const nuovoMese = !ultima ||
-        oggi.getMonth() !== ultima.getMonth() ||
-        oggi.getFullYear() !== ultima.getFullYear();
-
-      setAttivita(prev => prev.map(att => {
-        if (!att.completato) return att;
-        if (att.frequenza === 'giornaliera') return { ...att, completato: false, completatoDa: null };
-        if (att.frequenza === 'settimanale' && nuovaSettimana) return { ...att, completato: false, completatoDa: null };
-        if (att.frequenza === 'mensile' && nuovoMese) return { ...att, completato: false, completatoDa: null };
-        return att;
-      }));
-
-      localStorage.setItem('casaapp_ultimo_reset', oggiStr);
+    const seVisibile = () => {
+      if (!document.hidden) setOggi(oggiLocale());
     };
+    document.addEventListener('visibilitychange', seVisibile);
+    return () => document.removeEventListener('visibilitychange', seVisibile);
+  }, []);
 
-    resetSeNecessario();
+  // Con lo stato di oggi: la spunta sta solo nello storico
+  const attivita = useMemo(
+    () =>
+      salvate.map((a) => {
+        const fatta = completamentoDel(a, storicoCompletamenti, oggi);
+        return {
+          ...a,
+          ...(a.aTurno && { assegnatoId: diTurno(a, storicoCompletamenti, persone, oggi) }),
+          completato: !!fatta,
+          completatoDaId: fatta?.utenteId ?? null,
+        };
+      }),
+    [salvate, storicoCompletamenti, persone, oggi],
+  );
 
-    // Riesegui il reset anche quando l'app torna in primo piano dopo una notte
-    const handleVisibility = () => { if (!document.hidden) resetSeNecessario(); };
-    document.addEventListener('visibilitychange', handleVisibility);
-    return () => document.removeEventListener('visibilitychange', handleVisibility);
-  }, [setAttivita]);
+  const aggiungiAttivita = (nuova) => setSalvate((prev) => [...prev, { ...nuova, id: crypto.randomUUID() }]);
 
-  const aggiungiAttivita = (nuovaAttivita) => {
-    setAttivita(prev => [...prev, { ...nuovaAttivita, id: crypto.randomUUID(), completato: false }]);
+  const toggleAttivita = (id, utenteId) => {
+    const data = oggiLocale();
+    setOggi(data);
+    const task = salvate.find((a) => a.id === id);
+    if (!task) return;
+    setStorico((prev) => {
+      const fatta = completamentoDel(task, prev, data);
+      if (fatta) return prev.filter((c) => c.id !== fatta.id);
+      return [
+        ...prev,
+        { id: crypto.randomUUID(), taskId: id, titolo: task.titolo, utenteId: utenteId ?? null, data },
+      ];
+    });
   };
 
-  const toggleAttivita = (id, utente) => {
-    const att = attivita.find(a => a.id === id);
-    if (!att) return;
-
-    const nuovoStato = !att.completato;
-    const oggi = oggiLocale();
-
-    setAttivita(prev =>
-      prev.map(a => a.id === id
-        ? { ...a, completato: nuovoStato, completatoDa: nuovoStato ? utente : null }
-        : a
-      )
-    );
-
-    if (nuovoStato) {
-      setStoricoCompletamenti(prev => [...prev, {
-        id: crypto.randomUUID(),
-        taskId: id,
-        taskTitolo: att.titolo,
-        completatoDa: utente || 'sconosciuto',
-        data: oggi,
-      }]);
-    } else {
-      setStoricoCompletamenti(prev => {
-        const idx = [...prev].reverse().findIndex(s => s.taskId === id);
-        if (idx === -1) return prev;
-        return prev.filter((_, i) => i !== prev.length - 1 - idx);
-      });
-    }
-  };
-
+  // Restituisce la funzione che annulla
   const eliminaAttivita = (id) => {
-    setAttivita(prev => prev.filter(a => a.id !== id));
+    const tolta = salvate.find((a) => a.id === id);
+    setSalvate((prev) => prev.filter((a) => a.id !== id));
+    return () => setSalvate((prev) => [...prev, tolta]);
   };
 
-  const modificaAttivita = (id, datiAggiornati) => {
-    setAttivita(prev => prev.map(a => a.id === id ? { ...a, ...datiAggiornati } : a));
-  };
-
-  const aggiornaRiferimentiUtente = (vecchioNome, nuovoNome) => {
-    setAttivita(prev => prev.map(a => ({
-      ...a,
-      assegnato: a.assegnato === vecchioNome ? nuovoNome : a.assegnato,
-      completatoDa: a.completatoDa === vecchioNome ? nuovoNome : a.completatoDa,
-    })));
-    setStoricoCompletamenti(prev => prev.map(s => ({
-      ...s,
-      completatoDa: s.completatoDa === vecchioNome ? nuovoNome : s.completatoDa,
-    })));
-  };
+  const modificaAttivita = (id, dati) =>
+    setSalvate((prev) => prev.map((a) => (a.id === id ? { ...a, ...dati } : a)));
 
   return (
-    <AttivitaContext.Provider value={{ attivita, storicoCompletamenti, aggiungiAttivita, toggleAttivita, eliminaAttivita, modificaAttivita, aggiornaRiferimentiUtente }}>
+    <AttivitaContext.Provider
+      value={{
+        attivita,
+        storicoCompletamenti,
+        aggiungiAttivita,
+        toggleAttivita,
+        eliminaAttivita,
+        modificaAttivita,
+      }}
+    >
       {children}
     </AttivitaContext.Provider>
   );

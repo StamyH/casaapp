@@ -1,17 +1,16 @@
 import React, { useState } from 'react';
-import { Box, Typography, Avatar, TextField, Button, InputAdornment } from '@mui/material';
+import { Box, Typography, TextField, Button, InputAdornment } from '@mui/material';
 import { useApp } from '../context/AppContext';
-import { useSpese } from '../context/SpeseContext';
-import { useAttivita } from '../context/AttivitaContext';
+import { NOME_DOPPIO } from '../utils/helpers';
+import AvatarPersona from '../components/AvatarPersona';
 
 const MAX_NOME = 20;
 
 function ImpostazioniProfilo() {
   const { utenteAttivo, modificaUtente } = useApp();
-  const { aggiornaRiferimentiUtente: aggiornaSpese } = useSpese();
-  const { aggiornaRiferimentiUtente: aggiornaAttivita } = useAttivita();
 
   const [nome, setNome] = useState(utenteAttivo?.nome || '');
+  const [errore, setErrore] = useState('');
   const [salvato, setSalvato] = useState(false);
 
   const nomeCambiato = nome.trim() !== utenteAttivo?.nome && nome.trim().length > 0;
@@ -19,40 +18,49 @@ function ImpostazioniProfilo() {
   const salva = () => {
     const nuovoNome = nome.trim();
     if (!nuovoNome || nuovoNome === utenteAttivo?.nome) return;
-    const vecchioNome = utenteAttivo.nome;
-    modificaUtente(utenteAttivo.id, { nome: nuovoNome });
-    aggiornaSpese(vecchioNome, nuovoNome);
-    aggiornaAttivita(vecchioNome, nuovoNome);
+    if (!modificaUtente(utenteAttivo.id, { nome: nuovoNome })) {
+      setErrore(NOME_DOPPIO);
+      return;
+    }
     setSalvato(true);
     setTimeout(() => setSalvato(false), 2000);
   };
 
   return (
     <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 3 }}>
-
       <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-        <Avatar sx={{ width: 80, height: 80, bgcolor: utenteAttivo?.coloreAvatar, fontSize: '2rem', fontWeight: 700 }}>
-          {nome.trim()[0] || utenteAttivo?.nome?.[0]}
-        </Avatar>
+        <AvatarPersona persona={utenteAttivo} size={80} />
       </Box>
 
       <Box>
-        <Typography variant="subtitle2" fontWeight={700} mb={1}>Nome</Typography>
+        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
+          Nome
+        </Typography>
         <TextField
           fullWidth
           size="small"
           value={nome}
-          onChange={e => { if (e.target.value.length <= MAX_NOME) setNome(e.target.value); }}
-          onKeyDown={e => e.key === 'Enter' && nomeCambiato && salva()}
-          inputProps={{ maxLength: MAX_NOME }}
-          InputProps={{
-            endAdornment: (
-              <InputAdornment position="end">
-                <Typography variant="caption" color={nome.length >= MAX_NOME ? 'error' : 'text.disabled'}>
-                  {nome.length}/{MAX_NOME}
-                </Typography>
-              </InputAdornment>
-            ),
+          onChange={(e) => {
+            if (e.target.value.length <= MAX_NOME) setNome(e.target.value);
+            setErrore('');
+          }}
+          error={!!errore}
+          helperText={errore}
+          onKeyDown={(e) => e.key === 'Enter' && nomeCambiato && salva()}
+          slotProps={{
+            htmlInput: { maxLength: MAX_NOME, 'aria-label': 'Nome' },
+            input: {
+              endAdornment: (
+                <InputAdornment position="end">
+                  <Typography
+                    variant="caption"
+                    sx={{ color: nome.length >= MAX_NOME ? 'error.main' : 'text.secondary' }}
+                  >
+                    {nome.length}/{MAX_NOME}
+                  </Typography>
+                </InputAdornment>
+              ),
+            },
           }}
         />
         <Button
@@ -65,10 +73,9 @@ function ImpostazioniProfilo() {
         </Button>
       </Box>
 
-      <Typography variant="caption" color="text.secondary">
+      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         Per cambiare il colore del tuo avatar vai su Tema.
       </Typography>
-
     </Box>
   );
 }

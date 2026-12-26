@@ -20,15 +20,18 @@ function ImpostazioniCasa() {
 
   return (
     <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
         Questo nome appare nella schermata di benvenuto e nelle impostazioni.
       </Typography>
       <TextField
         label="Nome della casa"
         fullWidth
         value={nomeCasa}
-        onChange={e => { setNomeCasa(e.target.value); setErrore(''); }}
-        placeholder="es. Casa Riccardo & Federico"
+        onChange={(e) => {
+          setNomeCasa(e.target.value);
+          setErrore('');
+        }}
+        placeholder="es. Casa Anna & Bruno"
         error={!!errore}
         helperText={errore}
       />
