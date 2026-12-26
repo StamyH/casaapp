@@ -36,7 +36,7 @@ test('senza rete si apre dopo una sola visita', async ({ page, context, apri, br
   await expect(page.getByText('Filtri e ordinamento')).toBeVisible();
 });
 
-test('dalla schermata di errore si torna dentro l’app', async ({ page, apri }) => {
+test('dalla schermata di errore si torna dentro l’app', { tag: '@errori' }, async ({ page, apri }) => {
   await apri(ROVINATI);
   await page.getByRole('button', { name: 'Riprova' }).click();
   await page.getByRole('button', { name: 'Torna alla Home' }).click();

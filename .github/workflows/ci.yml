@@ -5,6 +5,9 @@ on:
   pull_request:
     branches: [main]
   workflow_call:
+  # Ogni lunedì, anche senza modifiche: trova le dipendenze diventate pericolose
+  schedule:
+    - cron: '23 5 * * 1'
 
 permissions:
   contents: read
@@ -12,9 +15,10 @@ permissions:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -25,15 +29,16 @@ jobs:
       - run: npm run test:coverage
       - run: npm run build
       - run: npx -y @lhci/cli@0.18 autorun
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: build
 
   dispositivi:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm

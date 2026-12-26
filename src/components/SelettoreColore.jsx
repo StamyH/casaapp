@@ -1,5 +1,6 @@
 import React from 'react';
 import { Box, ButtonBase, Typography } from '@mui/material';
+import { useApp } from '../context/AppContext';
 import { COLORI_TEMA } from '../tema';
 
 // I colori degli altri si vedono ma non si possono scegliere
@@ -38,4 +39,27 @@ function SelettoreColore({ titolo, scelto, occupati = [], onScegli }) {
   );
 }
 
-export default SelettoreColore;
+export function ColoreApp({ titolo }) {
+  const { utenteAttivo, modificaUtente } = useApp();
+  return (
+    <SelettoreColore
+      titolo={titolo}
+      scelto={utenteAttivo.coloreApp}
+      onScegli={(c) =>
+        modificaUtente(utenteAttivo.id, { coloreApp: c.valore, coloreSecondario: c.secondario })
+      }
+    />
+  );
+}
+
+export function ColoreAvatar({ titolo }) {
+  const { utenteAttivo, utenti, modificaUtente } = useApp();
+  return (
+    <SelettoreColore
+      titolo={titolo}
+      scelto={utenteAttivo.coloreAvatar}
+      occupati={utenti.filter((u) => u.id !== utenteAttivo.id).map((u) => u.coloreAvatar)}
+      onScegli={(c) => modificaUtente(utenteAttivo.id, { coloreAvatar: c.valore })}
+    />
+  );
+}

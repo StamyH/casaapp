@@ -5,13 +5,17 @@ import {
   calcolaQuote,
   completamentoDel,
   diTurno,
+  etichettaData,
   formattaData,
   formattaImporto,
   getAttivitaPerData,
   haContiAperti,
   isSaldo,
   periodo,
+  prossime,
   raggruppaPerMese,
+  settimanaDi,
+  settimaneDelMese,
 } from './helpers';
 
 const PERSONE = ['a', 'b', 'c'].map((id) => ({ id, nome: id.toUpperCase() }));
@@ -213,4 +217,36 @@ describe('diTurno', () => {
     expect(tocca([fatta('b', '2026-12-24')], senzaB)).toBe('c');
     expect(tocca([fatta('a', '2026-12-24')], senzaB)).toBe('c');
   });
+});
+
+test('la settimana comincia dal giorno scelto, anche a cavallo dell’anno', () => {
+  expect(settimanaDi('2026-12-31')).toEqual([
+    '2026-12-28',
+    '2026-12-29',
+    '2026-12-30',
+    '2026-12-31',
+    '2027-01-01',
+    '2027-01-02',
+    '2027-01-03',
+  ]);
+  expect(settimanaDi('2026-12-31', 0)[0]).toBe('2026-12-27');
+});
+
+test('il calendario mostra solo settimane intere che toccano il mese', () => {
+  const dicembre = settimaneDelMese('2026-12');
+  expect([dicembre.length, dicembre[0], dicembre.at(-1)]).toEqual([35, '2026-11-30', '2027-01-03']);
+  expect(settimaneDelMese('2026-08')).toHaveLength(42); // il 31 è lunedì
+  expect(settimaneDelMese('2027-02')).toHaveLength(28); // comincia di lunedì
+});
+
+test('le prossime attività: tre, in ordine, senza quelle di oggi', () => {
+  const task = (id, giornoMese) => ({ id, frequenza: 'mensile', giornoMese });
+  const passata = { id: 'x', frequenza: 'specifica', dataSpecifica: '2026-12-01' };
+  const attivita = [task('a', 20), task('b', 14), task('c', 15), task('d', 16), task('e', 31), passata];
+  const trovate = prossime(attivita, '2026-12-15');
+  expect(trovate.map((t) => [t.id, etichettaData(t.data, '2026-12-15')])).toEqual([
+    ['d', 'domani'],
+    ['a', 'dom'],
+    ['e', '31 dic'],
+  ]);
 });

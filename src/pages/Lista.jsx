@@ -78,7 +78,7 @@ function Lista() {
       </Box>
 
       {daPrendere.length > 0 ? (
-        <Card variant="outlined" component="ul" sx={{ m: 0, p: 1, listStyle: 'none' }}>
+        <Card component="ul" sx={{ borderRadius: 1, m: 0, p: 1, listStyle: 'none' }}>
           {righe(daPrendere)}
         </Card>
       ) : (

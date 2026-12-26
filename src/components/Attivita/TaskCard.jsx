@@ -1,162 +1,136 @@
 import React, { useRef } from 'react';
-import { Card, CardContent, Box, Typography, Chip, IconButton, Checkbox } from '@mui/material';
+import { Box, Card, CardContent, Checkbox, Chip, IconButton, Typography } from '@mui/material';
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import { useApp } from '../../context/AppContext';
 import { useAttivita } from '../../context/AttivitaContext';
-import { oggiLocale } from '../../utils/helpers';
+import { COLORI_FREQUENZA, COLORI_PRIORITA, entrata, leggibile } from '../../tema';
+import { formattaData, GIORNI, inRitardo, oggiLocale } from '../../utils/helpers';
 import AvatarPersona from '../AvatarPersona';
-import { COLORI_FREQUENZA, COLORI_PRIORITA, leggibile } from '../../tema';
+import Riga from '../Riga';
 
-function TaskCard({ task, onModifica, animIndex = 0 }) {
-  const { utenteAttivo, utenti, persona } = useApp();
+function Dettagli({ task, scaduta }) {
+  const { persona } = useApp();
+  const quando = {
+    settimanale: task.giornoSettimana != null && `ogni ${GIORNI[task.giornoSettimana]}`,
+    mensile: task.giornoMese && `ogni ${task.giornoMese}° del mese`,
+    specifica: task.dataSpecifica && formattaData(task.dataSpecifica),
+  };
+  const voci = [
+    { label: task.aTurno && `🔄 tocca a ${persona(task.assegnatoId).nome}` },
+    { label: quando[task.frequenza], sx: scaduta && { bgcolor: 'error.light', color: 'error.dark' } },
+    { label: scaduta && '⚠️ In ritardo', color: 'error' },
+    {
+      label: task.dataFine && `fino al ${formattaData(task.dataFine, { day: '2-digit', month: 'short' })}`,
+      sx: { color: 'text.secondary' },
+    },
+  ].filter((v) => v.label);
+  if (voci.length === 0) return null;
+  return (
+    <Riga sx={{ mt: 0.5, flexWrap: 'wrap' }}>
+      {voci.map(({ sx, ...voce }) => (
+        <Chip key={voce.label} size="small" {...voce} sx={{ fontSize: '0.7rem', ...sx }} />
+      ))}
+    </Riga>
+  );
+}
+
+function Spunta({ task }) {
+  const { utenteAttivo } = useApp();
   const { toggleAttivita } = useAttivita();
-  const priorita = COLORI_PRIORITA[task.priorita];
-  const inRitardo =
-    task.frequenza === 'specifica' &&
-    task.dataSpecifica &&
-    task.dataSpecifica < oggiLocale() &&
-    !task.completato;
-  const checkboxRef = useRef(null);
+  const casella = useRef(null);
 
-  const handleToggle = () => {
-    /* Lancia il bounce sull'icona del checkbox */
-    const el = checkboxRef.current?.querySelector('svg');
-    if (el) {
-      el.classList.remove('check-bounce');
-      void el.offsetWidth; /* reflow per resettare l'animazione */
-      el.classList.add('check-bounce');
-    }
+  const cambia = () => {
+    const icona = casella.current.querySelector('svg');
+    icona.classList.remove('check-bounce');
+    void icona.offsetWidth; // così l'animazione riparte
+    icona.classList.add('check-bounce');
     toggleAttivita(task.id, utenteAttivo?.id);
   };
 
   return (
+    <Checkbox
+      ref={casella}
+      checked={task.completato}
+      slotProps={{ input: { 'aria-label': task.titolo } }}
+      onChange={cambia}
+      sx={{
+        color: (t) => leggibile(COLORI_FREQUENZA[task.frequenza], t.palette.mode),
+        '&.Mui-checked': { color: 'success.main' },
+        p: 0.5,
+        flexShrink: 0,
+        '& .MuiSvgIcon-root': { transition: 'color 280ms var(--ease-out)' },
+      }}
+    />
+  );
+}
+
+// Il bordo dice se è in ritardo, fatta o quanto è urgente
+function bordo(task, scaduta) {
+  if (task.completato) return { borderColor: 'success.light' };
+  const colore = COLORI_PRIORITA[scaduta ? 'alta' : task.priorita];
+  return {
+    ...(scaduta && { borderColor: 'error.light' }),
+    ...(colore && { borderLeft: `4px solid ${colore}` }),
+  };
+}
+
+function TaskCard({ task, onModifica, animIndex = 0 }) {
+  const { utenti, persona } = useApp();
+  const scaduta = inRitardo(task, oggiLocale());
+  const { completato } = task;
+
+  return (
     <Card
-      elevation={0}
       sx={{
         mb: 1.5,
-        borderRadius: 3,
-        border: '1px solid',
-        borderColor: inRitardo ? 'error.light' : task.completato ? 'success.light' : 'divider',
-        borderLeft: inRitardo
-          ? `4px solid ${COLORI_PRIORITA.alta}`
-          : priorita && !task.completato
-            ? `4px solid ${priorita}`
-            : undefined,
-        transform: task.completato ? 'scale(0.98)' : 'scale(1)',
-        transition: 'transform 380ms var(--spring)',
-        '&:hover': { boxShadow: task.completato ? 0 : 2 },
-        animationName: 'itemEnter',
-        animationDuration: 'var(--dur-md)',
-        animationTimingFunction: 'var(--spring-gentle)',
-        animationFillMode: 'both',
-        animationDelay: `${Math.min(animIndex, 7) * 40}ms`,
-        willChange: 'transform, opacity',
+        ...bordo(task, scaduta),
+        '&:hover': { boxShadow: completato ? 0 : 2 },
+        ...entrata(Math.min(animIndex, 7) * 40),
       }}
     >
       <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Checkbox
-            ref={checkboxRef}
-            checked={task.completato}
-            slotProps={{ input: { 'aria-label': task.titolo } }}
-            onChange={handleToggle}
-            sx={{
-              color: (t) => leggibile(COLORI_FREQUENZA[task.frequenza], t.palette.mode),
-              '&.Mui-checked': { color: 'success.main' },
-              p: 0.5,
-              flexShrink: 0,
-              '& .MuiSvgIcon-root': { transition: 'color 280ms var(--ease-out)' },
-            }}
-          />
-
+        <Riga sx={{ gap: 1.5 }}>
+          <Spunta task={task} />
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            {/* Riga principale: avatar + titolo (affianco, non sotto) */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-              {!task.assegnatoId ? (
-                <Box sx={{ display: 'flex', gap: '2px', flexShrink: 0 }}>
+            <Riga sx={{ gap: 0.75 }}>
+              {task.assegnatoId ? (
+                <AvatarPersona persona={persona(task.assegnatoId)} size={20} parlante />
+              ) : (
+                <Riga sx={{ gap: '2px', flexShrink: 0 }}>
                   {utenti.map((u) => (
                     <AvatarPersona key={u.id} persona={u} size={18} parlante />
                   ))}
-                </Box>
-              ) : (
-                <AvatarPersona persona={persona(task.assegnatoId)} size={20} parlante />
+                </Riga>
               )}
               <Typography
                 noWrap
                 sx={{
                   fontWeight: 600,
-                  textDecoration: task.completato ? 'line-through' : 'none',
-                  color: task.completato ? 'text.secondary' : 'text.primary',
-                  /* font-size non è GPU-accelerated: la omettiamo dalla transition */
                   transition: 'color 300ms var(--ease-out)',
+                  ...(completato && { textDecoration: 'line-through', color: 'text.secondary' }),
                 }}
               >
                 {task.titolo}
               </Typography>
-              {priorita && task.priorita === 'alta' && !task.completato && (
-                <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: priorita, flexShrink: 0 }} />
+              {task.priorita === 'alta' && !completato && (
+                <Box
+                  sx={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: '50%',
+                    bgcolor: COLORI_PRIORITA.alta,
+                    flexShrink: 0,
+                  }}
+                />
               )}
-            </Box>
-
-            {/* Info aggiuntiva: chips solo quando non completata */}
-            {!task.completato && (
-              <Box sx={{ display: 'flex', gap: 1, mt: 0.5, flexWrap: 'wrap', alignItems: 'center' }}>
-                {task.aTurno && (
-                  <Chip
-                    label={`🔄 tocca a ${persona(task.assegnatoId).nome}`}
-                    size="small"
-                    sx={{ fontSize: '0.7rem' }}
-                  />
-                )}
-                {task.frequenza === 'settimanale' && task.giornoSettimana !== null && (
-                  <Chip
-                    label={`ogni ${['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'][task.giornoSettimana]}`}
-                    size="small"
-                    sx={{ fontSize: '0.7rem' }}
-                  />
-                )}
-                {task.frequenza === 'mensile' && task.giornoMese && (
-                  <Chip
-                    label={`ogni ${task.giornoMese}° del mese`}
-                    size="small"
-                    sx={{ fontSize: '0.7rem' }}
-                  />
-                )}
-                {task.frequenza === 'specifica' && task.dataSpecifica && (
-                  <Chip
-                    label={new Date(task.dataSpecifica + 'T00:00:00').toLocaleDateString('it-IT', {
-                      day: '2-digit',
-                      month: 'short',
-                      year: 'numeric',
-                    })}
-                    size="small"
-                    sx={{
-                      fontSize: '0.7rem',
-                      ...(inRitardo && { bgcolor: 'error.light', color: 'error.dark' }),
-                    }}
-                  />
-                )}
-                {inRitardo && (
-                  <Chip label="⚠️ In ritardo" size="small" color="error" sx={{ fontSize: '0.7rem' }} />
-                )}
-                {task.dataFine && (
-                  <Chip
-                    label={`fino al ${new Date(task.dataFine + 'T00:00:00').toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })}`}
-                    size="small"
-                    sx={{ fontSize: '0.7rem', color: 'text.secondary' }}
-                  />
-                )}
-              </Box>
-            )}
-
-            {/* "Fatto da" mini-testo quando completata */}
-            {task.completato && task.completatoDaId && (
+            </Riga>
+            {!completato && <Dettagli task={task} scaduta={scaduta} />}
+            {task.completatoDaId && (
               <Typography variant="caption" sx={{ color: 'success.main', fontWeight: 600 }}>
                 ✓ {persona(task.completatoDaId).nome}
               </Typography>
             )}
           </Box>
-
           <IconButton
             size="small"
             aria-label={`Modifica ${task.titolo}`}
@@ -165,7 +139,7 @@ function TaskCard({ task, onModifica, animIndex = 0 }) {
           >
             <EditRoundedIcon fontSize="small" />
           </IconButton>
-        </Box>
+        </Riga>
       </CardContent>
     </Card>
   );

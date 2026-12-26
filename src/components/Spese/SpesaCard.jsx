@@ -1,13 +1,14 @@
 import React from 'react';
-import { Card, CardContent, Box, Typography, Chip, IconButton } from '@mui/material';
+import { Box, Card, CardContent, Chip, IconButton, Typography } from '@mui/material';
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
-import RepeatRoundedIcon from '@mui/icons-material/RepeatRounded';
 import HandshakeRoundedIcon from '@mui/icons-material/HandshakeRounded';
-import { formattaImporto, formattaData, calcolaQuote, isSaldo } from '../../utils/helpers';
-import { useApp } from '../../context/AppContext';
-import { useImpostazioni } from '../../context/ImpostazioniContext';
-import { COLORI_CATEGORIE, leggibile } from '../../tema';
 import PhotoCameraRoundedIcon from '@mui/icons-material/PhotoCameraRounded';
+import RepeatRoundedIcon from '@mui/icons-material/RepeatRounded';
+import { useApp } from '../../context/AppContext';
+import { ICONA_BASE, useCategorie } from '../../hooks/useCategorie';
+import { COLORI_CATEGORIE, entrata, leggibile } from '../../tema';
+import { calcolaQuote, formattaData, formattaImporto, isSaldo } from '../../utils/helpers';
+import Riga from '../Riga';
 
 const DIVISIONE_LABEL = {
   metà: 'Metà/Metà',
@@ -15,176 +16,121 @@ const DIVISIONE_LABEL = {
   tutto_altro: 'Tutto suo',
   percentuale: 'Personalizzata',
 };
+const SIMBOLO = { fontSize: '0.9rem', color: 'text.secondary', flexShrink: 0 };
 
-function SpesaCard({ spesa, onModifica, animIndex = 0 }) {
-  const { persona } = useApp();
-  const { impostazioni } = useImpostazioni();
-  const idx = impostazioni.categorie.findIndex((c) => c.nome === spesa.categoria);
-  const catObj = impostazioni.categorie[idx] || { nome: spesa.categoria, icona: '📦' };
-  const colore = COLORI_CATEGORIE[idx >= 0 ? idx % COLORI_CATEGORIE.length : COLORI_CATEGORIE.length - 1];
-
-  const altriId = spesa.partecipantiId.filter((id) => id !== spesa.pagatoreId);
-  const quote = calcolaQuote(spesa);
-
-  if (isSaldo(spesa)) {
-    return (
-      <Card
-        elevation={0}
-        sx={{
-          mb: 2,
-          borderRadius: 3,
-          border: '1px dashed',
-          borderColor: 'success.main',
-          animationName: 'itemEnter',
-          animationDuration: 'var(--dur-md)',
-          animationTimingFunction: 'var(--spring-gentle)',
-          animationFillMode: 'both',
-          animationDelay: `${Math.min(animIndex, 6) * 45}ms`,
-          willChange: 'transform, opacity',
-        }}
-      >
-        <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <Box
-              sx={{
-                width: 44,
-                height: 44,
-                borderRadius: 2,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                bgcolor: 'success.light',
-                flexShrink: 0,
-              }}
-            >
-              <HandshakeRoundedIcon sx={{ color: 'success.dark' }} />
-            </Box>
-            <Box sx={{ flex: 1 }}>
-              <Typography sx={{ fontWeight: 600, color: 'success.dark' }}>Saldo debito</Typography>
-              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                {persona(spesa.pagatoreId).nome} → {persona(altriId[0]).nome} · {formattaData(spesa.data)}
-              </Typography>
-            </Box>
-            <Typography sx={{ fontWeight: 700, color: 'success.dark' }}>
-              {formattaImporto(spesa.centesimi)}
-            </Typography>
-            <IconButton
-              size="small"
-              aria-label={`Modifica ${spesa.descrizione}`}
-              onClick={() => onModifica(spesa)}
-              sx={{ color: 'text.secondary', flexShrink: 0 }}
-            >
-              <EditRoundedIcon fontSize="small" />
-            </IconButton>
-          </Box>
-        </CardContent>
-      </Card>
-    );
-  }
-
+// Riquadro con l'icona, contenuto, "Modifica"
+function Scheda({ spesa, onModifica, animIndex, icona, sfondo, sx, coloreModifica, children }) {
   return (
-    <Card
-      elevation={0}
-      sx={{
-        mb: 2,
-        borderRadius: 3,
-        border: '1px solid',
-        borderColor: 'divider',
-        transition: 'box-shadow 220ms var(--ease-out)',
-        '&:hover': { boxShadow: 3 },
-        animationName: 'itemEnter',
-        animationDuration: 'var(--dur-md)',
-        animationTimingFunction: 'var(--spring-gentle)',
-        animationFillMode: 'both',
-        animationDelay: `${Math.min(animIndex, 6) * 45}ms`,
-        willChange: 'transform, opacity',
-      }}
-    >
+    <Card sx={{ mb: 2, ...entrata(Math.min(animIndex, 6) * 45), ...sx }}>
       <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
-        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
-          <Box
+        <Riga sx={{ gap: 2, alignItems: isSaldo(spesa) ? 'center' : 'flex-start' }}>
+          <Riga
             sx={{
               width: 44,
               height: 44,
               borderRadius: 2,
-              display: 'flex',
-              alignItems: 'center',
               justifyContent: 'center',
               fontSize: '1.4rem',
-              bgcolor: `${colore}20`,
+              bgcolor: sfondo,
               flexShrink: 0,
             }}
           >
-            {catObj.icona}
-          </Box>
-
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}>
-                <Typography noWrap sx={{ fontWeight: 600 }}>
-                  {spesa.descrizione}
-                </Typography>
-                {spesa.foto && (
-                  <PhotoCameraRoundedIcon
-                    titleAccess="Con foto"
-                    sx={{ fontSize: '0.9rem', color: 'text.secondary', flexShrink: 0 }}
-                  />
-                )}
-                {spesa.ricorrente && (
-                  <RepeatRoundedIcon
-                    titleAccess="Ricorrente"
-                    sx={{ fontSize: '0.9rem', color: 'text.secondary', flexShrink: 0 }}
-                  />
-                )}
-              </Box>
-              <Typography sx={{ fontWeight: 700, color: 'text.primary', ml: 1, flexShrink: 0 }}>
-                {formattaImporto(spesa.centesimi)}
-              </Typography>
-            </Box>
-
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                Pagato da <strong>{persona(spesa.pagatoreId).nome}</strong>
-              </Typography>
-              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                ·
-              </Typography>
-              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                {formattaData(spesa.data)}
-              </Typography>
-            </Box>
-
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1, flexWrap: 'wrap' }}>
-              <Chip
-                label={altriId.length > 1 ? 'Parti uguali' : DIVISIONE_LABEL[spesa.divisione] || 'Metà/Metà'}
-                size="small"
-                sx={{
-                  bgcolor: `${colore}15`,
-                  color: (t) => leggibile(colore, t.palette.mode),
-                  fontWeight: 600,
-                }}
-              />
-              {altriId.length > 0 && (
-                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                  {[spesa.pagatoreId, ...altriId]
-                    .map((id) => `${persona(id).nome}: ${formattaImporto(quote[id])}`)
-                    .join(' · ')}
-                </Typography>
-              )}
-            </Box>
-          </Box>
-
+            {icona}
+          </Riga>
+          {children}
           <IconButton
             size="small"
             aria-label={`Modifica ${spesa.descrizione}`}
             onClick={() => onModifica(spesa)}
-            sx={{ color: 'primary.main', flexShrink: 0 }}
+            sx={{ color: coloreModifica, flexShrink: 0 }}
           >
             <EditRoundedIcon fontSize="small" />
           </IconButton>
-        </Box>
+        </Riga>
       </CardContent>
     </Card>
+  );
+}
+
+function SaldoCard({ spesa, ...props }) {
+  const { persona } = useApp();
+  const creditore = spesa.partecipantiId.find((id) => id !== spesa.pagatoreId);
+  return (
+    <Scheda
+      spesa={spesa}
+      icona={<HandshakeRoundedIcon sx={{ color: 'success.dark' }} />}
+      sfondo="success.light"
+      sx={{ borderStyle: 'dashed', borderColor: 'success.main' }}
+      coloreModifica="text.secondary"
+      {...props}
+    >
+      <Box sx={{ flex: 1 }}>
+        <Typography sx={{ fontWeight: 600, color: 'success.dark' }}>Saldo debito</Typography>
+        <Typography variant="caption" color="textSecondary">
+          {persona(spesa.pagatoreId).nome} → {persona(creditore).nome} · {formattaData(spesa.data)}
+        </Typography>
+      </Box>
+      <Typography sx={{ fontWeight: 700, color: 'success.dark' }}>
+        {formattaImporto(spesa.centesimi)}
+      </Typography>
+    </Scheda>
+  );
+}
+
+function SpesaCard({ spesa, animIndex = 0, ...props }) {
+  const { persona } = useApp();
+  const { categorie } = useCategorie();
+  if (isSaldo(spesa)) return <SaldoCard spesa={spesa} animIndex={animIndex} {...props} />;
+
+  const posto = categorie.findIndex((c) => c.nome === spesa.categoria);
+  const colore = COLORI_CATEGORIE.at(posto < 0 ? -1 : posto % COLORI_CATEGORIE.length);
+  const quote = calcolaQuote(spesa);
+  const divisa = spesa.partecipantiId.length;
+
+  return (
+    <Scheda
+      spesa={spesa}
+      icona={categorie[posto]?.icona ?? ICONA_BASE}
+      sfondo={`${colore}20`}
+      sx={{ transition: 'box-shadow 220ms var(--ease-out)', '&:hover': { boxShadow: 3 } }}
+      coloreModifica="primary.main"
+      animIndex={animIndex}
+      {...props}
+    >
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Riga larga sx={{ alignItems: 'flex-start' }}>
+          <Riga sx={{ gap: 0.75, minWidth: 0 }}>
+            <Typography noWrap sx={{ fontWeight: 600 }}>
+              {spesa.descrizione}
+            </Typography>
+            {spesa.foto && <PhotoCameraRoundedIcon titleAccess="Con foto" sx={SIMBOLO} />}
+            {spesa.ricorrente && <RepeatRoundedIcon titleAccess="Ricorrente" sx={SIMBOLO} />}
+          </Riga>
+          <Typography sx={{ fontWeight: 700, flexShrink: 0 }}>{formattaImporto(spesa.centesimi)}</Typography>
+        </Riga>
+        <Typography variant="caption" color="textSecondary" component="p" sx={{ mt: 0.5 }}>
+          Pagato da <strong>{persona(spesa.pagatoreId).nome}</strong> · {formattaData(spesa.data)}
+        </Typography>
+        <Riga sx={{ mt: 1, flexWrap: 'wrap' }}>
+          <Chip
+            label={divisa > 2 ? 'Parti uguali' : (DIVISIONE_LABEL[spesa.divisione] ?? DIVISIONE_LABEL.metà)}
+            size="small"
+            sx={{
+              bgcolor: `${colore}15`,
+              color: (t) => leggibile(colore, t.palette.mode),
+              fontWeight: 600,
+            }}
+          />
+          {divisa > 1 && (
+            <Typography variant="caption" color="textSecondary">
+              {spesa.partecipantiId
+                .map((id) => `${persona(id).nome}: ${formattaImporto(quote[id])}`)
+                .join(' · ')}
+            </Typography>
+          )}
+        </Riga>
+      </Box>
+    </Scheda>
   );
 }
 

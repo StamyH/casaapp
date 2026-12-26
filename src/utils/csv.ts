@@ -116,17 +116,20 @@ export function leggiCsv(testo: string, { persone, utenteId, categorie, spese }:
     return ids;
   };
   const attivi = persone.filter((p) => !p.eliminato).map((p) => p.id);
+  // Chi ha pagato e poi gli altri; niente se qualcuno non è in casa
+  const partecipanti = (pagatore: string, divisoCon: string) => {
+    const altri = colonna.divisoCon === -1 ? attivi : trova(divisoCon);
+    const tutti = [pagatore ? trova(pagatore)[0] : utenteId, ...altri];
+    const ids = tutti.filter((id) => id !== undefined);
+    return ids.length === tutti.length ? [...new Set(ids)] : undefined;
+  };
   const lette = righe.map((celle) => {
     const v = (campo: string) => celle[colonna[campo]] ?? '';
     const data = leggiData(v('data'));
     const centesimi = leggiCentesimi(v('importo'));
     if (!data || !centesimi) return null;
-    const pagatore = v('pagatore') ? trova(v('pagatore')) : [utenteId];
-    const altri = colonna.divisoCon === -1 ? attivi : trova(v('divisoCon'));
-    const ids = [pagatore[0], ...altri].filter((id) => id !== undefined);
-    if (ids.length <= altri.length) return undefined; // qualcuno non è in casa
-    const [pagatoreId] = ids;
-    const partecipantiId = [...new Set(ids)];
+    const partecipantiId = partecipanti(v('pagatore'), v('divisoCon'));
+    if (!partecipantiId) return undefined;
     const divisione = DIVISIONI.includes(v('divisione')) ? (v('divisione') as Divisione) : 'equa';
     const percentuale = Number(v('percentuale') || 50);
     return {
@@ -134,7 +137,7 @@ export function leggiCsv(testo: string, { persone, utenteId, categorie, spese }:
       centesimi,
       descrizione: senzaApostrofo(v('descrizione')) || 'Senza descrizione',
       categoria: categorie.find((c) => c.toLowerCase() === v('categoria').toLowerCase()) ?? categorie.at(-1)!,
-      pagatoreId,
+      pagatoreId: partecipantiId[0],
       partecipantiId,
       divisione: partecipantiId.length === 1 ? ('tutto_mio' as const) : divisione,
       percentuale: percentuale >= 0 && percentuale <= 100 ? percentuale : 50,

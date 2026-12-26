@@ -50,7 +50,7 @@ test('testi con HTML restano testo, e i colori non caricano immagini esterne', a
   expect(esterne.map((r) => r.failure()?.errorText).filter((e) => e !== 'csp')).toEqual([]);
 });
 
-test('uno script aggiunto alla pagina non parte', async ({ page, apri }) => {
+test('uno script aggiunto alla pagina non parte', { tag: '@errori' }, async ({ page, apri }) => {
   await apri();
   await page.evaluate(() => {
     const s = document.createElement('script');
@@ -72,7 +72,7 @@ test('le credenziali della sincronizzazione non finiscono nel backup', async ({ 
   expect(file).not.toContain('segreto-123');
 });
 
-test('Reimposta cancella tutti i dati dell’app', async ({ page, apri }) => {
+test('Reimposta cancella tutti i dati dell’app', { tag: '@errori' }, async ({ page, apri }) => {
   await apri(ROVINATI);
   await page.getByRole('button', { name: 'Reimposta dati app' }).click();
   await expect(page.getByText('Chi sei?')).toBeVisible();

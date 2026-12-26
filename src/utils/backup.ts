@@ -13,7 +13,7 @@ const testo = (v: unknown): v is string => typeof v === 'string' && v !== '';
 const testoONullo = (v: unknown) => v === null || testo(v);
 const id = (v: unknown) => testo(v) || Number.isFinite(v); // le prime versioni usavano numeri
 const elenco = (valido: (x: Oggetto) => boolean) => (v: unknown) =>
-  Array.isArray(v) && v.every((x) => x && typeof x === 'object' && valido(x));
+  Array.isArray(v) && v.every((x) => !!x && typeof x === 'object' && valido(x as Oggetto));
 const testi = (v: unknown) => Array.isArray(v) && v.every(testo);
 
 // Date.parse da solo accetta il 30 febbraio
@@ -23,13 +23,11 @@ const data = (v: unknown) =>
   !Number.isNaN(Date.parse(v)) &&
   new Date(v).toISOString().startsWith(v);
 
-const immagine = (v: unknown) => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(v));
+const immagine = (v: unknown) => testo(v) && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v);
+const colore = (v: unknown) => v === undefined || (testo(v) && /^#[0-9a-f]{6}$/i.test(v));
 
 const COLORI = ['coloreAvatar', 'coloreApp', 'coloreSecondario'];
-const utente = (u: Oggetto) =>
-  testo(u.id) &&
-  testo(u.nome) &&
-  COLORI.every((c) => u[c] === undefined || /^#[0-9a-f]{6}$/i.test(String(u[c])));
+const utente = (u: Oggetto) => testo(u.id) && testo(u.nome) && COLORI.every((c) => colore(u[c]));
 const utenti = (v: unknown) =>
   elenco(utente)(v) &&
   (v as Oggetto[]).some((u) => !u.eliminato) &&
@@ -75,7 +73,7 @@ const CONTROLLI: Record<number, Controlli> = {
         Number.isInteger(s.centesimi) &&
         testo(s.pagatoreId) &&
         testi(s.partecipantiId) &&
-        (s.partecipantiId as string[]).length > 0,
+        (s.partecipantiId as unknown[]).length > 0,
     ),
     casaapp_attivita: elenco(
       (a) =>
@@ -94,7 +92,7 @@ const CONTROLLI: Record<number, Controlli> = {
 const DI_TESTO = ['casaapp_utente', 'casaapp_ultimo_reset', 'casaapp_ultima_espansione_ricorrenti'];
 const CHIAVE_VERSIONE = 'casaapp_versione';
 
-const leggiValore = (k: string, valore: string) => {
+const leggiValore = (k: string, valore: string): unknown => {
   if (DI_TESTO.includes(k)) return valore;
   try {
     return JSON.parse(valore);
@@ -146,11 +144,11 @@ export async function creaBackup(): Promise<Backup> {
 
 export function leggiBackup(contenuto: string): Backup {
   try {
-    const { versione, esportato, dati, foto = {} } = JSON.parse(contenuto);
+    const { versione, esportato, dati, foto = {} } = JSON.parse(contenuto) as Backup;
     if (versione !== 1 && versione !== VERSIONE) throw new Error();
     const controlli = CONTROLLI[versione];
     const valido = Object.entries(controlli).every(([k, ok]) => dati[k] === undefined || ok(dati[k]));
-    if (valido && dati.casaapp_utenti && Object.values(foto).every(immagine))
+    if (valido && !!dati.casaapp_utenti && Object.values(foto).every(immagine))
       return { versione: VERSIONE, esportato, dati: versione === 1 ? converti(dati) : dati, foto };
   } catch {
     // l'errore è lo stesso per ogni file che non va

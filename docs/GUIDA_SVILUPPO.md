@@ -57,6 +57,7 @@ La prima volta: `npx playwright install chromium webkit`. Solo Chrome: `npm run 
 - `tests/*.spec.js`: nel browser, su un server che imita GitHub Pages. `apri(dati, pagina)` in
   `tests/helpers.js` apre l'app con i dati indicati.
 - `tests/accessibilita.spec.js`: una pagina nuova va aggiunta al suo elenco.
+- Una prova fallisce anche per un errore nella console; se lo provoca apposta ha il tag `@errori`.
 - `tests/sicurezza.spec.js`: nessuna richiesta verso altri siti e nessuno script estraneo.
 
 ---
@@ -140,73 +141,15 @@ In `COLORI_TEMA`, in `src/tema.js`. Il massimo di persone è il numero di colori
 | Costanti globali | UPPER_SNAKE_CASE | `MAX_UTENTI` |
 | File CSS | camelCase o kebab-case | `animations.css` |
 
-### Struttura dei componenti
+### Lunghezza
 
-Pattern consigliato per i componenti:
+ESLint ferma funzioni oltre 120 righe, file oltre 250 e complessità oltre 12: si divide, non si alza il limite.
+I pezzi già pronti sono in [Componenti](COMPONENTI.md).
 
-```jsx
-// 1. Import React e hook
-import React, { useState, useEffect } from 'react';
+### Stile
 
-// 2. Import MUI
-import { Box, Typography } from '@mui/material';
-
-// 3. Import context / hook custom
-import { useApp } from '../context/AppContext';
-
-// 4. Import utility
-import { formattaImporto } from '../utils/helpers';
-
-// 5. Eventuali costanti del modulo
-const STILE_CARD = { borderRadius: 3, p: 2 };
-
-// 6. Componente
-function MioComponente({ prop1, prop2 }) {
-  // hooks prima di tutto
-  const { utenteAttivo } = useApp();
-  const [stato, setStato] = useState(false);
-
-  // effetti
-  useEffect(() => { /* ... */ }, []);
-
-  // handlers
-  const gestisciClick = () => { /* ... */ };
-
-  // render
-  return (
-    <Box sx={STILE_CARD}>
-      {/* JSX */}
-    </Box>
-  );
-}
-
-export default MioComponente;
-```
-
-### Stile (MUI `sx` prop)
-
-- Usa sempre la `sx` prop di MUI invece di file CSS separati
-- Per stili riusabili all'interno dello stesso file, definisci oggetti costanti fuori dal componente (evita ricalcoli a ogni render)
-- Per animazioni usa le variabili CSS definite in `src/styles.css`:
-  ```js
-  sx={{
-    animationName: 'itemEnter',
-    animationDuration: 'var(--dur-md)',
-    animationTimingFunction: 'var(--spring-gentle)',
-    animationFillMode: 'both',
-  }}
-  ```
-
-### Variabili CSS animazioni (`src/styles.css`)
-
-| Variabile | Valore | Uso |
-|---|---|---|
-| `--dur-sm` | `180ms` | Animazioni brevi (tooltip, ripple) |
-| `--dur-md` | `280ms` | Animazioni standard (card enter) |
-| `--dur-lg` | `420ms` | Animazioni lente (hero card) |
-| `--spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Spring con overshoot |
-| `--spring-gentle` | `cubic-bezier(0.25, 0.46, 0.45, 0.94)` | Spring senza overshoot |
-| `--ease-out` | `cubic-bezier(0.25, 1, 0.5, 1)` | Ease out classico |
+Si usa `sx` di MUI. Animazioni: `entrata(ritardo)` in `src/tema.js` e le variabili di
+`src/styles/animations.css`.
 
 ### Date
 
@@ -261,7 +204,11 @@ Poi vai su DevTools → Application → Service Workers.
 - `build-and-test`: vulnerabilità, `lint`, `check`, `test:coverage`, build e Lighthouse
 - `dispositivi`: `test:e2e` in Chrome e WebKit
 
-`deploy.yml`, a ogni push su `main`, pubblica su GitHub Pages.
+`codeql.yml` cerca errori di sicurezza nel codice. Questi controlli ripartono anche ogni lunedì.
+
+`deploy.yml`, a ogni push su `main`, ripete `ci.yml`, pubblica su GitHub Pages e controlla che il sito risponda.
+
+`npm install` attiva `.githooks/pre-push`, che blocca il push diretto su `main`.
 
 ---
 

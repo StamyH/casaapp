@@ -1,6 +1,10 @@
 import type { Attivita, AttivitaDiOggi, Completamento, Divisione, Frequenza, Spesa, Utente } from '../tipi';
 
 export const NOME_DOPPIO = 'Esiste già un utente con questo nome';
+export const MAX_NOME = 20;
+export const GIORNI = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
+
+export const maiuscola = (testo: string) => testo.charAt(0).toUpperCase() + testo.slice(1);
 
 // Formatta un oggetto Date come stringa YYYY-MM-DD nel fuso locale
 export const formatoData = (date: Date) =>
@@ -14,14 +18,14 @@ export const oggiLocale = () => formatoData(new Date());
 export const formattaImporto = (centesimi: number) =>
   new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(Math.round(centesimi) / 100);
 
-// Formatta una data in formato italiano
-// es. "2024-01-15" → "15 gen 2024"
-export const formattaData = (dateStr: string) =>
-  new Date(dateStr + 'T00:00:00').toLocaleDateString('it-IT', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
+// Da AAAA-MM-GG a Date, nel fuso locale
+export const giorno = (dataStr: string) => new Date(dataStr + 'T00:00:00');
+
+// "2024-01-15" → "15 gen 2024", o come chiesto
+export const formattaData = (
+  dataStr: string,
+  formato: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short', year: 'numeric' },
+) => giorno(dataStr).toLocaleDateString('it-IT', formato);
 
 // La quota di ogni partecipante, in centesimi. Non si arrotonda qui, altrimenti con tante
 // spese gli arrotondamenti si sommerebbero nel bilancio.
@@ -77,13 +81,27 @@ export const calcolaDebiti = (spese: Spesa[], persone: Utente[]): Debito[] => {
 export const haContiAperti = (spese: Spesa[], persone: Utente[], id: string) =>
   calcolaDebiti(spese, persone).some((d) => d.debitoreId === id || d.creditoreId === id);
 
+// I sette giorni della settimana che contiene quella data
+export const settimanaDi = (dataStr: string, primoGiorno = 1) => {
+  const d = giorno(dataStr);
+  const primo = d.getDate() - ((d.getDay() - primoGiorno + 7) % 7);
+  return Array.from({ length: 7 }, (_, i) => formatoData(new Date(d.getFullYear(), d.getMonth(), primo + i)));
+};
+
+// I giorni delle settimane intere che contengono il mese (AAAA-MM)
+export const settimaneDelMese = (mese: string, primoGiorno = 1) =>
+  [1, 8, 15, 22, 29, 36]
+    .map((g) => settimanaDi(formatoData(new Date(+mese.slice(0, 4), +mese.slice(5) - 1, g)), primoGiorno))
+    .filter((settimana) => settimana.some((data) => data.startsWith(mese)))
+    .flat();
+
 // Se l'attività è prevista in quella data (AAAA-MM-GG). Le mensili del 29, 30 o 31
 // nei mesi più corti cadono l'ultimo giorno.
 export const cadeIl = (task: Attivita, dataStr: string) => {
   if (task.frequenza === 'specifica') return task.dataSpecifica === dataStr;
   if (task.dataFine && task.dataFine < dataStr) return false;
 
-  const d = new Date(dataStr + 'T00:00:00');
+  const d = giorno(dataStr);
   const ultimo = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
   if (task.frequenza === 'giornaliera') return true;
   if (task.frequenza === 'settimanale') return task.giornoSettimana === d.getDay();
@@ -97,9 +115,7 @@ export const periodo = (frequenza: Frequenza, dataStr: string) => {
   if (frequenza === 'giornaliera') return dataStr;
   if (frequenza === 'mensile') return dataStr.slice(0, 7);
   if (frequenza !== 'settimanale') return 'unica';
-  const d = new Date(dataStr + 'T00:00:00');
-  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  return formatoData(d);
+  return settimanaDi(dataStr)[0];
 };
 
 // La spunta che vale per quella data, se c'è
@@ -118,12 +134,41 @@ export const diTurno = (task: Attivita, storico: Completamento[], persone: Utent
   return [...persone.slice(dopo), ...persone.slice(0, dopo)].find((p) => !p.eliminato)?.id ?? null;
 };
 
+// A data specifica, scaduta e non fatta
+export const inRitardo = (t: AttivitaDiOggi, oggi: string) =>
+  t.frequenza === 'specifica' && !!t.dataSpecifica && t.dataSpecifica < oggi && !t.completato;
+
+// La prossima data dopo oggi. Due mesi bastano per tutte le attività ricorrenti
+export const prossimaData = (task: Attivita, oggi: string) => {
+  if (task.frequenza === 'specifica') return task.dataSpecifica! > oggi ? task.dataSpecifica : null;
+  const d = giorno(oggi);
+  for (let i = 0; i < 62; i++) {
+    d.setDate(d.getDate() + 1);
+    if (cadeIl(task, formatoData(d))) return formatoData(d);
+  }
+  return null;
+};
+
+// Le prossime tre, senza quelle di oggi e di tutti i giorni
+export const prossime = (attivita: AttivitaDiOggi[], oggi: string) =>
+  attivita
+    .filter((t) => !t.completato && t.frequenza !== 'giornaliera' && !cadeIl(t, oggi))
+    .map((t) => ({ ...t, data: prossimaData(t, oggi) ?? '' }))
+    .filter((t) => t.data)
+    .sort((a, b) => a.data.localeCompare(b.data))
+    .slice(0, 3);
+
+// "domani", "ven" entro una settimana, poi "28 dic"
+export const etichettaData = (dataStr: string, oggi: string) => {
+  const tra = Math.round((giorno(dataStr).getTime() - giorno(oggi).getTime()) / 86400000);
+  if (tra === 1) return 'domani';
+  return formattaData(dataStr, tra < 7 ? { weekday: 'short' } : { day: '2-digit', month: 'short' });
+};
+
 // Le attività di una data, senza quelle a data specifica scadute e non fatte
 export const getAttivitaPerData = (attivita: AttivitaDiOggi[], dataStr: string) => {
   const oggi = oggiLocale();
-  return attivita.filter(
-    (t) => cadeIl(t, dataStr) && !(t.frequenza === 'specifica' && t.dataSpecifica! < oggi && !t.completato),
-  );
+  return attivita.filter((t) => cadeIl(t, dataStr) && !inRitardo(t, oggi));
 };
 
 // Quante volte un'attività andava fatta nel mese (0–11), contando solo fino a oggi
@@ -132,7 +177,7 @@ export const calcolaAttesi = (task: Attivita, anno: number, mese: number, oggiSt
   if (task.dataFine && task.dataFine < primo) return 0;
 
   const ultimo = new Date(anno, mese + 1, 0);
-  const fine = oggiStr < formatoData(ultimo) ? new Date(oggiStr + 'T00:00:00') : ultimo;
+  const fine = oggiStr < formatoData(ultimo) ? giorno(oggiStr) : ultimo;
 
   switch (task.frequenza) {
     case 'giornaliera':
@@ -156,13 +201,7 @@ export const calcolaAttesi = (task: Attivita, anno: number, mese: number, oggiSt
 // Raggruppa le spese per mese
 // es. { "gennaio 2024": [...], "febbraio 2024": [...] }
 export const raggruppaPerMese = (spese: Spesa[]) => {
-  return spese.reduce<Record<string, Spesa[]>>((acc, spesa) => {
-    const mese = new Date(spesa.data + 'T00:00:00').toLocaleDateString('it-IT', {
-      month: 'long',
-      year: 'numeric',
-    });
-    if (!acc[mese]) acc[mese] = [];
-    acc[mese].push(spesa);
-    return acc;
-  }, {});
+  const mesi: Record<string, Spesa[]> = {};
+  spese.forEach((s) => (mesi[formattaData(s.data, { month: 'long', year: 'numeric' })] ??= []).push(s));
+  return mesi;
 };

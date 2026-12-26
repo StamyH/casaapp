@@ -18,6 +18,7 @@ jobs:
   deploy:
     needs: controlli
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       pages: write
       id-token: write
@@ -26,4 +27,11 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+      # Il sito pubblicato si apre davvero?
+      - run: |
+          for file in '' service-worker.js manifest.json; do
+            curl --fail --silent --show-error --location --retry 5 --retry-all-errors --output /dev/null "$SITO$file"
+          done
+        env:
+          SITO: ${{ steps.deploy.outputs.page_url }}

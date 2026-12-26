@@ -1,149 +1,94 @@
-import React, { useRef, useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Box,
-  Typography,
   Card,
   CardContent,
-  List,
-  ListItem,
-  ListItemText,
-  ListItemIcon,
-  ListItemButton,
   Divider,
   IconButton,
-  Button,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Alert,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Box,
+  Typography,
 } from '@mui/material';
-import PersonRoundedIcon from '@mui/icons-material/PersonRounded';
-import PaletteRoundedIcon from '@mui/icons-material/PaletteRounded';
 import CategoryRoundedIcon from '@mui/icons-material/CategoryRounded';
-import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
-import GroupRoundedIcon from '@mui/icons-material/GroupRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
-import StorageRoundedIcon from '@mui/icons-material/StorageRounded';
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
-import DownloadRoundedIcon from '@mui/icons-material/DownloadRounded';
-import UploadRoundedIcon from '@mui/icons-material/UploadRounded';
+import GroupRoundedIcon from '@mui/icons-material/GroupRounded';
+import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
+import PaletteRoundedIcon from '@mui/icons-material/PaletteRounded';
+import PersonRoundedIcon from '@mui/icons-material/PersonRounded';
+import StorageRoundedIcon from '@mui/icons-material/StorageRounded';
+import Backup from '../components/Backup';
+import Riga from '../components/Riga';
+import SchedaColorata from '../components/SchedaColorata';
 import { useApp } from '../context/AppContext';
 import { useImpostazioni } from '../context/ImpostazioniContext';
-import { creaBackup, leggiBackup, ripristinaBackup } from '../utils/backup';
-import { oggiLocale } from '../utils/helpers';
-import { leggibile, sfumatura } from '../tema';
-import { scarica } from '../utils/scarica';
+import { leggibile } from '../tema';
 
 const VOCI = [
-  {
-    path: '/impostazioni/profilo',
-    icona: <PersonRoundedIcon />,
-    titolo: 'Profilo',
-    descrizione: 'Visualizza nome e avatar',
-    colore: '#5C6BC0',
-  },
-  {
-    path: '/impostazioni/tema',
-    icona: <PaletteRoundedIcon />,
-    titolo: 'Tema',
-    descrizione: 'Colori e modalità chiara/scura',
-    colore: '#26A69A',
-  },
-  {
-    path: '/impostazioni/utenti',
-    icona: <GroupRoundedIcon />,
-    titolo: 'Utenti',
-    descrizione: 'Gestisci gli utenti della casa',
-    colore: '#AB47BC',
-  },
-  {
-    path: '/impostazioni/categorie',
-    icona: <CategoryRoundedIcon />,
-    titolo: 'Categorie spese',
-    descrizione: 'Gestisci le categorie personalizzate',
-    colore: '#FF7043',
-  },
-  {
-    path: '/impostazioni/casa',
-    icona: <HomeRoundedIcon />,
-    titolo: 'La tua casa',
-    descrizione: 'Modifica il nome della casa',
-    colore: '#FFA726',
-  },
-  {
-    path: '/impostazioni/backend',
-    icona: <StorageRoundedIcon />,
-    titolo: 'Backend & Sincronizzazione',
-    descrizione: 'Locale, Firebase o Raspberry Pi',
-    colore: '#546E7A',
-  },
+  ['/impostazioni/profilo', PersonRoundedIcon, 'Profilo', 'Visualizza nome e avatar', '#5C6BC0'],
+  ['/impostazioni/tema', PaletteRoundedIcon, 'Tema', 'Colori e modalità chiara/scura', '#26A69A'],
+  ['/impostazioni/utenti', GroupRoundedIcon, 'Utenti', 'Gestisci gli utenti della casa', '#AB47BC'],
+  [
+    '/impostazioni/categorie',
+    CategoryRoundedIcon,
+    'Categorie spese',
+    'Gestisci le categorie personalizzate',
+    '#FF7043',
+  ],
+  ['/impostazioni/casa', HomeRoundedIcon, 'La tua casa', 'Modifica il nome della casa', '#FFA726'],
+  [
+    '/impostazioni/backend',
+    StorageRoundedIcon,
+    'Backend & Sincronizzazione',
+    'Locale, Firebase o Raspberry Pi',
+    '#546E7A',
+  ],
 ];
+
+function Voce({ via, Icona, titolo, descrizione, colore }) {
+  return (
+    <ListItem disablePadding>
+      <ListItemButton component={Link} to={via} sx={{ py: 1.5, px: 2 }}>
+        <ListItemIcon sx={{ minWidth: 44 }}>
+          <Riga
+            sx={{
+              width: 36,
+              height: 36,
+              borderRadius: 2,
+              justifyContent: 'center',
+              bgcolor: `${colore}20`,
+              color: (t) => leggibile(colore, t.palette.mode),
+            }}
+          >
+            <Icona />
+          </Riga>
+        </ListItemIcon>
+        <ListItemText
+          primary={titolo}
+          secondary={descrizione}
+          slotProps={{ primary: { sx: { fontWeight: 600 } } }}
+        />
+        <ChevronRightRoundedIcon sx={{ color: 'text.secondary' }} />
+      </ListItemButton>
+    </ListItem>
+  );
+}
 
 function Impostazioni() {
   const { utenteAttivo } = useApp();
   const { impostazioni } = useImpostazioni();
-  const inputRef = useRef(null);
-  const [dialogRipristino, setDialogRipristino] = useState(null);
-  const [erroreImport, setErroreImport] = useState('');
-
-  const esportaBackup = async () => {
-    try {
-      const testo = JSON.stringify(await creaBackup());
-      scarica(testo, 'application/json', `casaapp_backup_${oggiLocale()}.json`);
-      setErroreImport('');
-    } catch {
-      setErroreImport('Backup non riuscito: riprova.');
-    }
-  };
-
-  const leggiFile = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    e.target.value = '';
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      try {
-        setDialogRipristino(leggiBackup(ev.target.result));
-        setErroreImport('');
-      } catch (errore) {
-        setErroreImport(errore.message);
-        setDialogRipristino(null);
-      }
-    };
-    reader.readAsText(file);
-  };
-
-  const confermaRipristino = async () => {
-    if (!dialogRipristino) return;
-    try {
-      await ripristinaBackup(dialogRipristino);
-    } catch {
-      setDialogRipristino(null);
-      setErroreImport('Ripristino non riuscito: i dati di prima sono rimasti.');
-      return;
-    }
-    window.location.reload();
-  };
 
   return (
     <Box sx={{ p: 2 }}>
-      <Card
-        elevation={0}
-        sx={{
-          mb: 3,
-          borderRadius: 3,
-          background: sfumatura(utenteAttivo?.coloreApp, utenteAttivo?.coloreSecondario),
-          color: 'white',
-        }}
-      >
+      <SchedaColorata>
         <CardContent sx={{ p: 2.5 }}>
           <Typography variant="caption">Utente attivo</Typography>
-          <Typography variant="h6" sx={{ fontWeight: 700 }}>
-            👤 {utenteAttivo?.nome}
-          </Typography>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+          <Typography variant="h6">👤 {utenteAttivo?.nome}</Typography>
+          <Riga sx={{ gap: 0.5 }}>
             <Typography variant="caption">{impostazioni.nomeCasa}</Typography>
             <IconButton
               size="small"
@@ -154,106 +99,21 @@ function Impostazioni() {
             >
               <EditRoundedIcon sx={{ fontSize: 14 }} />
             </IconButton>
-          </Box>
+          </Riga>
         </CardContent>
-      </Card>
+      </SchedaColorata>
 
-      <Card elevation={0} sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+      <Card>
         <List disablePadding>
-          {VOCI.map((voce, i) => (
-            <React.Fragment key={voce.path}>
+          {VOCI.map(([via, Icona, titolo, descrizione, colore], i) => (
+            <React.Fragment key={via}>
               {i > 0 && <Divider component="li" aria-hidden />}
-              <ListItem disablePadding>
-                <ListItemButton component={Link} to={voce.path} sx={{ py: 1.5, px: 2 }}>
-                  <ListItemIcon sx={{ minWidth: 44 }}>
-                    <Box
-                      sx={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: 2,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        bgcolor: `${voce.colore}20`,
-                        color: (t) => leggibile(voce.colore, t.palette.mode),
-                      }}
-                    >
-                      {voce.icona}
-                    </Box>
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={<Typography sx={{ fontWeight: 600 }}>{voce.titolo}</Typography>}
-                    secondary={voce.descrizione}
-                  />
-                  <ChevronRightRoundedIcon sx={{ color: 'text.secondary' }} />
-                </ListItemButton>
-              </ListItem>
+              <Voce via={via} Icona={Icona} titolo={titolo} descrizione={descrizione} colore={colore} />
             </React.Fragment>
           ))}
         </List>
       </Card>
-
-      {/* Backup & Ripristino */}
-      <Card elevation={0} sx={{ mt: 2, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
-        <CardContent sx={{ p: 2.5 }}>
-          <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>
-            💾 Backup & Ripristino
-          </Typography>
-          <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 2 }}>
-            Esporta tutti i dati dell'app in un file JSON o ripristinali da un backup precedente.
-          </Typography>
-          {erroreImport && (
-            <Alert severity="error" sx={{ mb: 1.5, borderRadius: 2 }}>
-              {erroreImport}
-            </Alert>
-          )}
-          <Box sx={{ display: 'flex', gap: 1.5 }}>
-            <Button
-              fullWidth
-              variant="outlined"
-              startIcon={<DownloadRoundedIcon />}
-              onClick={esportaBackup}
-              sx={{ borderRadius: 2, py: 1 }}
-            >
-              Esporta
-            </Button>
-            <Button
-              fullWidth
-              variant="outlined"
-              startIcon={<UploadRoundedIcon />}
-              onClick={() => inputRef.current?.click()}
-              sx={{ borderRadius: 2, py: 1 }}
-            >
-              Importa
-            </Button>
-          </Box>
-          <input ref={inputRef} type="file" accept=".json" style={{ display: 'none' }} onChange={leggiFile} />
-        </CardContent>
-      </Card>
-
-      <Dialog open={!!dialogRipristino} onClose={() => setDialogRipristino(null)} fullWidth maxWidth="xs">
-        <DialogTitle sx={{ fontWeight: 700 }}>⚠️ Conferma ripristino</DialogTitle>
-        <DialogContent>
-          <Typography variant="body2" sx={{ mb: 1 }}>
-            Stai per sostituire <strong>tutti i dati</strong> dell'app con quelli del backup del{' '}
-            <strong>
-              {dialogRipristino?.esportato
-                ? new Date(dialogRipristino.esportato).toLocaleDateString('it-IT')
-                : '—'}
-            </strong>
-            .
-          </Typography>
-          <Typography variant="body2" sx={{ color: 'error.main' }}>
-            I dati attuali andranno persi. L'app si ricaricherà automaticamente.
-          </Typography>
-        </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => setDialogRipristino(null)}>Annulla</Button>
-          <Button variant="contained" color="error" onClick={confermaRipristino}>
-            Ripristina
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <Backup />
     </Box>
   );
 }

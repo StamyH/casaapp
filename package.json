@@ -21,7 +21,8 @@
     "test:e2e": "playwright test",
     "lint": "prettier --check . && eslint .",
     "format": "prettier --write .",
-    "check": "tsc"
+    "check": "tsc",
+    "prepare": "git config core.hooksPath .githooks || echo ''"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

@@ -1,53 +1,51 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Box,
-  Typography,
-  Button,
-  IconButton,
-  TextField,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-} from '@mui/material';
+import { Box, Button, Typography } from '@mui/material';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
-import { useApp, MAX_UTENTI } from '../context/AppContext';
-import { useImpostazioni } from '../context/ImpostazioniContext';
-import { NOME_DOPPIO } from '../utils/helpers';
 import AvatarPersona from '../components/AvatarPersona';
+import FinestraNome from '../components/FinestraNome';
+import { MAX_UTENTI, useApp } from '../context/AppContext';
+import { useImpostazioni } from '../context/ImpostazioniContext';
 import { sfumatura } from '../tema';
+
+function Carta({ posto, bordo = '2px solid rgba(255,255,255,0.3)', ...props }) {
+  return (
+    <Button
+      sx={{
+        flexDirection: 'column',
+        gap: 2,
+        p: 3,
+        width: 130,
+        height: 150,
+        borderRadius: 4,
+        color: 'white',
+        background: 'rgba(0,0,0,0.12)',
+        backdropFilter: 'blur(10px)',
+        border: bordo,
+        animation: `welcomeCard var(--dur-lg) var(--spring-gentle) ${80 + posto * 80}ms backwards`,
+        transition: 'transform 380ms var(--spring), background-color 220ms var(--ease-out)',
+        '&:hover': { background: 'rgba(0,0,0,0.2)', transform: 'scale(1.05)' },
+        '&:active': { transform: 'scale(0.95)' },
+      }}
+      {...props}
+    />
+  );
+}
 
 function Benvenuto() {
   const { utenti, setUtenteAttivoId, aggiungiUtente } = useApp();
   const { impostazioni } = useImpostazioni();
   const navigate = useNavigate();
-  const [dialogAperto, setDialogAperto] = useState(false);
-  const [nuovoNome, setNuovoNome] = useState('');
-  const [errore, setErrore] = useState('');
+  const [aperta, setAperta] = useState(false);
 
-  const selezionaUtente = (id) => {
+  const entra = (id) => {
     setUtenteAttivoId(id);
     navigate('/');
   };
-
-  const chiudiDialog = () => {
-    setDialogAperto(false);
-    setErrore('');
-  };
-
-  const creaUtente = () => {
-    const nome = nuovoNome.trim();
-    if (!nome) return;
+  const crea = (nome) => {
     const id = aggiungiUtente(nome);
-    if (id === null) {
-      setErrore(NOME_DOPPIO);
-      return;
-    }
-    setDialogAperto(false);
-    setNuovoNome('');
-    setUtenteAttivoId(id);
-    navigate('/');
+    if (id) entra(id);
+    return !!id;
   };
 
   return (
@@ -63,119 +61,44 @@ function Benvenuto() {
         p: 3,
       }}
     >
-      <Box
-        sx={{
-          textAlign: 'center',
-          color: 'white',
-          animationName: 'pageEnter',
-          animationDuration: 'var(--dur-md)',
-          animationTimingFunction: 'var(--spring-gentle)',
-          animationFillMode: 'both',
-        }}
-      >
+      <Box sx={{ textAlign: 'center', color: 'white' }}>
         <Typography variant="h3" component="div" aria-hidden sx={{ fontWeight: 800, mb: 1 }}>
           🏠
         </Typography>
         <Typography variant="h5" component="h1" sx={{ fontWeight: 700 }}>
           {impostazioni.nomeCasa}
         </Typography>
-        <Typography variant="body1" sx={{ mt: 1 }}>
-          Chi sei?
-        </Typography>
+        <Typography sx={{ mt: 1 }}>Chi sei?</Typography>
       </Box>
 
       <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 2 }}>
-        {utenti.map((u, idx) => (
-          <Button
-            key={u.id}
-            onClick={() => selezionaUtente(u.id)}
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: 2,
-              p: 3,
-              borderRadius: 4,
-              background: 'rgba(0,0,0,0.12)',
-              backdropFilter: 'blur(10px)',
-              border: '2px solid rgba(255,255,255,0.3)',
-              color: 'white',
-              width: 130,
-              height: 150,
-              animationName: 'welcomeCard',
-              animationDuration: 'var(--dur-lg)',
-              animationTimingFunction: 'var(--spring-gentle)',
-              animationFillMode: 'both',
-              animationDelay: `${80 + idx * 80}ms`,
-              willChange: 'transform, opacity',
-              transition: 'transform 380ms var(--spring), background-color 220ms var(--ease-out)',
-              '&:hover': { background: 'rgba(0,0,0,0.2)', transform: 'scale(1.05)' },
-              '&:active': { transform: 'scale(0.95)' },
-            }}
-          >
+        {utenti.map((u, i) => (
+          <Carta key={u.id} posto={i} onClick={() => entra(u.id)}>
             <AvatarPersona persona={u} size={64} />
             <Typography sx={{ fontWeight: 700, fontSize: '1.1rem' }}>{u.nome}</Typography>
-          </Button>
+          </Carta>
         ))}
-
-        {/* Aggiungi utente — solo se non si è raggiunto il limite */}
         {utenti.length < MAX_UTENTI && (
-          <IconButton
-            onClick={() => setDialogAperto(true)}
-            sx={{
-              width: 130,
-              height: 150,
-              borderRadius: 4,
-              background: 'rgba(0,0,0,0.12)',
-              border: '2px dashed rgba(255,255,255,0.4)',
-              color: 'white',
-              flexDirection: 'column',
-              gap: 1,
-              display: 'flex',
-              animationName: 'welcomeCard',
-              animationDuration: 'var(--dur-lg)',
-              animationTimingFunction: 'var(--spring-gentle)',
-              animationFillMode: 'both',
-              animationDelay: `${80 + utenti.length * 80}ms`,
-              willChange: 'transform, opacity',
-              transition: 'transform 380ms var(--spring), background-color 220ms var(--ease-out)',
-              '&:hover': { background: 'rgba(0,0,0,0.2)', transform: 'scale(1.05)' },
-              '&:active': { transform: 'scale(0.95)' },
-            }}
+          <Carta
+            posto={utenti.length}
+            bordo="2px dashed rgba(255,255,255,0.4)"
+            onClick={() => setAperta(true)}
           >
             <AddRoundedIcon sx={{ fontSize: 32 }} />
-            <Typography variant="caption" sx={{ fontWeight: 600 }}>
+            <Typography variant="caption" sx={{ fontWeight: 600, textTransform: 'none' }}>
               Nuovo utente
             </Typography>
-          </IconButton>
+          </Carta>
         )}
       </Box>
 
-      <Dialog open={dialogAperto} onClose={chiudiDialog} fullWidth maxWidth="xs">
-        <DialogTitle sx={{ fontWeight: 700 }}>Nuovo utente</DialogTitle>
-        <DialogContent>
-          <TextField
-            autoFocus
-            fullWidth
-            label="Nome"
-            value={nuovoNome}
-            onChange={(e) => {
-              setNuovoNome(e.target.value);
-              setErrore('');
-            }}
-            error={!!errore}
-            helperText={errore}
-            onKeyDown={(e) => e.key === 'Enter' && creaUtente()}
-            sx={{ mt: 1 }}
-          />
-        </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={chiudiDialog}>Annulla</Button>
-          <Button variant="contained" onClick={creaUtente} disabled={!nuovoNome.trim()}>
-            Crea
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <FinestraNome
+        aperta={aperta}
+        titolo="Nuovo utente"
+        conferma="Crea"
+        onSalva={crea}
+        onChiudi={() => setAperta(false)}
+      />
     </Box>
   );
 }

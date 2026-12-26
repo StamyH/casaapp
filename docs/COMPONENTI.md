@@ -1,373 +1,48 @@
-# 🧩 Componenti CasaApp
-
-Questo documento descrive in dettaglio tutti i moduli dell'applicazione: context, pagine, componenti, hook e utility.
-
----
-
-## Context (stato globale)
-
-I context sono wrappati in `App.jsx` nell'ordine `AppProvider → SpeseProvider → AttivitaProvider → ImpostazioniProvider`. Ogni provider legge da `localStorage` all'inizializzazione e persiste ogni modifica tramite il hook `useLocalStorage`.
-
----
-
-### `AppContext.jsx`
-
-**Responsabilità:** gestione degli utenti e dell'utente attivo.
-
-**Stato:**
-
-| Campo | Tipo | Descrizione |
-|---|---|---|
-| `utenti` | `Utente[]` | Array di tutti gli utenti registrati |
-| `utenteAttivoId` | `string \| null` | ID dell'utente selezionato |
-| `utenteAttivo` | `Utente \| null` | Oggetto utente attivo (derivato) |
-
-**Funzioni esposte:**
-
-| Funzione | Firma | Descrizione |
-|---|---|---|
-| `setUtenteAttivoId` | `(id: string \| null) => void` | Seleziona o deseleziona l'utente attivo |
-| `aggiungiUtente` | `(nome: string) => string \| null` | Aggiunge un utente (max 6); restituisce il nuovo ID, o null se il limite è raggiunto o il nome esiste già |
-| `modificaUtente` | `(id: string, dati: Partial<Utente>) => boolean` | Aggiorna i campi di un utente; false se il nome esiste già |
-| `eliminaUtente` | `(id: string) => void` | Rimuove un utente e fa logout se era attivo |
-
-**Note:** alla prima installazione non c'è nessun utente: si crea dalla pagina Benvenuto.
-
----
-
-### `SpeseContext.jsx`
-
-**Responsabilità:** gestione CRUD delle spese e generazione automatica delle spese ricorrenti.
-
-**Stato:**
-
-| Campo | Tipo | Descrizione |
-|---|---|---|
-| `spese` | `Spesa[]` | Array di tutte le spese |
-
-**Funzioni esposte:**
-
-| Funzione | Firma | Descrizione |
-|---|---|---|
-| `aggiungiSpesa` | `(spesa: Omit<Spesa, 'id'>) => void` | Aggiunge una spesa con ID = `Date.now()` |
-| `eliminaSpesa` | `(id: number) => void` | Rimuove una spesa per ID |
-| `modificaSpesa` | `(id: number, dati: Partial<Spesa>) => void` | Aggiorna i campi di una spesa |
-| `riassegnaCategoria` | `(vecchia: string, nuova: string) => void` | Cambia categoria su tutte le spese che usano quella vecchia |
-| `aggiornaRiferimentiUtente` | `(vecchioNome: string, nuovoNome: string) => void` | Aggiorna nome pagatore/partecipanti dopo rinomina utente |
-
-**Effetto automatico:** al mount, controlla se è un nuovo mese e, se sì, duplica le spese ricorrenti del mese precedente con data `YYYY-MM-01`.
-
----
-
-### `AttivitaContext.jsx`
-
-**Responsabilità:** gestione CRUD delle attività, storico completamenti e reset automatico.
-
-**Stato:**
-
-| Campo | Tipo | Descrizione |
-|---|---|---|
-| `attivita` | `Attivita[]` | Array di tutte le attività |
-| `storicoCompletamenti` | `Completamento[]` | Storico di tutti i completamenti |
-
-**Funzioni esposte:**
-
-| Funzione | Firma | Descrizione |
-|---|---|---|
-| `aggiungiAttivita` | `(att: Omit<Attivita, 'id' \| 'completato'>) => void` | Aggiunge un'attività |
-| `eliminaAttivita` | `(id: number) => void` | Rimuove un'attività |
-| `modificaAttivita` | `(id: number, dati: Partial<Attivita>) => void` | Aggiorna i campi di un'attività |
-| `toggleAttivita` | `(id: number, utente: string) => void` | Completa o de-completa; aggiorna storico |
-| `aggiornaRiferimentiUtente` | `(vecchioNome: string, nuovoNome: string) => void` | Aggiorna nome assegnato/completatoDa dopo rinomina utente |
-
-**Effetto automatico:** reset ricorrenti al mount e ad ogni ritorno in foreground (evento `visibilitychange`).
-
----
-
-### `ImpostazioniContext.jsx`
-
-**Responsabilità:** impostazioni globali della casa e delle categorie spese.
-
-**Stato:**
-
-| Campo | Tipo | Default |
-|---|---|---|
-| `nomeCasa` | `string` | `"Casa"` |
-| `primoGiornoSettimana` | `number` | `1` (Lunedì) |
-| `categorie` | `{ nome: string; icona: string }[]` | spesa 🛒, bolletta ⚡, affitto 🏠, altro 📦 |
-
-**Funzioni esposte:**
-
-| Funzione | Firma | Descrizione |
-|---|---|---|
-| `aggiornaImpostazioni` | `(dati: Partial<Impostazioni>) => void` | Merge parziale delle impostazioni |
-
----
-
-## Layout
-
-### `Navbar.jsx`
-
-Barra superiore fissa. Mostra:
-- Il titolo della pagina corrente (basato su `location.pathname`)
-- L'avatar dell'utente attivo con le sue iniziali e il suo colore
-- Cliccando sull'avatar apre `ImpostazioniDrawer`
-
-### `BottomNav.jsx`
-
-Navigazione a tab inferiore per mobile con 5 voci:
-
-| Tab | Path | Icona |
-|---|---|---|
-| Home | `/` | HomeRounded |
-| Spese | `/spese` | ReceiptLong |
-| Attività | `/attivita` | ChecklistRounded |
-| Calendario | `/calendario` | CalendarMonth |
-| Statistiche | `/statistiche` | BarChart |
-
-Rispetta l'area sicura iPhone con `paddingBottom: env(safe-area-inset-bottom)`.
-
-### `ErrorBoundary.jsx`
-
-Class component React che cattura eccezioni JavaScript a runtime tramite `componentDidCatch`. Mostra una schermata di errore con messaggio e pulsante "Ricarica" che esegue `window.location.reload()`.
-
-### `ImpostazioniDrawer.jsx`
-
-Drawer laterale o bottom sheet con:
-- Avatar e nome dell'utente attivo
-- Lista di tutti gli utenti per cambio rapido profilo
-- Link alle impostazioni principali
-- Pulsante logout
-
----
-
-## Pagine
-
-### `Benvenuto.jsx`
-
-Schermata iniziale mostrata quando nessun utente è attivo. Mostra la lista degli utenti disponibili come card cliccabili. Dopo la selezione, naviga automaticamente a `/`.
-
-### `Home.jsx`
-
-Dashboard principale. Sezioni:
-1. **Saluto** — nome utente e data corrente in italiano
-2. **Bilancio mese** — card gradiente cliccabile con il riepilogo debiti; naviga a `/spese`
-3. **Statistiche rapide** — griglia 2 colonne: totale speso mese e % attività completate oggi; entrambe cliccabili
-4. **Strip settimanale** — 7 giorni con dot colorati per utente; ogni giorno cliccabile apre il calendario su quella data
-5. **Attività di oggi** — lista con checkbox inline; intestazione cliccabile → `/attivita`
-6. **In arrivo** — prossime 3 attività non giornaliere; intestazione cliccabile → `/attivita`
-
-Usa `getAttivitaPerData` importata da `Calendario.jsx` per la strip settimanale.
-
-### `Spese.jsx`
-
-Pagina spese. Contiene:
-- `Bilancio` in cima
-- Barra di ricerca, filtro categoria e ordinamento (data, importo, categoria)
-- Lista `SpesaCard` con opzioni di modifica/eliminazione su swipe o menu
-- FAB per aggiungere nuova spesa (apre `AggiuntaSpesa`)
-- Pulsante export CSV
-
-### `Attivita.jsx`
-
-Pagina attività. Contiene:
-- `RiepilogoAttivita` in cima
-- Filtro per utente (chip selezionabili)
-- Toggle "Nascondi completate"
-- `TaskList` con le attività filtrate
-- FAB per aggiungere nuova attività (apre `AggiuntaTask`)
-
-### `Calendario.jsx`
-
-Pagina calendario. Esporta anche la funzione `getAttivitaPerData(attivita, dataStr)` usata da `Home.jsx`.
-
-Struttura:
-- Header con mese/anno e frecce di navigazione
-- Griglia 7×N dei giorni del mese, con dot colorati per utente
-- Pannello inferiore con la lista delle attività del giorno selezionato
-- Checkbox inline per completare task
-- FAB per aggiungere task nel giorno selezionato
-
-**`getAttivitaPerData(attivita, dataStr)`:** restituisce tutte le attività attive per una data specifica, considerando tutte le frequenze (giornaliera, settimanale, mensile, specifica). Esclude le attività con `dataFine` passata.
-
-### `Statistiche.jsx`
-
-Pagina statistiche con navigazione per mese (frecce). Sezioni:
-- **Bilancio mese** — chip debitore/creditore con importo
-- **Spese per categoria** — barra `LinearProgress` con percentuale
-- **Pagamenti per utente** — avatar + importo totale pagato
-- **Trend mensile** — chip `TrendChip` con variazione % rispetto al mese precedente
-- **Completamenti attività** — barre per utente
-- **Task più trascurate** — attività con meno completamenti nel periodo
-- **Andamento ultimi 6 mesi** — grafico a colonne (SVG inline)
-
-### `Impostazioni.jsx`
-
-Menu principale impostazioni. Lista di voci con icona, titolo e descrizione breve che navigano alle sottopagine.
-
-### `ImpostazioniProfilo.jsx`
-
-Mostra nome e avatar dell'utente attivo. Rimanda a `/impostazioni/utenti` per modificare il nome.
-
-### `ImpostazioniTema.jsx`
-
-Permette di scegliere in tempo reale:
-- Modalità: Chiara / Auto (sistema) / Scura
-- Colore app primario (6 swatches)
-- Colore avatar (6 swatches)
-
-Le modifiche vengono applicate immediatamente via `modificaUtente` senza necessità di conferma.
-
-### `ImpostazioniCategorie.jsx`
-
-Gestione categorie spese:
-- Lista categorie con icona emoji modificabile
-- Aggiunta nuova categoria con picker icona
-- Eliminazione categoria con dialog che chiede su quale categoria riassegnare le spese esistenti
-
-### `ImpostazioniCasa.jsx`
-
-Form per modificare il nome della casa (salvato in `ImpostazioniContext`).
-
-### `ImpostazioniUtenti.jsx`
-
-Gestione utenti:
-- Lista utenti con avatar, nome e colori
-- Aggiunta utente con nome (fino a max 6)
-- Modifica nome utente (aggiorna automaticamente riferimenti in spese e attività)
-- Eliminazione utente con dialog di conferma
-
----
-
-## Componenti Spese
-
-### `SpesaCard.jsx`
-
-Card Material UI per una singola spesa. Mostra:
-- Icona e nome categoria
-- Descrizione e data
-- Importo (grassetto)
-- Chip con la modalità di divisione
-- Nome del pagatore con avatar colorato
-- Icona 🔁 se ricorrente
-
-Azioni: modifica (apre `AggiuntaSpesa` in modalità edit) e eliminazione con dialog di conferma.
-
-### `AggiuntaSpesa.jsx`
-
-Bottom drawer per la creazione/modifica di una spesa. Campi:
-- Importo (numerico)
-- Descrizione
-- Categoria (chip selezionabili)
-- Pagatore (chip selezionabili tra tutti gli utenti)
-- Partecipanti (chip multi-selezione)
-- Modalità divisione: Equa / Tutto a me / Tutto all'altro / Percentuale custom
-- Slider percentuale (visibile solo con divisione "Percentuale")
-- Anteprima quote per ogni partecipante
-- Data (default oggi)
-- Toggle ricorrente
-
-### `Bilancio.jsx`
-
-Card gradiente (colori dell'utente attivo) con il riepilogo bilancio:
-- Toggle "Tutte" / "Seleziona categorie" per filtrare il calcolo
-- Chip categorie selezionate con pulsante rimozione
-- Per ogni coppia debitore/creditore: riga con importo e pulsante "Salda"
-- Sezione collassabile "Quote pagate" per utente
-- Sezione collassabile "Storico saldi" con date
-- Dialog di conferma prima di registrare il saldo
-
----
-
-## Componenti Attività
-
-### `TaskCard.jsx`
-
-Card per una singola attività. Mostra:
-- Checkbox di completamento (con colore success se completata)
-- Titolo con strikethrough se completata
-- Badge frequenza (giornaliera / settimanale / mensile / specifica con data)
-- Badge priorità (alta 🔴 / media 🟡 / bassa 🟢)
-- Avatar dell'utente assegnato (o avatar multipli se "entrambi")
-- Nome di chi ha completato il task (se completato)
-
-Azioni: modifica (apre `AggiuntaTask`) e eliminazione con dialog di conferma.
-
-### `AggiuntaTask.jsx`
-
-Bottom drawer per la creazione/modifica di un'attività. Campi:
-- Titolo
-- Priorità (Alta / Media / Bassa)
-- Frequenza (Giornaliera / Settimanale / Mensile / Data specifica)
-- Giorno della settimana (se settimanale)
-- Giorno del mese (se mensile)
-- Data specifica (date picker, se specifica)
-- Data di fine (opzionale, per ricorrenti)
-- Assegnazione: utente specifico o "Entrambi"
-
-### `TaskList.jsx`
-
-Lista attività con raggruppamento per frequenza. Mostra le attività nell'ordine:
-1. Giornaliere
-2. Settimanali
-3. Mensili
-4. Data specifica
-
-All'interno di ogni gruppo, le attività sono ordinate per priorità (alta → media → bassa). Le task completate appaiono in fondo al gruppo se "Nascondi completate" è disattivo.
-
-### `RiepilogoAttivita.jsx`
-
-Card gradiente con il riepilogo dell'utente attivo:
-- Completamenti di oggi (N / tot)
-- Completamenti di questa settimana
-- Percentage bar
-
----
-
-## Custom Hooks
-
-### `useLocalStorage.js`
-
-```js
-function useLocalStorage(key, initializer)
-// → [state, setState]
-```
-
-Hook che estende `useState` con persistenza automatica in `localStorage`. Al mount legge il valore salvato; ad ogni aggiornamento di stato scrive in localStorage via `useEffect`.
-
-`initializer` è una funzione (lazy initializer) per evitare di eseguire il parsing JSON ad ogni render.
-
-Se un'altra scheda aperta salva la stessa chiave, lo stato si aggiorna.
-
-### `useFilters.js`
-
-Filtri di Spese e Attività: quelli scelti valgono solo dopo "Applica".
-
----
-
-## Componenti condivisi
-
-| Componente | Uso |
-|---|---|
-| `AvatarPersona` | cerchio con l'iniziale; `parlante` se il nome non è scritto accanto |
-| `Apribile` | titolo che apre e chiude una sezione |
-| `SelettoreColore` | scelta del colore, con quelli già occupati |
-| `ChipRimovibile` | etichetta con la X |
-
-`useAvvisi()` restituisce `avvisa(testo, annulla?)`: il messaggio in basso, con "Annulla" se c'è la funzione.
-
----
-
-## Logica (`src/utils`)
-
-| File | Contenuto |
-|---|---|
-| `helpers.ts` | date, importi, `calcolaQuote`, `calcolaDebiti`, `completamentoDel`, `diTurno` |
-| `ricorrenti.ts` | copie mensili delle spese ricorrenti |
-| `conversione.ts` | dati dal formato 1 al 2 |
-| `backup.ts` | creazione, controllo e ripristino del backup |
-| `csv.ts` | scrittura e lettura dei CSV |
-| `foto.ts` | foto degli scontrini in IndexedDB |
-| `scarica.ts` | salva un testo come file |
-
-I tipi degli argomenti sono nel codice; i casi previsti nei file `.test.js` accanto.
+# Componenti
+
+Prima di scrivere un pezzo nuovo, guarda se c'è già qui.
+
+## Dove sta cosa
+
+| Cartella | Contenuto |
+| --- | --- |
+| `src/pages/` | una pagina per indirizzo: mette insieme i pezzi |
+| `src/components/<Pagina>/` | i pezzi usati solo da quella pagina; `Menu/` è il menu laterale |
+| `src/components/` | i pezzi usati da più pagine |
+| `src/context/` | i dati salvati e le funzioni che li cambiano |
+| `src/hooks/` | logica con stato usata da più componenti |
+| `src/utils/` | calcoli senza React, in TypeScript |
+
+## Pezzi condivisi
+
+| Componente | A cosa serve |
+| --- | --- |
+| `Riga` | elementi in fila; con `larga` vanno ai due estremi |
+| `SchedaColorata` | la scheda con la sfumatura |
+| `Finestra` | conferma o breve modulo; `pericolo` per ciò che elimina |
+| `FinestraNome` | nome di una persona, con limite e doppioni |
+| `Pannello` | il pannello dal basso di spese e attività: chiede conferma prima di perdere modifiche |
+| `Scelta`, `Tendina` | una scelta tra poche o tra molte voci |
+| `Filtri` | ricerca e filtri, con `useFiltri` |
+| `Scorri` | avanti e indietro tra i mesi |
+| `BottoneAggiungi`, `BottoneFile` | il "+" in basso; scegliere un file |
+| `Apribile`, `ChipRimovibile`, `AvatarPersona`, `Vuoto` | parte che si apre, etichetta con ✕, avatar, elenco vuoto |
+
+## Dati
+
+| Context | Cosa tiene |
+| --- | --- |
+| `AppContext` | persone e chi sta usando l'app |
+| `SpeseContext` | spese, saldi e spese ricorrenti |
+| `AttivitaContext` | attività e storico di ciò che è stato fatto |
+| `ListaContext` | lista della spesa |
+| `ImpostazioniContext` | nome della casa, primo giorno della settimana, categorie |
+| `AvvisiContext` | l'avviso in basso, anche con "Annulla" |
+
+| Hook | A cosa serve |
+| --- | --- |
+| `useLocalStorage` | salva sul telefono e resta uguale tra due schede |
+| `useModulo` | campi, errori e "modifiche non salvate" di un modulo |
+| `useFiltri` | filtri scritti e filtri applicati |
+| `useCategorie` | categorie, icone, budget |
+| `useFoto` | la foto di uno scontrino |

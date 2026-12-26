@@ -1,6 +1,14 @@
 import React, { useEffect, useState, useMemo, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { ThemeProvider, CssBaseline, Snackbar, Button, Box, CircularProgress } from '@mui/material';
+import {
+  ThemeProvider,
+  CssBaseline,
+  Snackbar,
+  Button,
+  Box,
+  CircularProgress,
+  useMediaQuery,
+} from '@mui/material';
 import { AppProvider, useApp } from './context/AppContext';
 import { SpeseProvider } from './context/SpeseContext';
 import { AttivitaProvider } from './context/AttivitaContext';
@@ -50,21 +58,12 @@ function AuthGuard() {
     swReg.waiting.postMessage({ type: 'SKIP_WAITING' });
   };
 
-  const mediaQuery = useMemo(() => window.matchMedia('(prefers-color-scheme: dark)'), []);
-  const [preferenzaSistema, setPreferenzaSistema] = useState(mediaQuery.matches ? 'dark' : 'light');
-
-  useEffect(() => {
-    const handler = (e) => setPreferenzaSistema(e.matches ? 'dark' : 'light');
-    mediaQuery.addEventListener('change', handler);
-    return () => mediaQuery.removeEventListener('change', handler);
-  }, [mediaQuery]);
-
-  const modalitaUtente = utenteAttivo?.modalita || 'auto';
-  const modalitaEffettiva = modalitaUtente === 'auto' ? preferenzaSistema : modalitaUtente;
-
+  const sistemaScuro = useMediaQuery('(prefers-color-scheme: dark)');
+  const scelta = utenteAttivo?.modalita ?? 'auto';
+  const modalita = scelta === 'auto' ? (sistemaScuro ? 'dark' : 'light') : scelta;
   const theme = useMemo(
-    () => creaTema(modalitaEffettiva, utenteAttivo?.coloreApp),
-    [modalitaEffettiva, utenteAttivo?.coloreApp],
+    () => creaTema(modalita, utenteAttivo?.coloreApp),
+    [modalita, utenteAttivo?.coloreApp],
   );
 
   useEffect(() => {

@@ -1,131 +1,93 @@
-import React, { useState, useEffect } from 'react';
-import { Card, CardContent, Box, Typography, Divider, IconButton, Collapse } from '@mui/material';
+import React, { useEffect, useState } from 'react';
+import { Box, CardContent, Collapse, Divider, IconButton, Typography } from '@mui/material';
 import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
-import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
 import ExpandLessRoundedIcon from '@mui/icons-material/ExpandLessRounded';
-import { useAttivita } from '../../context/AttivitaContext';
+import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
 import { useApp } from '../../context/AppContext';
+import { useAttivita } from '../../context/AttivitaContext';
 import { useImpostazioni } from '../../context/ImpostazioniContext';
-import { cadeIl, oggiLocale } from '../../utils/helpers';
-import { sfumatura } from '../../tema';
+import { cadeIl, formattaData, oggiLocale, settimanaDi } from '../../utils/helpers';
+import Riga from '../Riga';
+import SchedaColorata from '../SchedaColorata';
 
-function RiepilogoAttivita() {
-  const { attivita, storicoCompletamenti } = useAttivita();
-  const { utenteAttivo, utenti } = useApp();
+const TUTTO_FATTO = 'Tutto fatto oggi! 🎉';
+
+function Conteggi({ oggi }) {
+  const { storicoCompletamenti } = useAttivita();
+  const { utenti } = useApp();
   const { impostazioni } = useImpostazioni();
-
-  const oggi = new Date();
-  const oggiStr = oggiLocale();
-
-  // Task di oggi
-  const taskOggi = attivita.filter((t) => cadeIl(t, oggiStr));
-
-  const completateOggi = taskOggi.filter((t) => t.completato).length;
-  const totaleOggi = taskOggi.length;
-  const tuttoFatto = totaleOggi > 0 && completateOggi === totaleOggi;
-
-  const [espanso, setEspanso] = useState(!tuttoFatto);
-  useEffect(() => {
-    if (tuttoFatto) setEspanso(false);
-    else setEspanso(true);
-  }, [tuttoFatto]);
-
-  // Completamenti di oggi dallo storico (per sapere chi ha fatto cosa)
-  const storicoOggi = storicoCompletamenti.filter((s) => s.data === oggiStr);
-  const fatteDa = (id) => storicoOggi.filter((s) => s.utenteId === id).length;
-
-  // Completamenti della settimana (dal primo giorno impostato)
-  const primoGiorno = impostazioni.primoGiornoSettimana ?? 1;
-  const inizioSettimana = new Date(oggi);
-  const offsetSettimana = (oggi.getDay() - primoGiorno + 7) % 7;
-  inizioSettimana.setDate(oggi.getDate() - offsetSettimana);
-  const inizioStr = `${inizioSettimana.getFullYear()}-${String(inizioSettimana.getMonth() + 1).padStart(2, '0')}-${String(inizioSettimana.getDate()).padStart(2, '0')}`;
-  const totaleSettimana = storicoCompletamenti.filter((s) => s.data >= inizioStr && s.data <= oggiStr).length;
-
-  const nomeGiorno = oggi.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+  const [inizio] = settimanaDi(oggi, impostazioni.primoGiornoSettimana);
+  const settimana = storicoCompletamenti.filter((s) => s.data >= inizio && s.data <= oggi).length;
+  const fatteDa = (id) => storicoCompletamenti.filter((s) => s.data === oggi && s.utenteId === id).length;
 
   return (
-    <Card
-      elevation={0}
-      sx={{
-        mb: 3,
-        borderRadius: 3,
-        background: sfumatura(utenteAttivo?.coloreApp, utenteAttivo?.coloreSecondario),
-        color: 'white',
-      }}
-    >
+    <Riga larga sx={{ flexWrap: 'wrap' }}>
+      {[
+        ...utenti.map((u) => [`Completate da ${u.nome}`, `${fatteDa(u.id)} oggi`]),
+        ['Questa settimana', `${settimana} totali`],
+      ].map(([titolo, valore]) => (
+        <Box key={titolo}>
+          <Typography variant="caption">{titolo}</Typography>
+          <Typography sx={{ fontWeight: 700 }}>{valore}</Typography>
+        </Box>
+      ))}
+    </Riga>
+  );
+}
+
+function RiepilogoAttivita() {
+  const { attivita } = useAttivita();
+  const oggi = oggiLocale();
+  const diOggi = attivita.filter((t) => cadeIl(t, oggi));
+  const fatte = diOggi.filter((t) => t.completato).length;
+  const tuttoFatto = diOggi.length > 0 && fatte === diOggi.length;
+
+  const [aperto, setAperto] = useState(!tuttoFatto);
+  useEffect(() => setAperto(!tuttoFatto), [tuttoFatto]);
+
+  const Freccia = aperto ? ExpandLessRoundedIcon : ExpandMoreRoundedIcon;
+  const data = formattaData(oggi, { weekday: 'long', day: 'numeric', month: 'long' });
+
+  return (
+    <SchedaColorata>
       <CardContent sx={{ p: 3, '&:last-child': { pb: 3 } }}>
-        {/* Header sempre visibile */}
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            {tuttoFatto && !espanso && <CheckCircleOutlineRoundedIcon fontSize="small" />}
+        <Riga larga>
+          <Riga>
+            {!aperto && <CheckCircleOutlineRoundedIcon fontSize="small" />}
             <Typography
               variant="subtitle2"
-              sx={{
-                textTransform: 'capitalize',
-                fontWeight: tuttoFatto && !espanso ? 700 : 400,
-              }}
+              sx={{ textTransform: 'capitalize', fontWeight: aperto ? 400 : 700 }}
             >
-              {tuttoFatto && !espanso ? 'Tutto fatto oggi! 🎉' : `✅ ${nomeGiorno}`}
+              {aperto ? `✅ ${data}` : TUTTO_FATTO}
             </Typography>
-          </Box>
+          </Riga>
           {tuttoFatto && (
             <IconButton
               size="small"
               aria-label="Dettagli di oggi"
-              aria-expanded={espanso}
-              onClick={() => setEspanso((p) => !p)}
+              aria-expanded={aperto}
+              onClick={() => setAperto(!aperto)}
               sx={{ color: 'white' }}
             >
-              {espanso ? (
-                <ExpandLessRoundedIcon fontSize="small" />
-              ) : (
-                <ExpandMoreRoundedIcon fontSize="small" />
-              )}
+              <Freccia fontSize="small" />
             </IconButton>
           )}
-        </Box>
+        </Riga>
 
-        {/* Contenuto collassabile */}
-        <Collapse in={espanso}>
-          <Box>
-            <Box sx={{ mt: 1.5, mb: 2 }}>
-              {totaleOggi === 0 ? (
-                <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                  Nessuna attività per oggi 🎉
-                </Typography>
-              ) : tuttoFatto ? (
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <CheckCircleOutlineRoundedIcon />
-                  <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                    Tutto fatto oggi! 🎉
-                  </Typography>
-                </Box>
-              ) : (
-                <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                  {completateOggi}/{totaleOggi} attività completate
-                </Typography>
-              )}
-            </Box>
-
-            <Divider sx={{ borderColor: 'rgba(255,255,255,0.2)', mb: 2 }} />
-
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
-              {utenti.map((u) => (
-                <Box key={u.id}>
-                  <Typography variant="caption">Completate da {u.nome}</Typography>
-                  <Typography sx={{ fontWeight: 700 }}>{fatteDa(u.id)} oggi</Typography>
-                </Box>
-              ))}
-              <Box>
-                <Typography variant="caption">Questa settimana</Typography>
-                <Typography sx={{ fontWeight: 700 }}>{totaleSettimana} totali</Typography>
-              </Box>
-            </Box>
-          </Box>
+        <Collapse in={aperto}>
+          <Riga sx={{ mt: 1.5, mb: 2 }}>
+            {tuttoFatto && <CheckCircleOutlineRoundedIcon />}
+            <Typography variant="h6">
+              {diOggi.length === 0 && 'Nessuna attività per oggi 🎉'}
+              {tuttoFatto && TUTTO_FATTO}
+              {fatte < diOggi.length && `${fatte}/${diOggi.length} attività completate`}
+            </Typography>
+          </Riga>
+          <Divider sx={{ borderColor: 'rgba(255,255,255,0.2)', mb: 2 }} />
+          <Conteggi oggi={oggi} />
         </Collapse>
       </CardContent>
-    </Card>
+    </SchedaColorata>
   );
 }
 

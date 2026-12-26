@@ -126,18 +126,6 @@ a {
   animation: checkBounce 420ms var(--spring) both;
 }
 
-/* ── Chip pop (badge contatori) ───────────────────────────── */
-@keyframes chipPop {
-  from {
-    opacity: 0;
-    transform: scale(0.5);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 /* ── Reduced motion: disabilita tutto ────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *,

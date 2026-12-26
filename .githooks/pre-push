@@ -1,0 +1,8 @@
+#!/bin/sh
+# Blocca il push diretto su main: le modifiche entrano solo tramite Pull Request.
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+	if [ "$remote_ref" = "refs/heads/main" ]; then
+		echo "Push diretto su main bloccato: lavora su un ramo e apri una Pull Request." >&2
+		exit 1
+	fi
+done

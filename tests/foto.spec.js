@@ -118,7 +118,7 @@ test('un file che non è un’immagine non rompe niente', async ({ page, apri })
   await expect(page.getByText('Questa immagine non si apre')).toBeVisible();
 });
 
-test('solo Reimposta cancella le foto, non Riprova', async ({ page, apri }) => {
+test('solo Reimposta cancella le foto, non Riprova', { tag: '@errori' }, async ({ page, apri }) => {
   await apri({ casaapp_spese: [spesa()] }, 'spese');
   await allega(page);
   await page.evaluate(

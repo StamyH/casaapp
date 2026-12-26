@@ -16,7 +16,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/).
 - 25/12 — "Importa CSV" nelle Spese: legge anche gli estratti conto, salta i doppioni e le persone che non sono in casa, e si può annullare.
   Il CSV esportato ha anche "Diviso con" e "Percentuale".
 
+- 26/12 — Controlli automatici: ricerca di errori di sicurezza nel codice, dipendenze ogni lunedì, sito che risponde
+  dopo la pubblicazione, errori nascosti nelle pagine, limiti alla lunghezza del codice.
+
 ### Corretto
+
+- 26/12 — Eliminare una categoria chiede sempre dove spostare le sue spese: da Impostazioni finivano da sole nella prima.
+- 26/12 — Una spesa senza data non si salva più. Con più filtri si legge "2 attivi" e non "2 attivoi".
 
 - 25/12 — Con due schede aperte l'ultima che salvava cancellava le modifiche dell'altra. Una rimasta alla
   versione precedente non blocca più l'app.
@@ -57,6 +63,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/).
 
 ### Modificato
 
+- 26/12 — Codice più corto e diviso in pezzi riusati, con lo stesso aspetto. I nomi delle persone hanno ovunque il limite di
+  20 caratteri.
 - 25/12 — Accessibilità WCAG 2.2 AA: ogni pulsante ha un nome per VoiceOver, i colori si leggono sempre
   (anche arancione e azzurro, in chiaro e in scuro), niente da toccare sotto i 44 px.
 - 25/12 — La barra in basso e le schede della Home sono link veri.

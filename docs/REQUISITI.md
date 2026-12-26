@@ -127,7 +127,7 @@ Legenda: ✅ Implementato | 🔲 Non implementato | ⚠️ Parziale
 - ✅ Visualizzare nome e avatar utente
 - ✅ Scegliere colore avatar (dalla pagina Tema)
 - ✅ Menu utente con cambio profilo rapido e logout
-- ⚠️ Modificare il nome utente dalla pagina Profilo — *rimanda a Impostazioni → Utenti*
+- ✅ Modificare il nome utente
 
 ### Categorie spese
 

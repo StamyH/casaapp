@@ -9,7 +9,7 @@ const apri = () =>
     const richiesta = indexedDB.open('casaapp', 1);
     richiesta.onupgradeneeded = () => richiesta.result.createObjectStore(ARCHIVIO);
     richiesta.onsuccess = () => ok(richiesta.result);
-    richiesta.onerror = () => no(richiesta.error);
+    richiesta.onerror = () => no(richiesta.error!);
   });
 
 // Tutto in una transazione: o riesce per intero o non cambia niente
@@ -20,7 +20,7 @@ async function esegui<T>(modo: IDBTransactionMode, lavoro: (a: IDBObjectStore) =
       const transazione = db.transaction(ARCHIVIO, modo);
       const richiesta = lavoro(transazione.objectStore(ARCHIVIO));
       transazione.oncomplete = () => ok(richiesta?.result);
-      transazione.onabort = () => no(transazione.error);
+      transazione.onabort = () => no(transazione.error!);
     });
   } finally {
     db.close();

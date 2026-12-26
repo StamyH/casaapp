@@ -50,6 +50,11 @@ export function leggibile(colore, modalita = 'light', sfondo = SFONDI[modalita])
 export const sfumatura = (primo = COLORI_TEMA[0].valore, secondo = COLORI_TEMA[0].secondario) =>
   `linear-gradient(135deg, ${leggibile(primo, 'light', '#FFFFFF')} 0%, ${leggibile(secondo, 'light', '#FFFFFF')} 100%)`;
 
+// Le schede entrano una dopo l'altra
+export const entrata = (ritardo = 0) => ({
+  animation: `itemEnter var(--dur-md) var(--spring-gentle) ${ritardo}ms both`,
+});
+
 const STATI = {
   light: {
     text: { secondary: 'rgba(0, 0, 0, 0.7)' },
@@ -93,7 +98,10 @@ export const creaTema = (modalita, colore = COLORI_TEMA[0].valore) =>
       },
       MuiFormControlLabel: { styleOverrides: { root: { minHeight: 44 } } },
       MuiInputBase: { styleOverrides: { root: { minHeight: 44 } } },
-      MuiCard: { styleOverrides: { root: { display: 'block' } } }, // anche quando è un link
+      MuiCard: {
+        defaultProps: { variant: 'outlined' },
+        styleOverrides: { root: { display: 'block', borderRadius: 48 } }, // "block" anche quando è un link
+      },
       MuiChip: {
         styleOverrides: {
           root: { '&.MuiChip-clickable, &.MuiChip-deletable': { ...TOCCO, borderRadius: 22 } },

@@ -1,144 +1,96 @@
 import React, { useState } from 'react';
 import { Box, Typography } from '@mui/material';
-import TaskCard from './TaskCard';
-import { oggiLocale } from '../../utils/helpers';
-import Apribile from '../Apribile';
 import { COLORI_FREQUENZA, leggibile } from '../../tema';
+import { formattaData, inRitardo, oggiLocale } from '../../utils/helpers';
+import Apribile from '../Apribile';
+import Riga from '../Riga';
+import Vuoto from '../Vuoto';
+import TaskCard from './TaskCard';
 
 const SEZIONI = [
-  { frequenza: 'giornaliera', titolo: '☀️ Oggi' },
+  { frequenza: 'giornaliera', titolo: '☀️ Oggi', data: { day: 'numeric', month: 'long' } },
   { frequenza: 'settimanale', titolo: '📅 Questa settimana' },
-  { frequenza: 'mensile', titolo: '🗓️ Questo mese' },
+  { frequenza: 'mensile', titolo: '🗓️ Questo mese', data: { month: 'long', year: 'numeric' } },
   { frequenza: 'specifica', titolo: '📌 Data specifica' },
 ];
 
-const PRIORITA_ORDINE = { alta: 0, media: 1, bassa: 2 };
+const ORDINE = { alta: 0, media: 1, bassa: 2 };
+const urgenza = (task) => ORDINE[task.priorita] ?? ORDINE.media;
 
 function TaskList({ attivita, onModifica, mostraCompletate }) {
   const oggi = oggiLocale();
   const [completateAperte, setCompletateAperte] = useState(false);
 
-  const attivitaFiltrate = attivita.filter((t) => {
-    if (t.dataFine && t.frequenza !== 'specifica' && t.dataFine < oggi) return false;
-    return true;
-  });
-
-  const inRitardo = attivitaFiltrate.filter(
-    (t) => t.frequenza === 'specifica' && t.dataSpecifica && t.dataSpecifica < oggi && !t.completato,
+  const valide = attivita.filter((t) => t.frequenza === 'specifica' || !t.dataFine || t.dataFine >= oggi);
+  const fatte = valide.filter(
+    (t) => mostraCompletate && t.completato && !(t.frequenza === 'specifica' && t.dataSpecifica < oggi),
   );
+  const daFare = valide.filter((t) => !t.completato);
 
-  // Attività completate: sezione collassabile
-  const attivitaComplete = mostraCompletate
-    ? attivitaFiltrate.filter((t) => t.completato && !(t.frequenza === 'specifica' && t.dataSpecifica < oggi))
-    : [];
+  const gruppi = [
+    { titolo: '⚠️ In ritardo', colore: 'error.main', voci: daFare.filter((t) => inRitardo(t, oggi)) },
+    ...SEZIONI.map(({ frequenza, titolo, data }) => ({
+      titolo,
+      data,
+      colore: (t) => leggibile(COLORI_FREQUENZA[frequenza], t.palette.mode),
+      voci: daFare
+        .filter((t) => t.frequenza === frequenza && !inRitardo(t, oggi))
+        .sort((a, b) => urgenza(a) - urgenza(b)),
+    })),
+  ].filter(({ voci }) => voci.length > 0);
 
-  // Attività non completate: suddivise per frequenza
-  const attivitaNonComplete = attivitaFiltrate.filter((t) => !t.completato);
-
-  /* Contatore globale per lo stagger progressivo tra sezioni */
-  let animIdx = 0;
+  // Le schede entrano una dopo l'altra, anche tra un gruppo e il seguente
+  const ordine = gruppi.flatMap(({ voci }) => voci);
+  const scheda = (task, i) => <TaskCard key={task.id} task={task} onModifica={onModifica} animIndex={i} />;
 
   return (
-    <Box>
-      {inRitardo.length > 0 && (
-        <Box sx={{ mb: 3 }}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'error.main' }}>
-              ⚠️ In ritardo
+    <>
+      {gruppi.map(({ titolo, data, colore, voci }) => (
+        <Box key={titolo} sx={{ mb: 3 }}>
+          <Riga larga sx={{ mb: 1.5 }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: colore }}>
+              {titolo}
+              {data && (
+                <Typography
+                  component="span"
+                  variant="caption"
+                  color="textSecondary"
+                  sx={{ fontWeight: 400, ml: 1 }}
+                >
+                  — {formattaData(oggi, data)}
+                </Typography>
+              )}
             </Typography>
-            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-              {inRitardo.length} attività
+            <Typography variant="caption" color="textSecondary">
+              {voci.length} attività
             </Typography>
-          </Box>
-          {inRitardo.map((task) => (
-            <TaskCard key={task.id} task={task} onModifica={onModifica} animIndex={animIdx++} />
-          ))}
+          </Riga>
+          {voci.map((task) => scheda(task, ordine.indexOf(task)))}
         </Box>
-      )}
+      ))}
 
-      {SEZIONI.map(({ frequenza, titolo }) => {
-        const tasks = attivitaNonComplete
-          .filter(
-            (t) =>
-              t.frequenza === frequenza &&
-              !(t.frequenza === 'specifica' && t.dataSpecifica && t.dataSpecifica < oggi),
-          )
-          .sort(
-            (a, b) =>
-              (PRIORITA_ORDINE[a.priorita ?? 'media'] ?? 1) - (PRIORITA_ORDINE[b.priorita ?? 'media'] ?? 1),
-          );
-
-        if (tasks.length === 0) return null;
-
-        return (
-          <Box key={frequenza} sx={{ mb: 3 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-              <Typography
-                variant="subtitle2"
-                sx={{ fontWeight: 700, color: (t) => leggibile(COLORI_FREQUENZA[frequenza], t.palette.mode) }}
-              >
-                {titolo}
-                {frequenza === 'giornaliera' && (
-                  <Typography
-                    component="span"
-                    variant="caption"
-                    sx={{ color: 'text.secondary', fontWeight: 400, ml: 1 }}
-                  >
-                    — {new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}
-                  </Typography>
-                )}
-                {frequenza === 'mensile' && (
-                  <Typography
-                    component="span"
-                    variant="caption"
-                    sx={{ color: 'text.secondary', fontWeight: 400, ml: 1 }}
-                  >
-                    — {new Date().toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}
-                  </Typography>
-                )}
-              </Typography>
-              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                {tasks.length} attività
-              </Typography>
-            </Box>
-
-            {tasks.map((task) => (
-              <TaskCard key={task.id} task={task} onModifica={onModifica} animIndex={animIdx++} />
-            ))}
-          </Box>
-        );
-      })}
-
-      {/* Sezione completate — retraibile */}
-      {attivitaComplete.length > 0 && (
+      {fatte.length > 0 && (
         <Box sx={{ mb: 3 }}>
           <Apribile
             aperto={completateAperte}
-            onCambia={() => setCompletateAperte((p) => !p)}
+            onCambia={() => setCompletateAperte(!completateAperte)}
             titolo={
               <Typography
                 variant="subtitle2"
                 component="span"
                 sx={{ fontWeight: 700, color: 'success.main' }}
               >
-                ✅ Completate ({attivitaComplete.length})
+                ✅ Completate ({fatte.length})
               </Typography>
             }
           >
-            {attivitaComplete.map((task, i) => (
-              <TaskCard key={task.id} task={task} onModifica={onModifica} animIndex={i} />
-            ))}
+            {fatte.map(scheda)}
           </Apribile>
         </Box>
       )}
 
-      {attivitaFiltrate.filter((t) => !t.completato).length === 0 && attivitaComplete.length === 0 && (
-        <Box sx={{ textAlign: 'center', mt: 6 }}>
-          <Typography sx={{ fontSize: '2.5rem' }}>✅</Typography>
-          <Typography sx={{ color: 'text.secondary', mt: 1 }}>Nessuna attività trovata</Typography>
-        </Box>
-      )}
-    </Box>
+      {daFare.length + fatte.length === 0 && <Vuoto simbolo="✅" testo="Nessuna attività trovata" />}
+    </>
   );
 }
 

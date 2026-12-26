@@ -142,7 +142,7 @@ src/
 ├── pages/          una pagina per rotta
 ├── components/     componenti condivisi
 ├── context/        stato: persone, spese, attività, impostazioni, avvisi
-├── hooks/          useLocalStorage, useFilters
+├── hooks/          useLocalStorage, useModulo, useFiltri, useCategorie, useFoto
 ├── utils/          logica: bilancio, ricorrenti, conversione, backup, CSV, foto
 └── services/       sincronizzazione, non ancora attiva
 tests/              prove nel browser

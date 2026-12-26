@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { AppBar, Toolbar, Typography, IconButton, Box } from '@mui/material';
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import { useApp } from '../../context/AppContext';
-import ImpostazioniDrawer from '../ImpostazioniDrawer';
+import Menu from '../Menu/Menu';
 import AvatarPersona from '../AvatarPersona';
 
 const TITOLI = {
@@ -91,7 +91,7 @@ function Navbar() {
         </Toolbar>
       </AppBar>
 
-      <ImpostazioniDrawer aperto={drawerAperto} onChiudi={() => setDrawerAperto(false)} />
+      <Menu aperto={drawerAperto} onChiudi={() => setDrawerAperto(false)} />
     </>
   );
 }

@@ -2,7 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
-import * as serviceWorkerRegistration from './serviceWorkerRegistration';
+import { registraServiceWorker } from './registraServiceWorker';
 
 // 404.html di GitHub Pages rimanda qui i link diretti, con il percorso dopo "?/"
 const { search, pathname, hash } = window.location;
@@ -21,8 +21,6 @@ root.render(
   </React.StrictMode>,
 );
 
-serviceWorkerRegistration.register({
-  onUpdate: (registration) => {
-    window.dispatchEvent(new CustomEvent('swUpdateAvailable', { detail: registration }));
-  },
-});
+registraServiceWorker((registrazione) =>
+  window.dispatchEvent(new CustomEvent('swUpdateAvailable', { detail: registrazione })),
+);

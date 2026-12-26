@@ -19,6 +19,22 @@ const DATI = {
 
 // Apre l'app come Anna, il 15/12/2026, con i dati indicati. Una ricarica non li riscrive.
 const test = base.extend({
+  // Ogni prova fallisce anche se la pagina dà un errore che non si vede. Chi lo provoca apposta
+  // ha il tag @errori
+  senzaErrori: [
+    async ({ page }, pronto, { tags }) => {
+      const errori = [];
+      page.on('pageerror', (e) => errori.push(e.message));
+      page.on('console', (m) => {
+        // Su GitHub Pages i link diretti rispondono 404 e aprono l'app da 404.html: è normale
+        const linkDiretto = m.text().includes('404') && !/\.\w+$/.test(m.location().url);
+        if (m.type() === 'error' && !linkDiretto) errori.push(`${m.text()} ${m.location().url}`);
+      });
+      await pronto();
+      if (!tags.includes('@errori')) expect(errori).toEqual([]);
+    },
+    { auto: true },
+  ],
   apri: async ({ page }, pronto) => {
     await pronto(async (dati = {}, percorso = '') => {
       await page.clock.setFixedTime('2026-12-15T10:00:00+01:00');

@@ -200,5 +200,5 @@ La build aggiunge una Content-Security-Policy (`vite.config.mjs`): si eseguono s
 
 ## CI/CD
 
-`ci.yml` controlla ogni pull request; `deploy.yml` pubblica ciò che arriva su `main`. I passi sono in
+`ci.yml` e `codeql.yml` controllano ogni pull request; `deploy.yml` pubblica ciò che arriva su `main`. I passi sono in
 [Guida allo sviluppo](GUIDA_SVILUPPO.md).
