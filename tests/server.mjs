@@ -20,7 +20,10 @@ createServer(async (req, res) => {
   const { pathname } = new URL(req.url, 'http://localhost');
   if (!pathname.startsWith('/casaapp/')) return res.writeHead(404).end('Fuori da /casaapp/');
   const invia = async (stato, file) => {
-    const contenuto = gzipSync(await readFile(join('build', file)));
+    const letto = await readFile(join('build', file));
+    // Con il cookie "nuova" il service worker è diverso: come se fosse uscita una versione nuova
+    const nuova = file === 'service-worker.js' && req.headers.cookie?.includes('nuova');
+    const contenuto = gzipSync(nuova ? `${letto}\n// nuova` : letto);
     res
       .writeHead(stato, {
         Date: TRE_GIORNI_FA,

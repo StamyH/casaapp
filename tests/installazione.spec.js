@@ -36,6 +36,30 @@ test('senza rete si apre dopo una sola visita', async ({ page, context, apri, br
   await expect(page.getByText('Filtri e ordinamento')).toBeVisible();
 });
 
+test('una versione nuova si annuncia e si installa con Aggiorna, la prima no', async ({
+  page,
+  context,
+  apri,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Playwright controlla i service worker solo in Chromium');
+  await apri();
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  const aggiorna = page.getByRole('button', { name: 'Aggiorna' });
+  await page.reload();
+  await expect(page.getByText('Ciao, Anna!')).toBeVisible();
+  await expect(aggiorna).toHaveCount(0);
+
+  await context.addCookies([{ name: 'nuova', value: '1', url: page.url() }]);
+  await page.reload();
+  const ricaricata = page.waitForEvent('load');
+  await aggiorna.click();
+  await ricaricata;
+  await expect(page.getByText('Ciao, Anna!')).toBeVisible();
+  const inAttesa = await page.evaluate(async () => !!(await navigator.serviceWorker.ready).waiting);
+  expect(inAttesa).toBe(false);
+});
+
 test('dalla schermata di errore si torna dentro l’app', { tag: '@errori' }, async ({ page, apri }) => {
   await apri(ROVINATI);
   await page.getByRole('button', { name: 'Riprova' }).click();
